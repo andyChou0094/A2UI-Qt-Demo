@@ -105,6 +105,7 @@ scripts/configure_demo_provider.sh
 | 本项目组件、DSL、核心算法与模块边界 | [技术架构](docs/technical-architecture.md) |
 | 外部灵感、布局模型与跨方案比较 | [生成式 UI 布局模型调研](docs/research/generative-ui-layout-comparison.md) |
 | 当前测试数字、Provider 样本、问题和复现 | [验证与评测报告](docs/verification-and-evaluation.md) |
+| 异常兜底、LLM 长尾、并发、真实组件迁移、组件选择与后续评测 | [项目后续扩展方案](docs/evolution-and-scaling-plan.md) |
 | 可直接导入的评测 Surface 与被拒绝计划 | [评测数据索引](docs/evaluation-data/README.md) |
 | Ubuntu 运行缓存、进程、Provider 命令和故障排查 | [Ubuntu 运行细节](docs/ubuntu-runtime.md) |
 | Qt/GCC/C++/CMake 兼容基线 | [工具链矩阵](docs/toolchain-matrix.md) |
