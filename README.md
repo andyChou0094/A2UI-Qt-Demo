@@ -106,6 +106,7 @@ scripts/configure_demo_provider.sh
 | 外部灵感、布局模型与跨方案比较 | [生成式 UI 布局模型调研](docs/research/generative-ui-layout-comparison.md) |
 | 当前测试数字、Provider 样本、问题和复现 | [验证与评测报告](docs/verification-and-evaluation.md) |
 | 异常兜底、LLM 长尾、并发、真实组件迁移、组件选择与后续评测 | [项目后续扩展方案](docs/evolution-and-scaling-plan.md) |
+| 后续 OpenSpec change 的优先级、MVP 边界和统一验证门禁 | [扩展 Change 创建与实施路线图](docs/change-implementation-roadmap.md) |
 | 可直接导入的评测 Surface 与被拒绝计划 | [评测数据索引](docs/evaluation-data/README.md) |
 | Ubuntu 运行缓存、进程、Provider 命令和故障排查 | [Ubuntu 运行细节](docs/ubuntu-runtime.md) |
 | Qt/GCC/C++/CMake 兼容基线 | [工具链矩阵](docs/toolchain-matrix.md) |
@@ -116,8 +117,8 @@ scripts/configure_demo_provider.sh
 
 ## 后续方向
 
-近期先依据现有证据改善 Provider 长尾、超时口径和意图级 no-op 诊断；再用少量代表性旧 QWidget
-验证直接注册或薄 Adapter，并针对可复现的排版问题利用 Qt 现有尺寸策略、stretch 与滚动能力。
-只有持续测试或真实业务暴露当前机制无法处理的问题时，才扩展组件接入层、布局元数据或质量判定。
-这些都是后续方向，不是当前 Demo 已实现能力；证据缺口见[验证与评测报告](docs/verification-and-evaluation.md)，
-升级触发条件见[技术架构](docs/technical-architecture.md#渐进式展望)。
+近期按“能力越界与假成功→统一异常合同→最小并发治理→评测闭环”的顺序实施；LLM 长尾与真实
+QWidget 小批认证在评测底座稳定后推进，组件选择和集中扩容只在指标触发后立项。具体 change 边界和
+验证门禁见[扩展 Change 创建与实施路线图](docs/change-implementation-roadmap.md)。这些都是后续方向，
+不是当前 Demo 已实现能力；问题证据见[验证与评测报告](docs/verification-and-evaluation.md)，各主题的
+详细技术方案见[项目后续扩展方案](docs/evolution-and-scaling-plan.md)。
