@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a2ui.local/schema/composition-response-v0.schema.json",
+  "title": "Qt UI Composition Model Response v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["decision", "capabilities", "version", "root"],
+  "properties": {
+    "decision": {"enum": ["allow", "reject"]},
+    "capabilities": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "version": {"const": "0.1"},
+    "root": {}
+  },
+  "if": {"properties": {"decision": {"const": "allow"}}},
+  "then": {"properties": {"root": {"$ref": "layout-plan-v0.schema.json#/$defs/planNode"}}},
+  "else": {"properties": {"root": {"const": {}}}},
+  "description": "Model output contract. Capability IDs and enabled states are checked against Capability Policy. Rejected roots are ignored by the backend even if the model violates the empty-root convention."
+}

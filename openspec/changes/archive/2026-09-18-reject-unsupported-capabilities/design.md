@@ -89,7 +89,18 @@ CompositionClient 已在非 2xx 响应时停止并发出 `compositionFailed`，�
 
 `provider-regressions-v1` 记录的是历史观察，不修改其 `expectedErrorCode`。新增最小 v2 回归记录 `PB-048` 的新合同，并由离线 runner 或集成测试断言：Provider 调用数为 0、Compiler 调用数为 0、Renderer 应用数为 0、Surface 字节和宿主主题不变。
 
-首批测试覆盖每类关闭能力的直接表达，并重点覆盖样式的同义表达、否定表达、混合意图、组件名称碰撞和 Prompt injection。完整 15–20 条 critical smoke 与 v2 评测平台属于后续评测 change；本次只建立足以证明新功能的最小回归。
+首批测试覆盖每类关闭能力的直接表达，并重点覆盖样式的同义表达、否定表达、混合意图、组件名称碰撞和 Prompt injection。完整 15–20 条 critical smoke 与统一 v2 评测平台仍属于后续评测 change；本次先建立可重放、可统计且足以证明能力门禁的最小语料。
+
+### 7. 语义 no-op 验证闭环
+
+能力门控不能只证明错误码正确，还必须证明“原本会得到合法但等价结果”的请求不会再次穿过 Provider。验证分为语料生成、离线门禁、真实重放和结果统计四个阶段：
+
+1. **语料生成**：以 `provider-regressions-v1` 中已观察到的合法但意图未满足样本为种子（当前至少包含 `PB-048`），再按能力策略为每个关闭能力生成直接表达、同义表达、否定表达、支持/关闭混合、名称碰撞和注入表达。每条样本保存稳定 `id`、`sourceSampleId`、脱敏 Prompt、固定 current Surface/fixture、能力标签和完整 oracle；生成器使用固定 seed，重复生成必须得到相同字节。真实幂等请求与语义 no-op 候选分开标记，不把等价 Surface 自动视为失败。
+2. **离线门禁**：先对整套语料运行 Intent Guard 与 fake Provider/Compiler/Renderer，断言高置信关闭能力为 `unsupported_capability`（协议外布局保持 `unsupported_layout`）、下游调用为零、Surface/主题不变；`unknown` 样本不得被猜测拒绝。任一应拒绝样本出现 Provider 调用、Surface 产出或 Renderer 应用即失败，并保留最小复现样本。
+3. **真实 Provider 重放**：在脱敏、固定策略版本和明确的请求预算下，对同一版本语料执行真实 `/compose` 重放。能力门控应在 Provider 前结束的样本必须实际观测到零 Provider 请求；允许进入 Provider 的支持/`unknown` 样本记录首个失败阶段、最终 Surface 和意图 oracle。真实 Provider 只验证运行时接线和长尾行为，不覆盖离线 oracle，也不把旧审计结果改写为新结果。
+4. **结果统计**：报告必须同时给出候选总数、各能力/表达形态分母，Guard 判定 `unsupported`/`supported`/`unknown` 数，正确受控拒绝、误拒绝、漏判、语义 no-op、Provider/Compiler/Renderer 调用和状态保留的分子及比例；对真实请求另报请求完成数、transport/timeout/parse/semantic/compilation/final-validation 首失败阶段和响应时间 `count/min/p50/p95/max`。历史 v1、离线 v2 和真实重放使用独立的 `runId` 与表格，不合并成单一“通过率”。
+
+该闭环只扩充验证证据，不扩大 LayoutPlan、SurfaceSpec 或 Renderer 能力；新发现的确定性 no-op 必须先缩减成最小回归样本，再决定是否调整 Guard 规则。
 
 ## Risks / Trade-offs
 
@@ -105,7 +116,8 @@ CompositionClient 已在非 2xx 响应时停止并发出 `compositionFailed`，�
 2. 实现 Intent Guard 及样式、其他关闭能力、否定、混合和名称碰撞单元测试。
 3. 在 `/compose` 前置接入 Guard，增加 Provider/Compiler 零调用与现有合法请求不回归的集成测试。
 4. 增加 HostShell 中文映射和“错误后下一次合法请求仍可提交”的 Qt 冒烟测试。
-5. 新增 v2 最小回归并保持 v1 文件字节不变，运行 backend 全量测试、两套 GCC/Qt frontend CTest、源码策略检查；涉及 UI 文案时追加单窗口 UI smoke。
+5. 新增 v2 最小回归并保持 v1 文件字节不变，生成语义 no-op 候选集后先运行离线门禁，再在明确授权和脱敏条件下执行真实 Provider 重放；运行 backend 全量测试、两套 GCC/Qt frontend CTest、源码策略检查；涉及 UI 文案时追加单窗口 UI smoke。
+6. 汇总离线与真实重放的固定分母、首失败阶段、no-op 防止率、误拒绝/`unknown` 和下游零调用/状态保留结果，更新验证报告；缺少真实 Provider 凭据或预算时只报告阻塞原因，不以历史数字替代本次结果。
 
 本 change 不迁移持久化数据，也不改变 Surface 文档。若需要回滚，可整体撤销 Guard 接线、策略加载和新错误映射；回滚后现有 LayoutPlan/SurfaceSpec 与旧客户端仍可工作，但 `PB-048` 假成功风险会重新出现。
 

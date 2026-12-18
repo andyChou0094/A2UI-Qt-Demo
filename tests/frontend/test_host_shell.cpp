@@ -44,6 +44,28 @@ void hostReplyOnce(QTcpServer *server, const QByteArray &body, int status)
     });
 }
 
+void hostReplySequence(QTcpServer *server,
+                       const QList<QPair<int, QByteArray> > &responses,
+                       int *nextResponse)
+{
+    QObject::connect(server, &QTcpServer::newConnection, server,
+                     [server, responses, nextResponse]() {
+        QTcpSocket *socket = server->nextPendingConnection();
+        const int index = *nextResponse;
+        ++(*nextResponse);
+        const QPair<int, QByteArray> response = responses.at(index);
+        QObject::connect(socket, &QTcpSocket::readyRead, socket,
+                         [socket, response]() {
+            const QByteArray request = socket->readAll();
+            if (!request.contains("\r\n\r\n")) {
+                return;
+            }
+            socket->write(hostHttpResponse(response.first, response.second));
+            socket->disconnectFromHost();
+        });
+    });
+}
+
 } // namespace
 
 class HostShellTest : public QObject
@@ -214,6 +236,118 @@ private slots:
         QVERIFY(shell.exportCurrentSurface(QStringLiteral("/proc/a2ui-no-write/surface.json")));
         QTRY_COMPARE_WITH_TIMEOUT(shell.progressLabel()->text(), QStringLiteral("导出失败"), 1000);
         QCOMPARE(shell.currentSurfaceJson(), before);
+        qApp->setProperty("a2ui.compositionApiBaseUrl", previousUrl);
+    }
+
+    void capabilityFailurePreservesPageAndNextValidCompositionRecovers()
+    {
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        const QByteArray capabilityError = QByteArrayLiteral(
+            "{\"error\":{\"code\":\"unsupported_capability\","
+            "\"message\":\"Requested capability appearance.style is not supported; no new page was applied\","
+            "\"diagnostics\":[\"appearance.style\"],\"stage\":\"intent\","
+            "\"reason\":\"appearance.style\",\"retryable\":false}}");
+        const QByteArray validResponse = QByteArrayLiteral(
+            "{\"surface\":{\"version\":\"0.1\",\"surfaceId\":\"main\",\"root\":\"root\",\"nodes\":["
+            "{\"id\":\"root\",\"type\":\"Row\",\"children\":[\"clock-main\",\"calculator-new\"]},"
+            "{\"id\":\"clock-main\",\"type\":\"Clock\"},"
+            "{\"id\":\"calculator-new\",\"type\":\"Calculator\"}]}}");
+        int nextResponse = 0;
+        hostReplySequence(&server,
+            QList<QPair<int, QByteArray> >()
+                << qMakePair(422, capabilityError)
+                << qMakePair(200, validResponse),
+            &nextResponse);
+
+        const QVariant previousUrl = qApp->property("a2ui.compositionApiBaseUrl");
+        qApp->setProperty("a2ui.compositionApiBaseUrl",
+            QUrl(QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort())));
+        a2ui::WidgetRegistry registry;
+        QVERIFY(registry.registerFactory(QStringLiteral("Clock"), [](QWidget *parent) {
+            QLineEdit *editor = new QLineEdit(parent);
+            editor->setText(QStringLiteral("初始状态"));
+            return editor;
+        }));
+        QVERIFY(registry.registerFactory(QStringLiteral("Calculator"), [](QWidget *parent) {
+            return new QWidget(parent);
+        }));
+        a2ui::HostShell shell(registry);
+        const QByteArray initial = QByteArrayLiteral(
+            "{\"version\":\"0.1\",\"surfaceId\":\"main\",\"root\":\"clock-main\",\"nodes\":["
+            "{\"id\":\"clock-main\",\"type\":\"Clock\"}]}");
+        QVERIFY(shell.applySurface(initial).applied);
+        QWidget *active = shell.surfaceHost()->findChild<QWidget *>(
+            QString(), Qt::FindDirectChildrenOnly);
+        QVERIFY(active);
+        QLineEdit *editor = qobject_cast<QLineEdit *>(active);
+        if (!editor) {
+            editor = active->findChild<QLineEdit *>();
+        }
+        QVERIFY(editor);
+        editor->setText(QStringLiteral("未提交内容"));
+        const QByteArray before = shell.currentSurfaceJson();
+        const QString themeBefore = qApp->styleSheet();
+
+        shell.promptInput()->setText(QStringLiteral("把背景改成蓝色"));
+        shell.composeButton()->click();
+        QTRY_COMPARE_WITH_TIMEOUT(shell.progressLabel()->text(), QStringLiteral("编排失败"), 1000);
+        QCOMPARE(shell.currentSurfaceJson(), before);
+        QCOMPARE(shell.surfaceHost()->findChild<QWidget *>(
+            QString(), Qt::FindDirectChildrenOnly), active);
+        QCOMPARE(editor->text(), QStringLiteral("未提交内容"));
+        QCOMPARE(qApp->styleSheet(), themeBefore);
+        QVERIFY(shell.statusSummary()->text().contains(QStringLiteral("颜色、字体或 QSS")));
+        QVERIFY(shell.statusSummary()->text().contains(QStringLiteral("均未更改")));
+        QVERIFY(shell.statusPanel()->toPlainText().contains(
+            QStringLiteral("unsupported_capability")));
+        QVERIFY(shell.composeButton()->isEnabled());
+        QVERIFY(shell.importButton()->isEnabled());
+        QVERIFY(shell.exportButton()->isEnabled());
+        QVERIFY(shell.restoreDefaultButton()->isEnabled());
+
+        shell.promptInput()->setText(QStringLiteral("把两个组件左右排列"));
+        shell.composeButton()->click();
+        QTRY_COMPARE_WITH_TIMEOUT(shell.progressLabel()->text(), QStringLiteral("编排成功"), 1000);
+        QVERIFY(shell.currentSurfaceJson().contains("\"type\":\"Row\""));
+        QVERIFY(shell.composeButton()->isEnabled());
+        QVERIFY(shell.importButton()->isEnabled());
+        QVERIFY(shell.exportButton()->isEnabled());
+        QVERIFY(shell.restoreDefaultButton()->isEnabled());
+        QCOMPARE(nextResponse, 2);
+        qApp->setProperty("a2ui.compositionApiBaseUrl", previousUrl);
+    }
+
+    void intentUncertainExplainsRewriteAndPreservesPage()
+    {
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        const QByteArray uncertain = QByteArrayLiteral(
+            "{\"error\":{\"code\":\"intent_uncertain\","
+            "\"message\":\"Intent could not be verified\","
+            "\"diagnostics\":[\"opaque\"],\"stage\":\"intent\","
+            "\"reason\":\"intent.uncertain\",\"retryable\":true}}");
+        hostReplyOnce(&server, uncertain, 422);
+        const QVariant previousUrl = qApp->property("a2ui.compositionApiBaseUrl");
+        qApp->setProperty("a2ui.compositionApiBaseUrl",
+            QUrl(QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort())));
+        a2ui::WidgetRegistry registry;
+        QVERIFY(registry.registerFactory(QStringLiteral("Clock"), [](QWidget *parent) {
+            return new QWidget(parent);
+        }));
+        a2ui::HostShell shell(registry);
+        const QByteArray initial = QByteArrayLiteral(
+            "{\"version\":\"0.1\",\"surfaceId\":\"main\",\"root\":\"clock-main\",\"nodes\":["
+            "{\"id\":\"clock-main\",\"type\":\"Clock\"}]}");
+        QVERIFY(shell.applySurface(initial).applied);
+        const QByteArray before = shell.currentSurfaceJson();
+        shell.promptInput()->setText(QStringLiteral("这个页面看起来如何"));
+        shell.composeButton()->click();
+        QTRY_COMPARE_WITH_TIMEOUT(shell.progressLabel()->text(), QStringLiteral("编排失败"), 1000);
+        QCOMPARE(shell.currentSurfaceJson(), before);
+        QVERIFY(shell.statusSummary()->text().contains(QStringLiteral("无法可靠转换为受控布局")));
+        QVERIFY(shell.statusSummary()->text().contains(QStringLiteral("Row/Column")));
+        QVERIFY(shell.composeButton()->isEnabled());
         qApp->setProperty("a2ui.compositionApiBaseUrl", previousUrl);
     }
 

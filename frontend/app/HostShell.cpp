@@ -26,8 +26,25 @@ namespace {
 
 QString chineseDiagnostic(const QString &code, const QString &message)
 {
+    if (code == QStringLiteral("unsupported_capability")) {
+        QString capability = QStringLiteral("该能力");
+        if (message.contains(QStringLiteral("appearance.style"))) {
+            capability = QStringLiteral("颜色、字体或 QSS 样式能力");
+        } else if (message.contains(QStringLiteral("behavior.action"))) {
+            capability = QStringLiteral("Action 或交互行为能力");
+        } else if (message.contains(QStringLiteral("code.modify"))) {
+            capability = QStringLiteral("代码或脚本修改能力");
+        } else if (message.contains(QStringLiteral("data.request"))) {
+            capability = QStringLiteral("外部数据请求能力");
+        }
+        return QStringLiteral("当前仅支持已注册组件的受控排列组合；%1暂不支持，界面与宿主主题均未更改。")
+            .arg(capability);
+    }
     if (code == QStringLiteral("unsupported_layout")) {
-        return QStringLiteral("当前宿主只支持 Row 与 Column，已保留最后有效界面。");
+        return QStringLiteral("当前宿主只支持 Row 与 Column 以及受控的间距、对齐和宽度比例；Grid、Dock、Splitter、Wrap、Overlay 与响应式布局暂不支持，已保留最后有效界面。");
+    }
+    if (code == QStringLiteral("intent_uncertain")) {
+        return QStringLiteral("当前请求无法可靠转换为受控布局，未自动修改页面；请改写为已注册组件的增删、排列、Row/Column、间距、对齐或宽度比例请求。");
     }
     if (code == QStringLiteral("timeout")) {
         return QStringLiteral("本地服务响应超时，已保留最后有效界面。");

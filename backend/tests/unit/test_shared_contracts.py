@@ -81,6 +81,16 @@ class SharedContractsTest(unittest.TestCase):
         self.assertIs(schema["$defs"]["existing"]["additionalProperties"], False)
         self.assertIs(schema["$defs"]["new"]["additionalProperties"], False)
         self.assertNotIn("id", schema["$defs"]["new"]["properties"])
+        self.assertEqual(set(schema["required"]), {"version", "root"})
+
+    def test_unified_response_schema_reuses_plan_node_and_requests_empty_reject_root(self):
+        schema = json.loads((ROOT / "shared/schema/composition-response-v0.schema.json").read_text(encoding="utf-8"))
+        self.assertFalse(schema["additionalProperties"])
+        self.assertEqual(set(schema["required"]), {"decision", "capabilities", "version", "root"})
+        self.assertTrue(schema["properties"]["capabilities"]["uniqueItems"])
+        self.assertEqual(schema["then"]["properties"]["root"]["$ref"],
+                         "layout-plan-v0.schema.json#/$defs/planNode")
+        self.assertEqual(schema["else"]["properties"]["root"]["const"], {})
 
     def test_contracts_do_not_grant_business_request_or_arbitrary_style_fields(self):
         catalog_text = (ROOT / "shared" / "catalog" / "component-catalog.json").read_text(

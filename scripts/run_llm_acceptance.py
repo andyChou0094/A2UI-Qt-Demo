@@ -20,8 +20,13 @@ SENSITIVE_KEYS = {
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend.agent_service.layout_plan import CompositionError, SurfaceCompiler
-from backend.agent_service.llm_adapter import adapter_from_environment, config_from_environment
+from backend.agent_service.layout_plan import CompositionError, SurfaceCompiler, parse_layout_plan
+from backend.agent_service.llm_adapter import (
+    adapter_from_environment,
+    config_from_environment,
+    validate_composition_envelope,
+)
+from backend.agent_service.capability_policy import load_capability_policy
 
 
 BUSINESS_TYPES = {
@@ -240,17 +245,19 @@ def run(output_path):
     config = validate_acceptance_config(config_from_environment())
     adapter = adapter_from_environment()
     compiler = SurfaceCompiler()
+    policy = load_capability_policy()
     results = []
 
     for scenario in SCENARIOS:
         current = load_surface(scenario["fixture"])
         plan = None
+        envelope = None
         surface = None
         error_code = None
         diagnostics = []
         raw_content = None
         try:
-            plan = adapter.generate_layout_plan(
+            envelope = adapter.generate_layout_plan(
                 scenario["prompt"],
                 current,
                 json.loads(
@@ -260,7 +267,15 @@ def run(output_path):
                 ),
             )
             raw_content = adapter.last_response_content
-            surface = compiler.compile(plan, current)
+            checked = validate_composition_envelope(envelope, policy)
+            if checked["decision"] == "reject":
+                error_code = "unsupported_layout" if set(checked["capabilities"]) == {
+                    "layout.grid-dock-splitter-wrap-overlay-responsive"
+                } else "unsupported_capability"
+                diagnostics = ["rejected by capability policy"]
+            else:
+                plan = parse_layout_plan(checked["plan"])
+                surface = compiler.compile(plan, current)
         except CompositionError as error:
             raw_content = adapter.last_response_content
             error_code = error.code
@@ -277,6 +292,7 @@ def run(output_path):
             "passed": all(checks),
             "checks": checks,
             "rawLayoutPlan": raw_content,
+            "envelope": envelope,
             "layoutPlan": plan,
             "compiledSurface": surface,
             "actualStructure": structure(surface) if surface else None,

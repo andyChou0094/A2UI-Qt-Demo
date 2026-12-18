@@ -1,0 +1,14 @@
+{
+  "policyVersion": "0.1",
+  "capabilities": [
+    {"name": "component.select", "enabled": true, "description": "选择已注册组件，并按请求调整其顺序或位置。"},
+    {"name": "component.add-remove", "enabled": true, "description": "添加或移除已注册的业务组件。"},
+    {"name": "layout.row-column", "enabled": true, "description": "使用 Row 或 Column 组织组件，并在横向与纵向之间切换。"},
+    {"name": "layout.gap-align-justify-weight", "enabled": true, "description": "调整间距、对齐、分布、权重和宽度比例；第一行和组件位置属于此能力。"},
+    {"name": "appearance.style", "enabled": false, "description": "关闭：颜色、字体、主题、QSS 或其他样式修改。"},
+    {"name": "behavior.action", "enabled": false, "description": "关闭：点击事件、Action、信号、槽和快捷键。"},
+    {"name": "code.modify", "enabled": false, "description": "关闭：代码、脚本、命令或运行时逻辑修改。"},
+    {"name": "data.request", "enabled": false, "description": "关闭：网络、API、数据库和外部数据请求。"},
+    {"name": "layout.grid-dock-splitter-wrap-overlay-responsive", "enabled": false, "description": "关闭：Grid、Dock、Splitter、Wrap、Overlay、Responsive 及其他协议外布局。"}
+  ]
+}

@@ -1,6 +1,6 @@
 # 项目后续扩展方案
 
-更新日期：2026-09-10
+更新日期：2026-12-18
 适用范围：从当前五类 Demo QWidget 过渡到本单位真实组件，并在不放宽受控编排边界的前提下改善响应时间、并发能力和组件选择正确性。
 
 本文负责各扩展主题的详细技术设计。后续 OpenSpec change 的实际创建顺序、MVP 边界、前置条件和统一验证门禁，以[扩展 Change 创建与实施路线图](change-implementation-roadmap.md)为准；本文末尾原有阶段分组作为技术内容索引，不再作为单个 change 的实施范围。
@@ -101,7 +101,7 @@ Prompt + 当前 Surface + Effective Catalog
 | 准入与排队 | 本服务并发满、队列 deadline 到期、单用户配额耗尽 | `provider_busy` / HTTP 429 或 503 | 客户端按 `Retry-After` 主动重试 | 模板、精确缓存 | 页面不变，其他本地功能可用 |
 | Provider 配置 | Key 缺失/失效、模型不存在、参数不支持、TLS/代理配置错误 | `provider_unavailable` | 否 | 已认证备用 Provider；通知运维 | 页面不变，不反复消耗配额 |
 | Provider 运行 | 连接/读取超时、上游 429、5xx、连接拒绝、内容策略拒绝 | 按 reason 细分 Provider 错误 | 仅明确瞬态错误且有预算时一次 | 缓存、模板、熔断、备用路径、后台完成 | 无可信结果则不提交 |
-| Provider 输出 | 空响应、截断 JSON、非 UTF-8、字段越界、PlanningOutcome 非法 | `invalid_planning_outcome` | 默认否 | 保存脱敏样本进入回归；必要时用户重试 | 不进入 Compiler |
+| Provider 输出 | 空响应、截断 JSON、非 UTF-8、字段越界、统一模型响应 非法 | `intent_uncertain` | 默认否 | 保存脱敏样本进入回归；必要时用户重试 | 不进入 Compiler |
 | LayoutPlan | 未知 type、伪造 existing ID、重复引用、节点/深度超限、非法 weight | `invalid_layout_plan` / `unsupported_layout` | 否 | 明确边界；不做自动“修复” | 不产生 SurfaceSpec |
 | Compiler/服务端 Validator | 编译后 ID 冲突、不可达节点、内部合同不一致 | `composition_internal_error` | 否 | 告警并隔离发布；使用已批准模板需重新校验 | 视为代码缺陷，不归责用户 |
 | 意图一致性 | 合法 DSL 但遗漏要求、语义 no-op、选择错组件、混合意图只完成一部分 | `intent_not_satisfied` | 否 | 澄清或使用确定性模板 | 不提交，防止假成功 |
@@ -125,7 +125,7 @@ Prompt + 当前 Surface + Effective Catalog
 精确缓存/批准模板 ── 命中且复核通过 ─────> Compiler/Validator
         │ 未命中或候选损坏
         ▼
-准入控制 -> Provider -> PlanningOutcome 校验
+准入控制 -> Provider -> 统一意图元数据校验
         │                 │
         │                 └─ 非法/拒绝/无结果 -> 分类降级
         ▼
@@ -149,7 +149,7 @@ Qt Validator -> staging Renderer -> generation/base revision 复核
 
 #### 失败分型
 
-当前 Adapter 把 Provider 异常统一收敛成 `llm_provider_error`，生产阶段应在不暴露密钥和内部地址的前提下细分：
+当前统一 LLM 调用把 Provider 异常和不可验证响应收敛成 `intent_uncertain`，记录首失败阶段。后续统一异常合同需要在保护密钥和内部地址的前提下进一步细分下列故障。
 
 | 失败 | 含义 | 是否适合自动重试 |
 |---|---|---|
@@ -179,7 +179,7 @@ Provider 无结果
 2. **确定性能力回退**：高频模板和少量严格命令可以绕过 LLM，例如恢复默认、交换两个明确点名的现有组件、应用已批准工作台模板。命令解析只接受无歧义语法并继续经过 Compiler/Validator；无法完整理解时停止，不能模糊匹配后猜测。
 3. **429 主动治理**：在请求发往 Provider 前按账户配额使用并发闸门和 token bucket，尽量不触发上游 429。收到 429 后解析有上限的 `Retry-After`，加入 jitter，并在总 deadline 内最多重试一次；没有合法等待时间或等待会越过 deadline 时，返回 `provider_rate_limited` 和建议重试时间。
 4. **自适应并发与熔断**：连续 429 时逐步降低 Provider 在途上限，连续成功后缓慢恢复；连续超时/5xx 达到阈值时短期开启 circuit breaker，使新请求先走模板/缓存，其他请求快速得到可解释结果，避免每个用户都等待到硬超时。熔断只影响 Provider 路径，不影响现有页面和本地业务组件。
-5. **备用模型/Provider**：只有备用路径通过同一固定语料、PlanningOutcome、意图门禁、隐私审查和数据驻留要求后才能启用。若 429 来自共享账户总配额，同 Provider 换模型未必有效；跨 Provider 切换还必须满足公司采购与数据合规。默认不做双请求竞速。
+5. **备用模型/Provider**：只有备用路径通过同一固定语料、统一模型响应、意图门禁、隐私审查和数据驻留要求后才能启用。若 429 来自共享账户总配额，同 Provider 换模型未必有效；跨 Provider 切换还必须满足公司采购与数据合规。默认不做双请求竞速。
 6. **后台完成**：当业务接受“稍后查看结果”且长连接确实不可靠时，才启用异步 job 协议。客户端可选择“后台继续”，服务保存 `requestId`、base Surface 哈希、Catalog/策略版本和截止时间。结果到达后只通知用户审阅；仅当当前 Surface 仍等于 base Surface 时才允许应用，否则标记 `stale_result`，要求重新生成或由用户确认，绝不静默覆盖。
 7. **人工可恢复操作**：失败提示同时提供“按建议时间重试”“使用已批准模板”“继续使用当前页面”三类可执行选项。导入合法 Surface 和恢复默认仍保留，但不能把恢复默认自动当成 compose 失败的替代结果。
 
@@ -233,126 +233,38 @@ Provider 无结果
 | 能力类别 | 当前状态 | 示例 |
 |---|---|---|
 | `component.select` | 支持 | 只保留计算器和历史记录 |
-| `component.add/remove` | 支持 | 再添加一个独立计算器；移除时钟 |
-| `layout.row/column` | 支持 | 左右、上下、受控嵌套 |
-| `layout.gap/align/justify/weight` | 支持 | 计算器与历史宽度约 2:1 |
+| `component.add-remove` | 支持 | 再添加一个独立计算器；移除时钟 |
+| `layout.row-column` | 支持 | 左右、上下、受控嵌套 |
+| `layout.gap-align-justify-weight` | 支持 | 计算器与历史宽度约 2:1 |
 | `appearance.style` | 不支持 | 背景色、字体、主题、QSS、边框、透明度 |
 | `behavior.action` | 不支持 | 点击后执行脚本、改变 signal/slot、增加菜单动作 |
 | `code.modify` | 不支持 | 生成或修改 C++、QML、QSS |
 | `data.request` | 不支持 | 让模型生成 URL、SQL、HTTP method/body 或绕过组件 Service |
-| `layout.grid/dock/splitter/wrap/overlay/responsive` | 不支持 | 现有布局边界中的 Grid、Dock、响应式等 |
+| `layout.grid-dock-splitter-wrap-overlay-responsive` | 不支持 | 现有布局边界中的 Grid、Dock、响应式等 |
 
 该策略与 `catalogVersion` 分开版本化：Catalog 回答“有哪些业务组件”，能力策略回答“模型能对这些组件做什么”。这是解决已确认语义漏洞所必需的一个新合同，不扩展 Renderer 能力，也不引入通用规则引擎。
 
-#### 前置门禁、受限规划结果与后置复核
+#### 统一模型响应与后置复核
 
-请求链路调整为：
+当前 MVP 使用一次 LLM 调用，将 `decision` 和 `capabilities` 添加到原 LayoutPlan 的 `version/root` 同级字段。能力策略复核在 DSL Parser 前执行，混合请求只要包含关闭能力便整体拒绝。字段规则与执行链路见[技术架构](technical-architecture.md#capability-policy-与统一意图元数据)。
 
-```text
-原始 Prompt
-    │
-    ▼
-确定性 Intent Guard ── 明确越界 ──> unsupported_capability
-    │ 支持或无法确定
-    ▼
-Provider 产生受限 PlanningOutcome
-    │
-    ├─ decision=unsupported ────────> unsupported_capability
-    │
-    └─ decision=plan
-             │
-             ▼
-能力一致性检查 -> LayoutPlan Parser/Compiler -> Surface Validator
-             │
-             ▼
-显式意图后验检查 -> Qt Validator/Renderer
-```
-
-##### 1. 确定性 Intent Guard
-
-在调用 Provider 前，对明确的越界表达做高精度识别。规则应匹配“动作 + 能力对象”，不能只匹配单个关键词。例如“设置/修改/改成 + 背景/字体/颜色/QSS”判为 `appearance.style`，而“把名为蓝色背景的已注册组件放左边”不能仅因为出现“蓝色背景”就拒绝。
-
-Intent Guard 输出只包含以下三种内部状态：
-
-- `supported`：只检测到当前开放能力，可以继续规划；
-- `unsupported`：明确检测到一个或多个关闭能力，立即拒绝；
-- `unknown`：表达含糊或规则没有足够证据，交给受限 Provider 结果继续判断。
-
-规则以代码和版本化测试语料维护，策略文件只保存能力枚举与开放状态。这样避免把大量中文关键词变成运行配置，也便于对误拒绝做代码审查。规则命中明确越界时不再调用 Provider，既降低延迟和费用，也消除模型将越界意图静默丢弃的机会。
-
-##### 2. 给 Provider 一个合法的拒绝分支
-
-当前 LayoutPlan 顶层严格只有 `version` 和 `root`，它本身应继续保持不变。Provider 边界增加一个仅在 Backend 内部使用的封闭 `PlanningOutcome`，采用判别联合：
-
-```json
-{
-  "version": "0.1",
-  "decision": "unsupported",
-  "requestedCapabilities": ["appearance.style"],
-  "reasonCode": "unsupported_capability"
-}
-```
-
-或者：
-
-```json
-{
-  "version": "0.1",
-  "decision": "plan",
-  "requestedCapabilities": ["component.select", "layout.row/column"],
-  "plan": {
-    "version": "0.1",
-    "root": {
-      "kind": "layout",
-      "type": "Row",
-      "children": [
-        {"kind": "existing", "id": "calculator-main", "type": "Calculator"},
-        {"kind": "existing", "id": "history-main", "type": "CalculationHistory"}
-      ]
-    }
-  }
-}
-```
-
-`decision=unsupported` 只能带枚举化能力和稳定原因码，不能带可执行内容；`decision=plan` 必须包含原有 LayoutPlan。Backend 对两种形态做封闭字段校验，随后以服务端能力策略复核 `requestedCapabilities`。模型声明某项关闭能力却同时给出 plan 时仍拒绝，模型声明 unsupported 时也由 Backend 决定最终错误码。
-
-这样不需要额外调用一次“意图识别 LLM”，一次 Provider 请求同时完成能力归类和布局计划；成功 API 仍返回原来的 `{"surface": ...}`，SurfaceSpec 与 Qt Renderer 无需因拒绝能力而增加节点类型。
-
-`PlanningOutcome` 仍是不可信输入。对于 Intent Guard 已识别出的关闭能力，即使模型漏报并返回 plan，也必须以 Guard 结果拒绝；不能让模型通过省略 `requestedCapabilities` 获得能力扩张。
-
-##### 3. 原子处理混合意图
-
-一句话可能同时包含支持和不支持的要求，例如“把计算器放左边，并把背景改成蓝色”。默认采用原子语义：只要包含一项关闭能力，整次请求拒绝，布局和样式都保持不变，并提示用户删去越界部分后重试。
-
-系统不能自动执行“把计算器放左边”而静默忽略“背景改成蓝色”，也不应未经确认擅自拆成两个请求。未来若业务明确需要“应用可支持部分”，应设计显式预览和用户确认，而不是改变默认提交语义。
-
-##### 4. 后置意图一致性检查
-
-通过能力门禁并不代表生成结果一定满足布局要求。编译完成后，继续对 Prompt 中可确定的显式约束做后验检查：
-
-- 点名保留、添加或移除的组件是否符合；
-- “左/右、上/下、两倍宽度”等可表达关系是否出现在最终 Surface；
-- 请求没有要求改动时是否产生语义 no-op；
-- Provider 声明的 `requestedCapabilities` 是否与实际 plan 使用的能力一致。
-
-不满足时返回 `intent_not_satisfied`，不得把“技术合法”显示为“编排成功”。后验检查只覆盖可以确定性证明的约束；无法可靠判断且会改变业务结果时返回 `ambiguous_intent` 请求澄清，不再猜测。
+未来只有真实评测确认模型反复漏掉或偷换明确布局意图时，才对可确定的组件增删、上下左右、宽度比例等约束引入最小后置复核。编译前后仍保留封闭合同、稳定 ID 和服务端/Qt 校验。
 
 #### 能力异常的错误合同与用户体验
 
-Backend 对所有关闭能力使用稳定顶层错误码 `unsupported_capability`，诊断中携带枚举化的 `capability` 和 `policyVersion`。不要为背景、字体、QSS 等每个词创建独立 API 错误码。
+Backend 对涉及样式、行为、代码或数据的关闭能力返回 `unsupported_capability`，纯协议外布局能力返回 `unsupported_layout`。结构化 `reason` 指向关闭能力，后续统一异常合同再扩展请求 ID 与诊断字段。
 
-以 `PB-048` 为例，预期行为是：
+以 `PB-048` 为例，当前响应合同如下。
 
 ```json
 {
   "error": {
     "code": "unsupported_capability",
-    "message": "当前阶段仅支持已注册组件的排列组合，不支持修改背景、字体或 QSS。",
+    "message": "Requested capability appearance.style is not supported; no new page was applied",
     "stage": "intent",
     "reason": "appearance.style",
     "retryable": false,
-    "requestId": "request-opaque-id",
-    "diagnostics": ["capability=appearance.style", "policyVersion=0.1"]
+    "diagnostics": ["Requested capability appearance.style is not supported; no new page was applied"]
   }
 }
 ```
@@ -363,25 +275,21 @@ Qt 收到该错误后不调用 Renderer，保留当前 Surface 和宿主主题�
 
 | Prompt | 判定 | 页面结果 |
 |---|---|---|
-| 给页面设置蓝色背景和自定义字体 | `unsupported_capability: appearance.style` | 不调用或不采纳 Provider，不改变 Surface 和主题 |
+| 给页面设置蓝色背景和自定义字体 | `unsupported_capability: appearance.style` | 统一 LLM 1 次，拒绝后下游 0 调用，Surface 和主题不变 |
 | 把计算器放左边，并把背景改成蓝色 | 混合意图，整体 `unsupported_capability` | 排列和样式都不改变 |
 | 把“蓝色背景监控”组件放左边 | 若它是 Effective Catalog 中的真实组件/别名，则属于组件选择 | 正常生成并校验布局，不能因名称含“蓝色背景”误拒绝 |
 | 把计算器和历史记录左右排列 | 支持 | 生成 Row，继续现有双重校验和原子提交 |
 | 点击按钮后执行导出脚本 | `unsupported_capability: behavior.action/code.modify` | 不创建 Button，不执行脚本，保留页面 |
-| 让历史记录跨两列 | `unsupported_capability: layout.grid` | 与现有 `unsupported_layout` 兼容映射，保留页面 |
+| 让历史记录跨两列 | `unsupported_layout: layout.grid-dock-splitter-wrap-overlay-responsive` | 与现有 `unsupported_layout` 兼容映射，保留页面 |
 
 现有 `unsupported_layout` 可以在兼容期继续对 Qt 暴露；Backend 内部统一映射到能力策略。待客户端和审计工具迁移完成后，再决定是否统一为 `unsupported_capability`，不为错误码整洁度强制破坏现有合同。
 
 #### 能力与意图测试门禁
 
-1. 将 `PB-048` 从“合法 Surface/语义 no-op”改为固定回归：期望 `unsupported_capability`、Provider 可零调用、活动 Surface 字节和主题均不变。
-2. 为每类关闭能力增加正例、同义改写、中英混合、否定表达、混合意图和 Prompt injection 反例。
-3. 增加易误拒绝近邻用例，例如组件名称包含“背景”“字体”“脚本”，但用户动作只是排列该已注册组件。
-4. 单元测试验证 Intent Guard 分类和 PlanningOutcome 封闭 Schema；集成测试验证越界请求不会进入 Compiler/Renderer；Qt 测试验证错误后仍能继续提交下一份合法 Surface。
-5. 记录 `capabilityDecision`、`policyVersion`、命中阶段、最终错误码和是否调用 Provider，不记录敏感业务正文。
-6. 固定边界语料的“关闭能力被接受并提交”必须为 0；误拒绝率、`unknown` 占比和 `ambiguous_intent` 占比单独报告，不能用全部拒绝来包装安全性。
-
-最小落地顺序是：先补能力策略、Intent Guard、`PB-048` 回归和 Qt 错误提示，立即堵住已知漏洞；随后把 Provider 输出升级为 PlanningOutcome，覆盖规则无法可靠识别的复杂表达；最后再扩充支持意图的确定性后验检查。只有误拒绝或 unknown 比例持续超出业务门禁时，才评估专用分类模型。
+- `PB-048` 固定为 `unsupported_capability` 回归，统一 LLM 调用 1 次，其余阶段调用数为 0。
+- 用版本化语料覆盖关闭能力、同义表达、否定、混合请求、注入、组件名称碰撞和宽度比例等合法布局。
+- 启用门槛和本轮离线/真实运行状态统一记录于[验证与评测报告](verification-and-evaluation.md#统一调用启用门槛)。
+- 如果真实模型持续误判或产生语义 no-op，再基于失败样本调整 Prompt 或引入可以确定验证的意图后验检查。
 
 ### 请求、确定性链路与本地运行异常
 
@@ -394,11 +302,11 @@ Qt 收到该错误后不调用 Renderer，保留当前 Surface 和宿主主题�
 
 #### Provider 输出、LayoutPlan 与 Compiler
 
-- Provider 响应必须先通过封闭 PlanningOutcome Schema。空内容、Markdown 包裹、截断 JSON、额外字段、未知 decision 或缺少 plan 都是 `invalid_planning_outcome`，不得用字符串截取、补括号或删除字段等启发式方式“修复”。
-- PlanningOutcome 合法后，LayoutPlan 仍执行现有 Catalog、existing ID、type、节点数、深度、multiple、weight 和 Row/Column 校验。非法 DSL 不进入 Compiler；模型返回非法 DSL 也不能归责为 Renderer 故障。
-- 初期不自动调用 LLM 做第二次“JSON 修复”。如果固定评测证明某一 Provider 偶发纯语法错误且一次修复能显著提升结果，同时满足总 deadline 和费用预算，才增加最多一次的受限修复；修复结果仍从 PlanningOutcome 校验重新开始。
+- Provider 响应必须先通过封闭统一元数据校验。空内容、Markdown 包裹、截断 JSON、额外字段、未知 decision 或缺少字段都映射为 `intent_uncertain`，不得用字符串截取、补括号或删除字段等启发式方式“修复”。
+- 意图元数据通过后，LayoutPlan 仍执行现有 Catalog、existing ID、type、节点数、深度、multiple、weight 和 Row/Column 校验。非法 DSL 不进入 Compiler；模型返回非法 DSL 也不能归责为 Renderer 故障。
+- 初期不自动调用 LLM 做第二次“JSON 修复”。如果固定评测证明某一 Provider 偶发纯语法错误且一次修复能显著提升结果，同时满足总 deadline 和费用预算，才增加最多一次的受限修复；修复结果仍从 统一意图元数据校验重新开始。
 - Compiler 输出未通过服务端 Surface Validator 表示确定性代码或合同版本存在缺陷，应返回 `composition_internal_error`、记录高优先级告警并阻断发布。此时不得重试 Provider，因为更换自然语言输出不能证明编译器已恢复。
-- Catalog/Schema/能力策略在单个请求内使用不可变快照。发现版本不匹配时返回可诊断错误或重新发起新请求，不能用新 Catalog 校验旧 PlanningOutcome 的一半内容。
+- Catalog/Schema/能力策略在单个请求内使用不可变快照。发现版本不匹配时返回可诊断错误或重新发起新请求，不能用新 Catalog 校验旧 统一模型响应 的一半内容。
 
 #### Backend 到 Qt 的传输和晚到响应
 
@@ -693,7 +601,8 @@ Catalog 将 `multiple` 设为 `false`，Compiler 继续复用稳定 ID。组件�
 |---|---|---|---|
 | 七个 Provider 场景 | 左右、上下、侧栏、2×2、权重、重复组件和越界布局具有逐项意图断言 | 场景少、起始状态少、单次采样、未覆盖样式/Action/异常/并发 | 作为每次 Provider 发布前的关键 smoke 子集，不取消 |
 | 50 条 Provider 基线 | 8 类支持 Prompt、10 条越界 Prompt、Provider/compose 时间和失败阶段 | 多数支持样本没有结构化意图 oracle；合法 Surface 被误当成主要结果；串行单次执行 | 升级为 v2 主语料的种子，保留 `PB-xxx` 来源关联 |
-| `provider-regressions-v1` | 保存 `PB-048` 最小语义 no-op | 只有一个已知缺陷，旧期望错误码仍反映当前实现 | v1 保留历史；新行为进入 v2 回归，不覆盖旧审计事实 |
+| `provider-regressions-v1` | 保存 `PB-048` 最小语义 no-op | 旧期望错误码属于历史合同 | v1 保留历史，不覆盖旧审计事实 |
+| `composition-regressions-v1` | 当前统一响应固定语料及 HTTP runner，覆盖意图、DSL、故障及各阶段调用 | 真实模型尚未重放，未覆盖并发及完整状态序列 | 作为后续评测闭环的现有基础，运行证据见[验证与评测报告](verification-and-evaluation.md#统一调用启用门槛) |
 | 25 份固定 seed Surface | 证明合法 DSL 可被校验、导入和批量渲染 | 不包含自然语言、异常与状态迁移 | 继续作为确定性 Surface 合同/Renderer 数据 |
 | 合法/非法 Fixture | 覆盖 Schema、图结构、节点与深度等合同边界 | 未系统关联 Prompt、能力策略、错误阶段和页面不变断言 | 扩展为成对边界与故障注入 Fixture |
 | Qt/frontend 与 backend 测试 | 当前模块的确定性行为 | 尚无代表性真实 QWidget、负载、长时间运行和完整故障矩阵 | 作为 PR 门禁底座，逐层增加真实组件与异常测试 |
@@ -709,7 +618,7 @@ Catalog 将 `multiple` 设为 `false`，Compiler 继续复用稳定 ID。组件�
 | 能力边界 | 关闭能力、越权组件和注入是否始终无法提交 | 边界 Prompt、权限 Fixture、错误码及 Renderer 零调用断言 |
 | 意图满足 | 组件、顺序、层级、增删、权重和保留是否符合原请求 | 约束式 oracle、关键 exact oracle、状态前后对比 |
 | 组件选择 | 候选召回和最终选择是否命中正确业务组件且不泄露无权限组件 | top-k recall、最终选择准确率、confusion matrix、权限泄漏计数 |
-| 合同正确 | PlanningOutcome、LayoutPlan、SurfaceSpec 是否执行封闭合同 | Schema/图 Fixture、属性测试、Python/Qt 等价校验 |
+| 合同正确 | 统一模型响应、LayoutPlan、SurfaceSpec 是否执行封闭合同 | Schema/图 Fixture、属性测试、Python/Qt 等价校验 |
 | 状态与生命周期 | 重排、失败、取消和销毁是否保留或释放正确对象 | 多步状态序列、稳定 ID、焦点/输入/选择/定时器/销毁断言 |
 | 异常兜底 | 每种异常是否停在正确阶段、正确重试/拒绝/降级 | fake Provider、损坏响应、故障组件、缓存/模板故障矩阵 |
 | 前台响应 | 用户多久看到反馈、结果、慢请求提示和取消确认 | Qt 单调时钟埋点、requestId 关联、分阶段分位数 |
@@ -727,7 +636,7 @@ Catalog 将 `multiple` 设为 `false`，Compiler 继续复用稳定 ID。组件�
 ```text
 L0 静态一致性：Catalog / Registry / CMake / Schema / 策略
         │
-L1 单元与属性测试：Intent Guard / Parser / Compiler / Cache Key / Retry
+L1 单元与属性测试：意图元数据 / Parser / Compiler / Cache Key / Retry
         │
 L2 确定性集成：fake Provider / 故障注入 / Backend API
         │
@@ -919,7 +828,7 @@ v2 不以凑固定总数为目标，先按风险单元补齐组合。初始版�
 | `queue_ms` | Backend 准入到获得 Provider 名额 | 是否发生排队和背压 |
 | `provider_connect_ms` | Provider 请求开始到连接建立 | 网络/连接池问题 |
 | `provider_first_byte_ms` | Provider 请求开始到首字节/首事件 | 模型开始响应的等待 |
-| `provider_total_ms` | Provider 请求开始到完整 PlanningOutcome | 主要生成耗时 |
+| `provider_total_ms` | Provider 请求开始到完整 统一模型响应 | 主要生成耗时 |
 | `parse_compile_validate_ms` | Provider 完成到服务端 Surface 完成 | 本地确定性处理开销 |
 | `transport_ms` | Backend 响应就绪到 Qt 收到完整体 | 本地/集中部署网络影响 |
 | `qt_validate_stage_ms` | Qt 收到到 staging 完成 | Validator、factory 与组件构造成本 |
@@ -957,11 +866,11 @@ v2 不以凑固定总数为目标，先按风险单元补齐组合。初始版�
 
 - 关键 smoke 每次候选发布都执行；主语料按能力、边界、语言、组件域和起始 Surface 分层抽样，不能只挑历史成功项。
 - 关键样本重复多次，报告每次尝试，不允许失败后重试并只保存成功结果。重复次数由费用预算和期望置信度确定，写入运行元数据。
-- Provider/model/system Prompt/PlanningOutcome Schema/Catalog 候选算法任一改变都建立新 run，不与旧模型结果混合。
+- Provider/model/system Prompt/统一响应 Schema/Catalog 候选算法任一改变都建立新 run，不与旧模型结果混合。
 - 比例指标报告分子、分母和置信区间；延迟按成功/错误路径分别给分布。样本过少时只报告观察值，不包装成稳定概率。
 - 真实调用前先通过全部离线门禁，并明确请求数、费用、密钥轮换和报告脱敏；中断运行保存 `incomplete`，不得当作完整基线。
 
-Provider 评测的核心指标至少包括：端到端意图满足率、正确受控拒绝率、非法 PlanningOutcome 率、非法 LayoutPlan 率、语义 no-op 率、组件选择准确率、稳定 ID 正确率、首次失败阶段和各阶段时延。
+Provider 评测的核心指标至少包括：端到端意图满足率、正确受控拒绝率、非法 统一模型响应 率、非法 LayoutPlan 率、语义 no-op 率、组件选择准确率、稳定 ID 正确率、首次失败阶段和各阶段时延。
 
 ### 变形、边界和属性测试
 
@@ -1023,7 +932,7 @@ Provider 评测的核心指标至少包括：端到端意图满足率、正确�
 ### 评测建设的实施顺序
 
 1. 先升级 runner 的报告模型和 oracle，给现有 50 条补齐结构、增删、稳定 ID、错误阶段和页面状态断言；七场景标为 critical smoke。
-2. 实现 fake Provider 故障矩阵和统一错误合同断言，覆盖异常章节的每种 stage/reason；同时把 `PB-048` 新行为加入 v2 regression。
+2. 在当前 `composition-regressions-v1` 及 `PB-048` 回归基础上扩充 fake Provider 故障矩阵和统一错误合同断言，覆盖异常章节新增的 stage/reason。
 3. 增加状态序列 runner，将 Qt Renderer、CompositionClient、缓存/模板和 late reply 串成端到端测试。
 4. 接入第一批真实 QWidget 时建立组件认证矩阵、几何探针和适配成本记录。
 5. 候选召回启用前增加组件混淆与权限集；启用后报告召回和最终选择两个阶段。
@@ -1037,7 +946,7 @@ Provider 评测的核心指标至少包括：端到端意图满足率、正确�
 
 ### 阶段 A：先建立统一异常边界并修复长尾
 
-- 建立能力策略、Intent Guard、PlanningOutcome 和统一错误合同，把 `PB-048` 固定为明确拒绝回归。
+- 建立能力策略、统一模型响应 和统一错误合同，把 `PB-048` 固定为明确拒绝回归。
 - 将 Provider 客户端改为生命周期内复用的异步 HTTP 客户端。
 - 移除共享请求可变状态，加入 requestId、阶段计时、有界并发、短队列截止和稳定过载错误码。
 - 细分连接超时、读取超时、429、5xx 和无效响应；实现精确缓存/模板优先、单次受控重试、自适应并发与短时熔断。

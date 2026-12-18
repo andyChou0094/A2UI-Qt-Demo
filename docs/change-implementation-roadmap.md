@@ -1,6 +1,6 @@
 # 扩展 Change 创建与实施路线图
 
-更新日期：2026-09-16
+更新日期：2026-12-18
 
 ## 文档定位与使用方式
 
@@ -9,7 +9,9 @@
 - [项目后续扩展方案](evolution-and-scaling-plan.md)：异常、并发、评测、LLM 长尾、真实组件和集中部署的详细技术方案；
 - [技术架构](technical-architecture.md)：当前已实现的协议、模块职责和不变量；
 - [验证与评测报告](verification-and-evaluation.md)：当前实际执行结果、问题证据和数字口径；
-- [`reject-unsupported-capabilities`](../openspec/changes/reject-unsupported-capabilities/)：已经创建的 P0 change 文档。
+- [`reject-unsupported-capabilities`](../openspec/changes/archive/2026-09-18-reject-unsupported-capabilities/)：已归档的 P0 首版实现。
+- [`add-llm-intent-classifier`](../openspec/changes/archive/2026-12-18-add-llm-intent-classifier/)：P0 后续收敛，任务 18/18 已完成并归档。
+- [`expand-provider-intent-coverage`](../openspec/changes/expand-provider-intent-coverage/)：当前规划完成的 P0 真实语料扩充与请求适配 change。
 
 本文不重复上述文档中的算法细节。后续 change 只提取当前阶段必需的内容，不应把整份扩展方案一次性实施。
 
@@ -35,7 +37,8 @@ P0–P3 是近期主线。P4、P5 不得提前挤占异常、并发和评测闭�
 
 | 优先级 | 建议 change | 解决的主要问题 | 与前一阶段的关系 |
 |---|---|---|---|
-| P0 | `reject-unsupported-capabilities` | 关闭能力被 Provider 忽略后产生合法 DSL 和假成功 | 已创建，作为异常体系的第一块能力边界 |
+| P0 | `reject-unsupported-capabilities` / `add-llm-intent-classifier` | 关闭能力被 Provider 忽略后产生合法 DSL 和假成功 | 首版已归档，统一 LLM 调用的离线验收通过，真实模型启用门槛待验证 |
+| P0 后续 | `expand-provider-intent-coverage` | 真实语言覆盖不足，模糊请求、未知组件、闲聊和 DSL 失败的处理不完善 | 复用已归档单次 LLM 合同，扩充真实语料与验收，规划完成待实施 |
 | P1 | `standardize-composition-errors` | 错误阶段、原因、重试语义和用户动作不统一 | 复用 P0 的 `stage=intent` 先例，扩展到全链路 |
 | P2.1 | `bound-compose-concurrency` | 阻塞 Provider I/O、无显式在途上限、共享请求状态 | 依赖 P1 的稳定过载和 Provider 错误合同 |
 | P2.2 | `coalesce-calculation-reads` | 多个 History/Stats 实例放大相同只读轮询 | 与 P2.1 独立提交，避免混合后端编排和业务 Service 风险 |
@@ -47,29 +50,32 @@ P0–P3 是近期主线。P4、P5 不得提前挤占异常、并发和评测闭�
 
 ## P0：能力越界与假成功
 
-### 当前 change
+### 当前状态
 
-`reject-unsupported-capabilities`
+首版能力拒绝 change 已归档。后续 `add-llm-intent-classifier` 将规则和独立分类器路径收敛为一次统一 LLM 调用，18 项任务均已完成并归档，主规格已同步。详细合同见[技术架构](technical-architecture.md#capability-policy-与统一意图元数据)，实测结果见[验证与评测报告](verification-and-evaluation.md#统一调用启用门槛)。
+
+下一项 [`expand-provider-intent-coverage`](../openspec/changes/expand-provider-intent-coverage/) 将 140 条固定真实 Prompt、五类应对策略、模糊布局可渲染 oracle、失效兜底与真实 Qt 回放纳入同一 change。验收细则、实现边界与真实运行任务以该 change 的规格和 tasks 为准。
 
 ### MVP 范围
 
-- 增加版本化能力策略和高精度三态 Intent Guard；
-- 在 Provider 前拒绝明确的样式、行为、代码、数据请求及协议外布局意图；
-- 混合意图整体拒绝，不静默应用可支持部分；
-- 固定 `PB-048` 为 `unsupported_capability` 回归，并断言 Provider、Compiler、Renderer 零调用；
+- 使用版本化能力策略和单次 LLM 调用，同时产生意图元数据及原 LayoutPlan；
+- 在 Parser 前校验能力元数据，拒绝明确的样式、行为、代码、数据请求及协议外布局意图；
+- 模型声明关闭子意图时整体拒绝，元数据无法验证时返回 `intent_uncertain`；
+- 固定 `PB-048` 为 `unsupported_capability` 回归，并断言 LLM 1 次、Parser、Compiler、Renderer 零调用；
 - 保持既有 `unsupported_layout`、LayoutPlan、SurfaceSpec、Catalog 和 Renderer 合同兼容；
 - 增加 Qt 中文提示和错误后继续合法编排的恢复测试。
 
-### 完成条件
+### 验证条件
 
 - `PB-048` 不再产生 Surface 或假成功；
 - 否定表达和合法组件名称碰撞不被误拒绝；
 - 失败后活动 Surface、宿主主题和业务 QWidget 状态不变；
-- backend 全量测试、两套 GCC/Qt frontend CTest、源码策略检查和 UI smoke 全部通过。
+- backend 全量测试、两套 GCC/Qt frontend CTest、源码策略检查和 UI smoke 全部通过；
+- 离线合法布局误拒绝、关闭能力下游调用、语义 no-op 和异常 `intent_uncertain` 满足启用阈值，真实样本另按授权及固定预算验收。
 
 ### 明确不做
 
-不引入 PlanningOutcome、完整统一错误合同、并发、缓存、重试、熔断或真实组件。
+独立分类器、第二次模型调用、完整统一错误合同、并发、缓存、重试、熔断及真实组件认证均留在当前 MVP 范围之外。
 
 ## P1：统一异常合同
 

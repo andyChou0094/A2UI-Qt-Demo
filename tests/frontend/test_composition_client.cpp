@@ -3,6 +3,7 @@
 #include "WidgetRegistry.h"
 
 #include <QPointer>
+#include <QLineEdit>
 #include <QSignalSpy>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -131,6 +132,45 @@ private slots:
         QCOMPARE(failed.at(0).at(0).toString(), QStringLiteral("unsupported_layout"));
         QVERIFY(!original.isNull());
         QCOMPARE(renderer.activeSurface(), original.data());
+    }
+
+    void unsupportedCapabilityDoesNotInvokeRendererOrChangeWidgetState()
+    {
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        QByteArray captured;
+        configureServer(
+            &server,
+            QByteArrayLiteral("{\"error\":{\"code\":\"unsupported_capability\",\"message\":\"Requested capability appearance.style is not supported; no new page was applied\",\"diagnostics\":[\"appearance.style\"],\"stage\":\"intent\",\"reason\":\"appearance.style\",\"retryable\":false}}"),
+            422, &captured);
+        QWidget host;
+        a2ui::WidgetRegistry registry;
+        registry.registerFactory(QStringLiteral("Clock"), [](QWidget *parent) {
+            QLineEdit *editor = new QLineEdit(parent);
+            editor->setText(QStringLiteral("用户状态"));
+            return editor;
+        });
+        a2ui::SurfaceRenderer renderer(&host, &registry);
+        QVERIFY(renderer.apply(kCurrentSurface).applied);
+        QPointer<QWidget> original(renderer.activeSurface());
+        QLineEdit *editor = qobject_cast<QLineEdit *>(original.data());
+        if (!editor) {
+            editor = original->findChild<QLineEdit *>();
+        }
+        QVERIFY(editor);
+        editor->setText(QStringLiteral("未提交内容"));
+        a2ui::CompositionClient client(
+            a2ui::CompositionClientConfig(
+                QUrl(QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort())), 1000),
+            &renderer);
+        QSignalSpy applied(&client, SIGNAL(compositionApplied(QByteArray)));
+        QSignalSpy failed(&client, SIGNAL(compositionFailed(QString,QString)));
+        QVERIFY(client.compose(QStringLiteral("修改背景和字体"), kCurrentSurface));
+        QVERIFY(failed.wait(1000));
+        QCOMPARE(applied.count(), 0);
+        QCOMPARE(failed.at(0).at(0).toString(), QStringLiteral("unsupported_capability"));
+        QCOMPARE(renderer.activeSurface(), original.data());
+        QCOMPARE(editor->text(), QStringLiteral("未提交内容"));
     }
 
     void timesOutWithoutChangingSurfaceAndCanRetryLater()

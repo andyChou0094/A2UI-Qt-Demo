@@ -1,0 +1,62 @@
+{
+  "nodes": [
+    {
+      "children": [
+        "layout-2",
+        "layout-3",
+        "notes-main"
+      ],
+      "gap": "medium",
+      "id": "layout-1",
+      "type": "Column"
+    },
+    {
+      "children": [
+        "calculator-main",
+        "stats-main",
+        "clock-main"
+      ],
+      "gap": "medium",
+      "id": "layout-2",
+      "type": "Row"
+    },
+    {
+      "id": "calculator-main",
+      "type": "Calculator"
+    },
+    {
+      "id": "stats-main",
+      "type": "CalculationStats"
+    },
+    {
+      "id": "clock-main",
+      "type": "Clock"
+    },
+    {
+      "children": [
+        "history-main",
+        "calculator-1"
+      ],
+      "gap": "medium",
+      "id": "layout-3",
+      "type": "Row"
+    },
+    {
+      "id": "history-main",
+      "type": "CalculationHistory",
+      "weight": 2
+    },
+    {
+      "id": "calculator-1",
+      "type": "Calculator",
+      "weight": 1
+    },
+    {
+      "id": "notes-main",
+      "type": "NotePad"
+    }
+  ],
+  "root": "layout-1",
+  "surfaceId": "main",
+  "version": "0.1"
+}

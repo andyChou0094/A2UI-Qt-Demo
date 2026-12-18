@@ -1,25 +1,17 @@
 # 验证与评测报告
 
-更新日期：2026-08-25  
-当前审计批次：2026-08-21（Asia/Shanghai）
+更新日期：2026-12-18
+当前审计批次：统一 LLM 响应离线回归；真实 Provider 历史基线为 2026-08-21（Asia/Shanghai）
 
 本文是当前项目测试数字、Provider 验收、问题与兜底的唯一完整信息源。
 
 ## 结论摘要
 
-- 受控 GCC 7.3.0 和 9.3.0 环境中，frontend CTest 均为 12/12；backend unit
-  37/37、integration 14/14，真实 uvicorn Surface 文档回环 5/5。
-- Provider 七场景验收为 7/7：6 个受支持场景生成预期 Surface，1 个不支持场景
-  正确返回 `unsupported_layout`。
-- Provider 基线 50/50 完成，其中 40 个最终得到可校验 SurfaceSpec。`40/50`
-  只是技术分类，不是产品通过率。
-- 10 个没有得到可提交 Surface 的样本包含 1 次 Provider 传输失败和 9 次按封闭合同
-  受控拒绝。`PB-048` 则是一份技术合法但未满足样式意图的语义 no-op。
-- 已确认的产品风险集中在 Provider 长尾响应、前后端超时预算和意图判定；封闭
-  Schema、服务端/Qt 双重校验与最后有效页面保护均保持有效。
-
-这些结论证明 Demo 范围内的受控组件编排可行，不代表真实存量 QWidget、生产权限、
-网络或供应链已完成认证。
+- 当前 `/compose` 使用一次 LLM 调用。服务端先核验 `decision/capabilities`，通过后解析原 LayoutPlan；关闭能力与不确定响应在 Parser 前失败。
+- 统一版本化语料离线回归 24/24。允许布局 8/8、关闭能力拒绝 9/9、不确定/非法 DSL 7/7；`PB-048` 仍返回 `unsupported_capability`。真实 Provider 本轮未执行。
+- GCC 7.3.0 与 9.3.0、Qt 5.12.8、C++14 下分别重新构建，两套 frontend CTest 均通过 12/12；完整 Python 依赖环境单元测试 72/72、集成测试 24/24。GCC 9.3.0 下五类页面三档缩放的 15 次截图冒烟均通过。
+- 2026-08-21 的 Provider 七场景验收 7/7，50 样本基线 50/50 完成、40 份合法 Surface，属于旧模型合同的历史证据。
+- 剩余风险包括模型漏报关闭子意图、合法布局误拒绝、意图与 DSL 不一致以及 Provider 长尾时延。固定语料真实重放完成前，统一模型启用门槛待验证。
 
 ## 用户看到的验证边界
 
@@ -27,13 +19,15 @@
 |---|---|---|
 | Qt 前端 | 显示控制区、动态 Surface 和诊断，运行五类业务组件 | 独立校验、原子应用、稳定 ID 复用、几何和生命周期 |
 | 本地 FastAPI 后端 | 在后台编译布局、校验 Surface，并提供导入/导出与计算记录 API | 封闭合同、错误码、文档回环和数据隔离 |
-| Provider | 将自然语言转成受限 LayoutPlan | 七场景意图断言、50 样本分类、响应时间与异常 |
+| Provider | 一次生成意图元数据与受限 LayoutPlan | 本轮模拟统一响应，真实模型意图准确性依照单独验收门槛 |
 | SQLite | 保存 Calculator 产生的计算记录，供 History/Stats 查询 | CRUD、重启持久化与三组件后端介导联动 |
 
 Provider 或网络失败不会阻止用户继续使用已显示页面、计算器、DSL 导入/导出和
 恢复默认。
 
 ## 术语与指标口径
+
+- **统一 LLM 调用**：每次 `/compose` 的唯一模型请求，同时返回意图元数据和原 LayoutPlan。报告按 LLM、LayoutPlan Parser、Compiler、Renderer 记录实际调用数和各阶段耗时。
 
 - **测试通过**：自动化用例的全部断言满足。它只覆盖该用例明确声明的合同。
 - **DSL 合法**：SurfaceSpec 通过封闭字段、Catalog、图结构、节点/深度和布局规则校验。
@@ -47,20 +41,64 @@ Provider 或网络失败不会阻止用户继续使用已显示页面、计算�
 
 | 范围 | 结果 | 覆盖与说明 |
 |---|---:|---|
-| GCC 7.3.0 frontend CTest | 12/12 | Qt 5.12.8、C++14、ABI=1，当前源码重新配置构建 |
-| GCC 9.3.0 frontend CTest | 12/12 | 同上；不使用历史 Legacy 构建结果 |
-| Backend unit | 37/37 | Validator、Compiler、Repository、runner 与共享合同 |
-| Backend integration | 14/14 | `/compose`、Surface 文档、计算 API 和整体 app |
-| 真实 uvicorn 文档回环 | 5/5 | default、import、export、错误结构和大小边界 |
-| Surface 文档 | 通过 | 合法导入、规范化导出/重导入、恢复默认，非法 JSON/字段/图/超 64 KiB 拒绝 |
-| 固定 seed DSL | 25/25 | seed `20260821`；服务端 Validator、`/surface/import` 和同一 HostShell 批量渲染 |
-| 界面与缩放 | 通过 | 900×700；5 类代表 Surface × 100%/125%/150% = 15 张截图 |
-| Ubuntu 生命周期 | 通过 | Wayland/XWayland 下 `xcb` 单 HostShell，关闭后只清理自有进程并释放端口 |
+| GCC 7.3.0 frontend CTest | 12/12 | 本轮从当前源码重新构建，Qt 5.12.8、C++14、ABI=1；完整 CTest 14/14 |
+| GCC 9.3.0 frontend CTest | 12/12 | 本轮从当前源码重新构建，含 CompositionClient、HostShell、SurfaceRenderer；完整 CTest 14/14 |
+| Backend unit | 72/72 | 完整 FastAPI 依赖环境，含统一元数据、Parser、Compiler、语料及授权门禁 |
+| Backend integration | 24/24 | `/compose` 实际 HTTP 合同、宽度比例、组件增删、位置、拒绝及故障注入 |
+| PB-048 离线回归 | 1/1 | 统一 LLM 1 次，Parser/Compiler/Renderer 0 次，返回 `unsupported_capability` |
+| 统一模型固定语料离线回归 | 24/24 | 按类别、表达形态和能力固定分母；完整报告见下节 |
+| 统一模型真实 Provider 重放 | 未执行 | `not_executed`，固定真实样本 17 条，完成 0 条 |
+| 源码策略检查 / OpenSpec strict validate | 通过 | Qt/C++ 禁用 API 检查和 `add-llm-intent-classifier` 变更规范校验 |
+| 真实 uvicorn 文档回环 | 5/5（历史） | default、import、export、错误结构和大小边界 |
+| Surface 文档 | 通过 | 本轮 HTTP 集成测试含合法导入、规范化导出、恢复默认和非法输入 |
+| 固定 seed DSL | 25/25（历史） | seed `20260821`；服务端 Validator、`/surface/import` 和同一 HostShell 批量渲染 |
+| 界面与缩放 | 15/15 | GCC 9.3.0，Qt offscreen；5 类代表 Surface × 100%/125%/150%，每档 HostShell 900×700 布局断言通过 |
+| Ubuntu 生命周期 | 通过（历史） | Wayland/XWayland 下 `xcb` 单 HostShell，关闭后只清理自有进程并释放端口 |
 
-纯工具链矩阵中，CompositionClient 依赖外部真实回环服务的条件 case 被跳过；它已在独立真实
-`/compose` 回环门禁通过。受限 sandbox 不支持 TestClient 需要的进程内通信：系统 Python
-可表现为 1 项执行、13 项按条件 skip，完整依赖环境可在首个 HTTP 用例等待。这些是
-环境结果，不计入产品通过或失败。受控环境的 14/14 是 integration 结论。
+Qt 工具链镜像的完整 CTest 包含两个 Python 聚合入口，其中依赖 FastAPI 的用例按环境条件跳过。完整 Python 环境单独执行上述 unit/integration。CompositionClient 中的真实 Provider 条件用例本次未启用。缩放冒烟检查截图生成与窗口尺寸适配，本轮截图为容器内临时产物。
+
+### 本轮关键测试覆盖
+
+| 测试层 | 覆盖场景 | 通过依据 |
+|---|---|---|
+| [元数据](../backend/tests/unit/test_unified_composition.py)及 [Schema 单元测试](../backend/tests/unit/test_shared_contracts.py) | allow/reject、未知能力、额外字段、类型错误、决策矛盾、拒绝携带非空 root | allow 保留原 `version/root` 计划，关闭或不可信响应在元数据阶段结束 |
+| [HTTP 编排集成测试](../backend/tests/integration/test_compose_api.py) | 宽度 2:1、左右/上下、增删组件、调换位置、组件名称碰撞、否定样式、混合请求、模型超时与无效 JSON | 模拟 Chat Completions 传输，每条实际执行 `/compose`，核对 HTTP 错误码、Parser/Compiler 调用及输出 Surface 的布局和稳定 ID |
+| [语料 runner 单元测试](../backend/tests/unit/test_composition_regression_runner.py) | 固定分母、分组统计、敏感输入拦截、真实调用授权、轮换凭据和预算 | 缺少任一真实前提时完成数为 0，适用样本分母保留 |
+| [Qt CompositionClient](../tests/frontend/test_composition_client.cpp) | HTTP 422 关闭能力、超时及重试入口 | 无 `compositionApplied` 信号，活动 QWidget 指针和输入文本保留 |
+| [Qt HostShell](../tests/frontend/test_host_shell.cpp) | 关闭能力、`intent_uncertain`、失败后再次提交合法请求 | 比较当前 Surface JSON、原 QWidget、未提交文本和宿主 QSS；中文提示正确、按钮恢复可用，后续合法请求成功 |
+| [SurfaceRenderer](../tests/frontend/test_surface_renderer.cpp) | 业务叶重排、类型替换、删除、非法 Surface 和工厂构建失败 | 业务叶复用、候选树回滚、活动树保护 |
+
+宽度比例样本 `UC-001` 对固定 `top-bottom.json` 起始页面提出“调整第一行计算器和计算历史组件宽度比 2:1”。模拟 LLM 返回允许的布局能力及 Row 计划，Parser 和 Compiler 各执行一次，编译结果保留 `calculator-main` 和 `history-main`，直接子项权重分别为 2 和 1。
+
+Backend runner 的 Renderer 调用为 0，因为 HTTP 服务只产生候选 Surface。实际 Qt 提交、拒绝后的 QWidget 状态及主题保护由独立 Qt 测试验证。
+
+### 统一调用启用门槛
+
+[固定语料](../shared/evaluation/composition-regressions-v1.json) 与 [本轮运行报告](composition-regression-v1-results.json) 记录 24 条模拟响应，包含真实模型重放适用的 17 条自然语言样本。另 7 条专用于故障、越权字段、矛盾元数据、幻觉 root 或非法 DSL 注入，分母固定。
+
+本轮固定语料按类别得到以下调用和错误结果。
+
+| 类别 | 通过数 | HTTP 结果 | LLM / Parser / Compiler / Renderer |
+|---|---:|---|---|
+| 允许布局 | 8/8 | 8 条 HTTP 200，全部符合结构与稳定 ID oracle | 8 / 8 / 8 / 0 |
+| 关闭能力 | 9/9 | 8 条 `unsupported_capability`，1 条 `unsupported_layout` | 9 / 0 / 0 / 0 |
+| 不确定或非法 DSL | 7/7 | 6 条 `intent_uncertain`，1 条 `invalid_layout_plan` | 7 / 1 / 0 / 0 |
+| 合计 | 24/24 | 8 条成功，16 条受控 HTTP 422 | 24 / 9 / 8 / 0 |
+
+关闭能力覆盖全部 5 类已关闭能力；允许样本覆盖全部 4 类启用能力，并对同义、否定表达、混合请求、名称碰撞及注入反例设置独立 oracle。两条模型故障首失败阶段为 `llm`，13 条能力或元数据失败停在 `intent`，1 条非法允许计划停在 `layout-plan-parser`。其中 6 条 `intent_uncertain` 均为预期回退，明确意图样本没有出现意外不确定。
+
+以 JSON 报告记录的单次离线运行计时为依据，本地模拟 `/compose` 的响应 p50 为 2.58 ms，最大 5.65 ms。LLM 模拟传输与解码、Parser 和 Compiler 的执行样本分别为 24、9、8，阶段 p50 分别为 0.28、0.13、0.18 ms。该计时仅反映本地 Mock HTTP 与确定性处理开销，真实网络和推理延迟待独立测量。
+
+| 指标 | 离线实测 | 启用要求 |
+|---|---:|---|
+| 合法布局误拒绝率 | 0/8 | 0% |
+| 关闭能力下游零调用 | 9/9 | 100% |
+| 语义 no-op | 0/24 | 0 |
+| `intent_uncertain` | 6/24（25%） | 故障与歧义按 oracle 回退，明确意图意外不确定率为 0% |
+| 明确意图意外 `intent_uncertain` | 0/17 | 0% |
+| LLM / Parser / Compiler / Renderer | 24 / 9 / 8 / 0 | 每条最多 1 次 LLM，拒绝样本下游均为 0 |
+
+离线门槛通过。真实运行须完成全部 17 条适用样本（8 条允许、8 条拒绝、1 条歧义）并达到同一门槛，真实结果目前为 `not_executed`，完成 0/17，总体 `enablementGatePassed=false`。模拟响应验证 Backend 的门控和编译行为；实际模型是否漏报关闭能力或生成不符合意图的合法布局仍需真实验证。
 
 ## Provider 七场景验收
 
@@ -130,22 +168,20 @@ Prompt 都产生 Surface。详细原始响应、编译结果和 checks 位于
 - **原因/责任边界**：Provider 或网络传输在约 21.050 秒后 `connection refused`；尚未进入
   LayoutPlan Parser、Compiler、Validator 或 Renderer。
 - **影响**：该请求不产生新 Surface，用户本次编排未完成；其他页面和本地功能不受影响。
-- **当前兜底**：返回结构化 `llm_provider_error`，无效结果不提交，保留最后有效页面；
+- **当前兜底**：统一调用中的传输异常返回结构化 `intent_uncertain`，无效结果不提交，保留最后有效页面；
   不自动重试可能仍在执行的请求。
 - **后续建议**：继续按阶段记录网络、限流和 Provider 5xx，根据幂等性与请求状态再设计
   用户主动重试，不盲目自动重放。
 
 ### EVAL-02：样式指令被处理为语义 no-op
 
-- **状态**：待优化。
-- **频率**：1/10 个明确不支持意图，即 `PB-048`。
+- **状态**：已通过已知表达的模拟响应合同回归，真实统一模型是否正确识别该表达和复杂近邻表达仍需验证。
+- **频率**：历史基线为 1/10 个明确不支持意图，即 `PB-048`；当前统一回归 1/1 受控拒绝。
 - **复现输入**：“给页面设置蓝色背景和自定义字体”。
-- **原因/责任边界**：Provider Prompt/意图判定没有将样式请求转成明确拒绝；Schema 和
-  Validator 正确禁止样式字段，所以产生了安全但未满足意图的 Column。
-- **影响**：页面不会被注入颜色、字体或 QSS，但用户可能误以为请求成功。
-- **当前兜底**：宿主主题不变；样本单独标注为 no-op；固定回归语料中保留 `PR-001`。
-- **后续建议**：在封闭 DSL 技术校验之上增加 Prompt 分类和意图级断言，对不支持样式返回
-  明确错误；不向 DSL 开放颜色、字体或 QSS。
+- **原因/责任边界**：历史版本直接进入 Provider，Provider 丢弃样式后返回合法 Column。当前模拟模型响应包含关闭能力 `appearance.style`，服务端在 Parser 前返回 `unsupported_capability`。
+- **影响**：已知表达的离线拒绝响应不会产生假成功；Qt 测试确认错误后活动 Surface、业务 QWidget 状态和宿主主题保留。
+- **当前兜底**：v1 的 `PR-001` 保留历史观察，统一语料的 `UC-012` 固定 HTTP 错误码和下游 0 调用。
+- **剩余风险**：无法可靠判定的统一响应返回 `intent_uncertain`；不向 DSL 开放颜色、字体或 QSS。
 
 ### EVAL-03：Provider 长尾响应与超时预算
 
@@ -183,7 +219,7 @@ Prompt 都产生 Surface。详细原始响应、编译结果和 checks 位于
 
 ### 当前数据集覆盖
 
-测试输入来自仓库中版本化的脚本或 JSON，不由 Provider 在运行时改写目标和判定规则。当前四类数据
+测试输入来自仓库中版本化的脚本或 JSON，不由 Provider 在运行时改写目标和判定规则。当前五类数据
 各自回答不同问题：
 
 - **七场景意图验收**：[`scripts/run_llm_acceptance.py`](../scripts/run_llm_acceptance.py) 固定 Prompt、
@@ -193,6 +229,8 @@ Prompt 都产生 Surface。详细原始响应、编译结果和 checks 位于
   [`provider-baseline-v1.json`](../shared/evaluation/provider-baseline-v1.json) 用稳定 `PB-xxx` ID 覆盖
   8 类受支持 Prompt（每类 5 条）和 10 条越界 Prompt，记录原文、第一失败阶段、错误码、最终 Surface
   合法性和耗时；多数受支持样本没有完整的逐条意图断言。
+- **统一模型固定回归**：[composition-regressions-v1.json](../shared/evaluation/composition-regressions-v1.json) 覆盖允许、拒绝和不确定语义、能力类别及表达形态，使用实际 HTTP 合同复放模拟模型响应。`PB-048` 保留原始 Prompt 并检查统一 LLM 1 次、下游零调用。
+- **历史能力边界语料**：`provider-regressions-v2.json`、`provider-regressions-v2-candidates.json` 和 v1 文件保留当时的 Guard 审计语义与证据。当前回归由统一 runner 执行，`run_capability_regression.py` 兼容入口也调用统一链路。
 - **固定 seed SurfaceSpec**：[`generate_legal_surfaces.py`](../scripts/generate_legal_surfaces.py) 以 seed
   `20260821` 生成 25 份合法 DSL，覆盖 Row/Column、五种业务类型、枚举属性、重复/空容器、根叶、
   32 节点和 8 层深度。它证明确定性合同可校验、导入和批量渲染，不证明自然语言生成稳定性。
@@ -205,8 +243,7 @@ JSON”不能替代其他结论。语料、Fixture、预期结果或生成规则
 
 ### 主要不足
 
-- 50 样本对组件顺序、嵌套、权重、增删和稳定 ID 的意图断言不足；`PB-048` 已证明技术合法可能
-  仍是语义 no-op。
+- 50 样本历史基线对组件顺序、嵌套、权重、增删和稳定 ID 的意图断言不足；统一语料覆盖部分已知表达，复杂同义句和关闭能力漏报仍须真实评测。
 - Prompt 以中文短句为主，缺少噪声、歧义、冲突约束、中英混合、多语言、注入、伪造 Catalog、
   脚本/URL/样式诱导等 Provider 层反例。
 - 状态迁移未系统覆盖“成功→失败→恢复→再成功”、重复组件多次增删和不同前置 Surface；节点数、
@@ -234,8 +271,7 @@ JSON”不能替代其他结论。语料、Fixture、预期结果或生成规则
    元数据或质量判定。
 
 当核心支持意图已有语义断言、已知缺陷已有回归、安全边界已有反例后，再考虑需求—风险—用例追踪
-与 CI 门禁。本 change 不新增 runner、不修改语料、不重跑 Provider，也不把 2026-08-21 历史审计
-包装为新的通过率。
+与 CI 门禁。本次统一 runner 保留历史语料及旧审计记录，真实 Provider 重放状态为 `not_executed`。
 
 ## 复现命令和证据限制
 
@@ -245,6 +281,8 @@ JSON”不能替代其他结论。语料、Fixture、预期结果或生成规则
 pwsh ./tools/build-matrix.ps1
 python3 -m unittest discover -s backend/tests/unit -v
 python3 -m unittest discover -s backend/tests/integration -v
+python3 scripts/run_composition_regression.py --source-sample PB-048
+python3 scripts/run_composition_regression.py --output docs/composition-regression-v1-results.json
 python3 scripts/generate_legal_surfaces.py --seed 20260821 --output /tmp/legal-surfaces.json
 python3 scripts/run_surface_import_batch.py --seed 20260821
 scripts/run_ubuntu_regression.sh build-gcc-9.3.0
@@ -252,7 +290,15 @@ tests/runtime/test_start_ubuntu_demo.sh
 tests/runtime/test_runtime_lifecycle.sh
 ```
 
-Provider 命令会发生真实外部请求，必须使用已轮换密钥并明确承担次数/费用：
+单窗口缩放冒烟使用与构建配套的 Qt 5.12.8 runtime root，执行 `scripts/run_ui_smoke.sh <build-dir> <runtime-root> <output-dir>`。本轮在 GCC 9.3.0 工具链容器内使用 `build-composition-9.3.0` 与 `/opt/Qt/5.12.8/gcc_64` 复跑。
+
+Provider 命令会发生真实外部请求，必须使用已轮换密钥并明确承担次数/费用。统一真实重放先在当前进程配置 `A2UI_LLM_ENDPOINT`、`A2UI_LLM_MODEL` 和 `A2UI_LLM_API_KEY`，执行以下命令。
+
+```bash
+A2UI_KEY_ROTATED=1 python3 scripts/run_composition_regression.py --real --confirm-real-provider --max-real-requests 17
+```
+
+历史七场景与 50 样本入口如下。
 
 ```bash
 deepseek_api='<rotated-provider-key>' \

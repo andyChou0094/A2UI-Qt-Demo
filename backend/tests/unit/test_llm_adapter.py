@@ -60,10 +60,11 @@ class LlmAdapterTest(unittest.TestCase):
         adapter = ChatCompletionsLlmAdapter(config)
         self.assertIsNone(adapter.last_response_content)
 
-    def test_missing_configuration_is_an_explicit_error(self):
+    def test_missing_configuration_fails_closed_as_intent_uncertain(self):
         with self.assertRaises(CompositionError) as caught:
             UnavailableLlmAdapter().generate_layout_plan("x", {}, {})
-        self.assertEqual(caught.exception.code, "llm_unavailable")
+        self.assertEqual(caught.exception.code, "intent_uncertain")
+        self.assertIn("LLM provider is not configured", caught.exception.diagnostics)
 
 
 if __name__ == "__main__":

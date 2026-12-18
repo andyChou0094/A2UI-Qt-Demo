@@ -1,6 +1,6 @@
 # 技术架构
 
-更新日期：2026-08-27
+更新日期：2026-12-18
 
 ## 业务目标与边界
 
@@ -22,7 +22,9 @@ Dock、Splitter、重叠、wrap、响应式断点、任意样式、多 Surface�
          │
          ▼
 ┌──────────────── Backend Agent Service ────────────────┐
-│ Effective Catalog → LLM Adapter → LayoutPlan          │
+│ Capability Policy + Effective Catalog                 │
+│     → LLM Adapter（一次调用）→ 意图元数据校验         │
+│                         → 原 LayoutPlan             │
 │                  Parser/Validator → Surface Compiler  │
 │                                   → Surface Validator │
 └──────────────────────────┬────────────────────────────┘
@@ -57,7 +59,8 @@ Dock、Splitter、重叠、wrap、响应式断点、任意样式、多 Surface�
 | Qt Host / `HostShell` | 收集 Prompt、保存最后成功的 Surface、承载控制区和动态舞台 | 不解析 Provider 计划，不直接访问 SQLite | 给所有入口提供同一活动页面与失败回退边界 |
 | 业务 QWidget / `WidgetRegistry` | Registry 将允许的 type 映射到 GUI 线程中的可信工厂；业务 QWidget 保有内部状态和请求 | Renderer 不读取内部控件树，模型不能注册新工厂 | 把成熟业务资产作为不透明叶复用，防止模型扩张执行能力 |
 | Backend Agent Service | 接收 `/compose`，组织生成、校验、编译和错误收敛 | 不执行 QWidget 业务，不访问计算 Repository | 把概率性 Provider 隔离在确定性合同之前 |
-| LLM Adapter | 将 Prompt、当前 Surface 与 Effective Catalog 转成受限生成上下文，取得 LayoutPlan | 不分配最终 ID，不把 Provider 输出视为可信结果 | 让自然语言只影响“意图计划”，不直接影响对象生命周期 |
+| Capability Policy | 加载版本化动作边界，在模型响应后检查能力 ID 和启用状态 | 模型不能扩展策略 | 在 DSL 解析前拒绝确认的关闭能力 |
+| LLM Adapter | 将 Prompt、当前 Surface、Effective Catalog 和能力策略转成统一生成上下文，取得意图元数据及 LayoutPlan | 不分配最终 ID，不直接提交页面 | 同一次模型调用完成意图判断和规划 |
 | LayoutPlan Parser/Validator | 解析封闭节点形态，检查 Catalog、规模、布局语义和 existing 引用 | 不修补越界计划，不创建 Surface 节点 | 在编译前拒绝无法表达或不安全的意图 |
 | Surface Compiler | 复用现有业务 ID，为新叶和容器确定性分配 ID，输出完整 SurfaceSpec | 不调用 LLM，不决定组件内部行为 | 将概率性计划变为可重放、可审计的渲染目标 |
 | SurfaceSpec Validator | 在 Python 与 Qt 两侧独立校验字段、Catalog 与引用图 | 不根据“看起来合理”放宽合同 | 同时保护服务输出、本地导入和 Qt 对象边界 |
@@ -106,6 +109,20 @@ Catalog** 是服务启动时实际加载并经过配置收敛后，本次运行�
 权威文件：[完整 Catalog](../shared/catalog/component-catalog.json)。服务端把它作为
 `effectiveCatalog` 发送给 LLM Adapter；确定性校验当前实际使用 `type` 与 `multiple`，Qt 端最终还要求
 对应 `type` 已在 WidgetRegistry 注册。
+
+### Capability Policy 与统一意图元数据
+
+[`composition-capabilities-v0.1.json`](../shared/protocol/composition-capabilities-v0.1.json) 描述可执行动作。Catalog 定义可用业务组件，Capability Policy 以 `policyVersion`、`name`、`enabled` 和操作描述限定已注册能力。允许组件选择、增删、Row/Column、间距、对齐、权重与宽度比例。样式、行为、代码、数据及协议外布局保持关闭。策略启动时封闭校验并加载为只读快照。
+
+每次 `/compose` 最多一次 LLM 调用。统一响应只有四个同级字段，`decision` 为 `allow` 或 `reject`，`capabilities` 为唯一注册能力 ID 数组，`version` 和 `root` 保留原 LayoutPlan 结构。模型应列出混合请求中的全部能力，拒绝时输出 `root={}`。
+
+服务端先校验元数据。只有允许决策且能力全部启用，才提取 `version/root` 交给 LayoutPlan Parser。拒绝包含关闭能力时返回 HTTP 422 `unsupported_capability`，纯协议外布局关闭能力返回 `unsupported_layout`；`reason` 指向关闭能力。即使拒绝携带非空 root，Parser 和 Compiler 也不会执行。超时、无效 JSON、未知能力、额外字段及决策矛盾返回 HTTP 422 `intent_uncertain`（`stage=intent`、`reason=intent.uncertain`、`retryable=true`）。失败响应不包含可提交 Surface，Qt 保留当前页面和主题。
+
+模型输出合同见 [统一响应 Schema](../shared/schema/composition-response-v0.schema.json)。服务端使用 Capability Policy 复核能力状态，允许响应继续执行原 LayoutPlan 的封闭校验。
+
+以宽度比例请求为例，允许响应中的 `decision=allow` 和 `capabilities=["layout.gap-align-justify-weight"]` 与 `version/root` 同级，计算器与历史记录在 Row 中分别声明 `weight=2` 和 `weight=1`。Backend 剥离意图元数据后将原 LayoutPlan 交给 Parser/Compiler。反之，样式修改响应声明 `decision=reject` 和 `capabilities=["appearance.style"]` 时，Backend 直接返回结构化拒绝，即使模型同时生成了非空 root。
+
+单次调用的目的在于减少独立分类器及第二次生成所带来的额外网络调用、配置和分类传递失败。能力注册表和 DSL 校验保护实际可执行范围，模型仍可能漏报关闭子意图或给出不符合原始要求的合法计划，因此语义准确性须通过真实固定语料独立评测。[验证与评测报告](verification-and-evaluation.md#统一调用启用门槛)记录本轮的测试证据与启用条件。
 
 ### LayoutPlan：受限意图计划
 
@@ -198,13 +215,15 @@ ID。它描述完整目标而非 patch，也不保存 QWidget 内部状态、业
 
 校验分层是因为每层面对的输入和信任边界不同，不能合并成一次“JSON 合法”检查：
 
-1. LLM Adapter/Parser 先确认 Provider 响应可解析，LayoutPlan 版本和节点字段封闭。
-2. LayoutPlan Validator 检查 Row/Column、枚举属性、0–10 的整数 weight、32 节点、8 层深度、
+1. 应用启动时封闭校验 Capability Policy；`/compose` 将策略、Catalog、当前 Surface 和 Prompt 传给统一 LLM Adapter。
+2. 先校验 `decision/capabilities`，只有允许决策且能力全部启用才解析 `version/root`。
+3. LayoutPlan Validator 检查 Row/Column、枚举属性、0–10 的整数 weight、32 节点、8 层深度、
    Catalog 多实例限制，以及 `existing` 是否在当前 Surface 中存在且 type 一致。
-3. 可识别的 Grid、Dock、Splitter、Wrap、Overlay、Responsive 等越界能力返回
+4. 允许响应中出现的 Grid、Dock、Splitter、Wrap、Overlay、Responsive
+   等越界能力仍返回
    `unsupported_layout`；普通字段或引用错误返回 `invalid_layout_plan`，不会静默近似。
-4. Compiler 产物由 Python SurfaceSpec Validator 复核，防止编译缺陷越过服务边界。
-5. Qt Validator 对 HTTP 结果、本地导入和默认资源执行独立等价检查，保护最终对象边界。
+5. Compiler 产物由 Python SurfaceSpec Validator 复核，防止编译缺陷越过服务边界。
+6. Qt Validator 对 HTTP 结果、本地导入和默认资源执行独立等价检查，保护最终对象边界。
 
 Prompt 约束只降低错误概率，不能替代确定性校验；服务端通过也不能替代 Qt 对网络、版本漂移和本地
 文件的防御。错误码按首次失败阶段收敛，使审计能区分传输、计划、编译、图或客户端问题。
@@ -428,8 +447,7 @@ Host 最外层使用 `QScrollArea(widgetResizable=true)`；当整棵子树的最
   Surface、导入合法文档或恢复默认。
 - 当前未认证真实 QMainWindow/Dock、QML、Graphics View、二进制插件、复杂 QObject 生命周期、
   生产权限/多租户和供应链边界。
-- `PB-048` 证明合法 DSL 可能仍未满足意图；Provider 长尾证明平均值不能代表最坏等待。证据见
-  [验证与评测报告](verification-and-evaluation.md)。
+- `PB-048` 的已知样式表达现由统一元数据门禁回归覆盖；复杂、新颖或歧义表达仍可能出现意图误判。历史 Provider 长尾数据表明平均值不能代表最坏等待。证据见[验证与评测报告](verification-and-evaluation.md)。
 
 ## 渐进式展望
 
@@ -437,7 +455,7 @@ Host 最外层使用 `QScrollArea(widgetResizable=true)`；当整棵子树的最
 
 | 当前证据/问题 | 最小下一步 | 升级触发条件 |
 |---|---|---|
-| Provider 存在长尾、传输失败和样式语义 no-op | 统一 Provider/后端/Qt 超时口径，补充阶段诊断和意图级断言，保留用户主动重试 | 重复采样仍显示特定失败模式时，再扩展生成约束或专用判定层 |
+| Provider 存在长尾、传输失败，统一模型可能误拒绝合法布局或漏掉关闭能力 | 统一 Provider/后端/Qt 超时口径；用固定语料验证意图、DSL 与下游调用 | 真实评测门槛未满足时，根据失败样本调整 Prompt 或增加确定性后验检查 |
 | Demo 只验证五类项目内 QWidget | 选择少量代表性旧组件，先尝试直接注册或薄 Adapter，验证 GUI 线程、parent/reparent、状态、焦点和依赖 | 真实组件持续暴露生命周期、ABI、隔离或权限问题时，再设计更复杂的接入层 |
 | Qt 原生 stretch/size policy/滚动可达，但视觉质量只经代表性检查 | 先针对可复现缺陷调整可信组件尺寸策略、stretch、对齐和滚动行为 | 现有 Qt 机制无法解决可重复、可测量的视觉缺陷时，再引入受控元数据或质量判定 |
 

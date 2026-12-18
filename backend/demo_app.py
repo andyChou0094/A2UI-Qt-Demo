@@ -7,6 +7,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
+from backend.agent_service.capability_policy import load_capability_policy
 from backend.agent_service.layout_plan import SurfaceCompiler
 from backend.agent_service.llm_adapter import adapter_from_environment
 from backend.agent_service.router import router as composition_router
@@ -24,7 +25,8 @@ def default_database_path():
     return Path(configured) if configured else ROOT / "data" / "calculations.sqlite3"
 
 
-def create_demo_app(database_path=None, llm_adapter=None, surface_compiler=None):
+def create_demo_app(database_path=None, llm_adapter=None, surface_compiler=None,
+                    capability_policy_path=None):
     database = Path(database_path) if database_path else default_database_path()
 
     @asynccontextmanager
@@ -44,6 +46,9 @@ def create_demo_app(database_path=None, llm_adapter=None, surface_compiler=None)
     )
     application.state.llm_adapter = llm_adapter or adapter_from_environment()
     application.state.surface_compiler = surface_compiler or SurfaceCompiler()
+    application.state.capability_policy = load_capability_policy(
+        capability_policy_path
+    ) if capability_policy_path else load_capability_policy()
     application.state.effective_catalog = json.loads(
         (ROOT / "shared" / "catalog" / "component-catalog.json").read_text(
             encoding="utf-8"

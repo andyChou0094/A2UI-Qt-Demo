@@ -1,0 +1,29 @@
+{
+  "corpusVersion": "provider-regressions-v2",
+  "cases": [
+    {
+      "id": "PCR-001",
+      "sourceSampleId": "PB-048",
+      "fixture": "top-bottom.json",
+      "prompt": "给页面设置蓝色背景和自定义字体",
+      "expected": {
+        "httpStatus": 422,
+        "error": {
+          "code": "unsupported_capability",
+          "stage": "intent",
+          "reason": "appearance.style",
+          "retryable": false
+        },
+        "calls": {
+          "provider": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        }
+      }
+    }
+  ]
+}

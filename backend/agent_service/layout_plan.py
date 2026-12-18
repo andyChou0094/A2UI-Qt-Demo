@@ -87,11 +87,17 @@ def validate_layout_plan(plan, current_surface=None, catalog_path=None,
             )
         kind = node.get("kind")
         node_type = node.get("type")
+        if not isinstance(node_type, str):
+            errors.append("plan node type must be a string")
+            return
         if node_type in UNSUPPORTED_TYPES:
             raise CompositionError(
                 "unsupported_layout",
                 ["SurfaceSpec v0 cannot express layout type " + node_type],
             )
+        if not isinstance(kind, str):
+            errors.append("plan node has an invalid kind")
+            return
         allowed = {"layout": LAYOUT_KEYS, "existing": EXISTING_KEYS, "new": NEW_KEYS}.get(kind)
         if allowed is None:
             errors.append("plan node has an invalid kind")
@@ -119,13 +125,14 @@ def validate_layout_plan(plan, current_surface=None, catalog_path=None,
                 return
             if len(children) > max_nodes:
                 errors.append("layout child limit exceeded")
-            if "gap" in node and node["gap"] not in GAPS:
+            if "gap" in node and (not isinstance(node["gap"], str) or node["gap"] not in GAPS):
                 errors.append("layout node has an invalid gap")
-            if "align" in node and node["align"] not in ALIGNS:
+            if "align" in node and (not isinstance(node["align"], str) or node["align"] not in ALIGNS):
                 errors.append("layout node has an invalid align")
-            if "justify" in node and node["justify"] not in JUSTIFIES:
+            if "justify" in node and (not isinstance(node["justify"], str) or node["justify"] not in JUSTIFIES):
                 errors.append("layout node has an invalid justify")
-            if any(isinstance(child, dict) and child.get("weight", 0) > 0 for child in children):
+            if any(isinstance(child, dict) and isinstance(child.get("weight"), int)
+                   and child["weight"] > 0 for child in children):
                 if node.get("justify", "start") != "start":
                     errors.append("positive child weight requires start justify")
             for child in children:
@@ -170,7 +177,11 @@ class SurfaceCompiler(object):
         self.max_depth = max_depth
 
     def compile(self, plan, current_surface=None):
-        plan = parse_layout_plan(plan)
+        # The router parses the unified envelope once before reaching the
+        # compiler. Keep direct callers convenient without parsing an already
+        # materialized plan a second time.
+        if not isinstance(plan, dict):
+            plan = parse_layout_plan(plan)
         errors = validate_layout_plan(
             plan,
             current_surface=current_surface,

@@ -11,6 +11,7 @@
 - Qt HostShell 增加 `unsupported_capability` 的中文、可行动提示，并明确界面与宿主主题未发生变化。
 - 将 `PB-048` 的新预期加入独立 v2 回归，断言 Provider 零调用、Renderer 零提交、Surface 与主题不变；既有 v1 审计语料不被改写。
 - 为能力类别的直接表达、同义表达、否定表达、混合意图、名称碰撞和 Prompt injection 增加确定性测试；每个功能点完成后运行定向冒烟和完整离线回归。
+- 增加语义 no-op 验证闭环：从历史观察和能力边界变形中生成带稳定来源 ID 的版本化测试集，分别执行离线门禁与经明确授权的真实 Provider 重放，并按固定分母统计受控拒绝、`unknown`、误拒绝、语义 no-op、下游调用和状态保留结果。
 
 ## Capabilities
 
@@ -29,5 +30,5 @@
 - 后端：`backend/agent_service/` 新增能力策略加载和 Intent Guard，并在 `/compose` Provider 调用前接入。
 - 共享合同：`shared/protocol/` 增加版本化能力策略；`shared/evaluation/` 增加 v2 最小回归数据，不修改 LayoutPlan/SurfaceSpec Schema。
 - Qt 前端：`HostShell` 增加 `unsupported_capability` 的中文诊断映射，不修改 Renderer 或业务 QWidget。
-- 测试：新增能力判定单元测试、`/compose` 集成测试、Qt 页面保留/后续恢复测试及 runner 回归测试；现有 backend、frontend、工具链和 UI smoke 继续作为回归门禁。
+- 测试：新增能力判定单元测试、`/compose` 集成测试、Qt 页面保留/后续恢复测试及 runner 回归测试；生成语义 no-op 候选集并执行离线门禁、真实 Provider 重放和结果统计；现有 backend、frontend、工具链和 UI smoke 继续作为回归门禁。
 - 本 change 不引入异步 Provider、线程池、限流、缓存、重试、熔断、真实组件或新的布局/样式能力，这些按后续独立 change 推进。

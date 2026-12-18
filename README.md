@@ -41,13 +41,13 @@ Adapter、GUI 线程、parent/reparent、QObject 生命周期、局部状态/焦
 ## 核心机制
 
 ```text
-自然语言 + 当前 Surface + Component Catalog
+自然语言 + 当前 Surface + Component Catalog + Capability Policy
                          │
                          ▼
-               Provider 生成 LayoutPlan
+               LLM 一次生成 decision/capabilities/version/root
                          │
                          ▼
-           封闭校验 + Surface Compiler
+           意图元数据门控 + LayoutPlan 校验 + Surface Compiler
               （复用/分配稳定 ID）
                          │
                          ▼
@@ -84,17 +84,16 @@ scripts/configure_demo_provider.sh
 
 ## 当前验证结论
 
-截至 2026-08-21 的审计证据：
+截至 2026-12-18，统一意图与布局生成已完成本地验证。
 
-- GCC 7.3.0 与 9.3.0 的 Qt 5.12.8/C++14 frontend CTest 均为 12/12。
-- Backend unit 37/37、integration 14/14，真实 uvicorn Surface 文档回环 5/5。
-- Provider 七场景 7/7，其中 6 个支持场景成功，1 个不支持场景正确拒绝。
-- 50 样本基线完成 50/50，40 份最终得到可校验 SurfaceSpec；这是技术分类，不是产品通过率。
-- 已确认 1 次 Provider 传输失败、1 份合法但未满足样式意图的 no-op，以及显著的长尾响应时间。
-- 固定 seed 25 份合法 DSL、Surface 导入/导出、单窗口 XWayland/xcb 生命周期和
-  5 类页面 × 3 档缩放均有通过记录。
+- 每次 `/compose` 最多一次 LLM 调用，Backend 在解析 LayoutPlan 前核验能力元数据。
+- Backend 单元测试 72/72、HTTP 集成测试 24/24，包含 2:1 宽度比例、组件增删、位置调换及模型故障。
+- GCC 7.3.0 与 9.3.0 两套 Qt 5.12.8/C++14 frontend CTest 均通过 12/12，五类页面三档缩放冒烟 15/15。
+- 固定语料模拟响应 24/24，合法布局误拒绝 0/8，关闭能力在 Parser/Compiler/Renderer 前拒绝 9/9。
+- `PB-048` 样式请求通过当前离线拒绝合同，Qt 验证失败时保留页面、业务 QWidget 与主题。
+- 真实统一模型重放未执行，17 条适用自然语言样本待验收。旧版七场景与 50 样本结果属于 2026-08-21 历史基线。
 
-数字口径、七场景表、50 样本中位数/最慢样本、问题与兜底统一收录在
+完整环境、调用统计、测试覆盖、启用门槛及历史 Provider 证据统一收录在
 [验证与评测报告](docs/verification-and-evaluation.md)。
 
 ## 文档地图
@@ -105,13 +104,14 @@ scripts/configure_demo_provider.sh
 | 本项目组件、DSL、核心算法与模块边界 | [技术架构](docs/technical-architecture.md) |
 | 外部灵感、布局模型与跨方案比较 | [生成式 UI 布局模型调研](docs/research/generative-ui-layout-comparison.md) |
 | 当前测试数字、Provider 样本、问题和复现 | [验证与评测报告](docs/verification-and-evaluation.md) |
+| 面试答辩口径：并发、异常降级、L0–L7 评测与数据可靠性 | [面试答辩与证据口径](docs/interview-defense-guide.md) |
 | 异常兜底、LLM 长尾、并发、真实组件迁移、组件选择与后续评测 | [项目后续扩展方案](docs/evolution-and-scaling-plan.md) |
 | 后续 OpenSpec change 的优先级、MVP 边界和统一验证门禁 | [扩展 Change 创建与实施路线图](docs/change-implementation-roadmap.md) |
 | 可直接导入的评测 Surface 与被拒绝计划 | [评测数据索引](docs/evaluation-data/README.md) |
 | Ubuntu 运行缓存、进程、Provider 命令和故障排查 | [Ubuntu 运行细节](docs/ubuntu-runtime.md) |
 | Qt/GCC/C++/CMake 兼容基线 | [工具链矩阵](docs/toolchain-matrix.md) |
 | 架构决策 | [ADR](docs/adr/) |
-| 当前行为合同 | [OpenSpec 主规格](openspec/specs/) |
+| 当前行为合同 | [OpenSpec 主规格](openspec/specs/) · [统一 LLM 变更归档](openspec/changes/archive/2026-12-18-add-llm-intent-classifier/) |
 | 历史 change 与实施记录 | [OpenSpec 归档](openspec/changes/archive/) |
 | 早期 A2UI 调研记录 | [A2UI 调研](A2UI调研.md) |
 

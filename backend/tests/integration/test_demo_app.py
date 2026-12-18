@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[3]
 class CapturingAdapter(object):
     def generate_layout_plan(self, instruction, current_surface, effective_catalog):
         return {
+            "decision": "allow",
+            "capabilities": ["layout.row-column"],
             "version": "0.1",
             "root": {
                 "kind": "layout",
