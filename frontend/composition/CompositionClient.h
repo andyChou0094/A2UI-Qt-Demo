@@ -39,6 +39,8 @@ public:
 
 signals:
     void compositionApplied(const QByteArray &surfaceJson);
+    void surfaceApplyFinished(bool applied, qint64 elapsedMilliseconds);
+    void compositionNotice(const QString &code);
     void compositionFailed(const QString &code, const QString &message);
 
 private:

@@ -11,7 +11,8 @@
 - [验证与评测报告](verification-and-evaluation.md)：当前实际执行结果、问题证据和数字口径；
 - [`reject-unsupported-capabilities`](../openspec/changes/archive/2026-09-18-reject-unsupported-capabilities/)：已归档的 P0 首版实现。
 - [`add-llm-intent-classifier`](../openspec/changes/archive/2026-12-18-add-llm-intent-classifier/)：P0 后续收敛，任务 18/18 已完成并归档。
-- [`expand-provider-intent-coverage`](../openspec/changes/expand-provider-intent-coverage/)：当前规划完成的 P0 真实语料扩充与请求适配 change。
+- [`expand-provider-intent-coverage`](../openspec/changes/archive/2026-12-21-expand-provider-intent-coverage/)：已归档的 P0 五类真实语料扩充与首轮验收 change。
+- [`improve-provider-output-reliability`](../openspec/changes/improve-provider-output-reliability/)：当前 P0 后续 change，承接模型输出优化、空布局兜底与真实复验。
 
 本文不重复上述文档中的算法细节。后续 change 只提取当前阶段必需的内容，不应把整份扩展方案一次性实施。
 
@@ -37,8 +38,9 @@ P0–P3 是近期主线。P4、P5 不得提前挤占异常、并发和评测闭�
 
 | 优先级 | 建议 change | 解决的主要问题 | 与前一阶段的关系 |
 |---|---|---|---|
-| P0 | `reject-unsupported-capabilities` / `add-llm-intent-classifier` | 关闭能力被 Provider 忽略后产生合法 DSL 和假成功 | 首版已归档，统一 LLM 调用的离线验收通过，真实模型启用门槛待验证 |
-| P0 后续 | `expand-provider-intent-coverage` | 真实语言覆盖不足，模糊请求、未知组件、闲聊和 DSL 失败的处理不完善 | 复用已归档单次 LLM 合同，扩充真实语料与验收，规划完成待实施 |
+| P0 | `reject-unsupported-capabilities` / `add-llm-intent-classifier` | 关闭能力被 Provider 忽略后产生合法 DSL 和假成功 | 首版已归档，统一 LLM 调用的离线验收通过；当前真实验收见下一项 |
+| P0 后续 | `expand-provider-intent-coverage` | 真实语言覆盖不足，模糊请求、未知组件、闲聊和 DSL 失败的处理不完善 | 已归档，首轮真实 Provider 与 Qt 重放通过 138/140 |
+| P0 优化复验 | `improve-provider-output-reliability` | 模型格式错误、空布局备用、DeepSeek 当前模型配置 | 承接上轮 5.3，使用原冻结语料和独立新报告验证修正 |
 | P1 | `standardize-composition-errors` | 错误阶段、原因、重试语义和用户动作不统一 | 复用 P0 的 `stage=intent` 先例，扩展到全链路 |
 | P2.1 | `bound-compose-concurrency` | 阻塞 Provider I/O、无显式在途上限、共享请求状态 | 依赖 P1 的稳定过载和 Provider 错误合同 |
 | P2.2 | `coalesce-calculation-reads` | 多个 History/Stats 实例放大相同只读轮询 | 与 P2.1 独立提交，避免混合后端编排和业务 Service 风险 |
@@ -54,7 +56,9 @@ P0–P3 是近期主线。P4、P5 不得提前挤占异常、并发和评测闭�
 
 首版能力拒绝 change 已归档。后续 `add-llm-intent-classifier` 将规则和独立分类器路径收敛为一次统一 LLM 调用，18 项任务均已完成并归档，主规格已同步。详细合同见[技术架构](technical-architecture.md#capability-policy-与统一意图元数据)，实测结果见[验证与评测报告](verification-and-evaluation.md#统一调用启用门槛)。
 
-下一项 [`expand-provider-intent-coverage`](../openspec/changes/expand-provider-intent-coverage/) 将 140 条固定真实 Prompt、五类应对策略、模糊布局可渲染 oracle、失效兜底与真实 Qt 回放纳入同一 change。验收细则、实现边界与真实运行任务以该 change 的规格和 tasks 为准。
+已归档的 [`expand-provider-intent-coverage`](../openspec/changes/archive/2026-12-21-expand-provider-intent-coverage/) 完成 140 条固定真实 Prompt、五类应对策略、模糊布局可渲染 oracle、失效兜底与真实 Qt 回放，首轮真实结果 138/140。
+
+当前 [`improve-provider-output-reliability`](../openspec/changes/improve-provider-output-reliability/) 承接原 5.3，按首轮失败证据优化 Prompt 和空业务布局备用、迁移 DeepSeek 最新推荐模型名，并复验原 140 条冻结语料。验收细则和实施任务以该 change 的规格、设计和 tasks 为准。
 
 ### MVP 范围
 

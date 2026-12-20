@@ -1,0 +1,441 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a2ui.local/schema/provider-intent-coverage-v1.schema.json",
+  "title": "Frozen Provider Intent Coverage v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "corpusVersion",
+    "policyVersion",
+    "samples"
+  ],
+  "properties": {
+    "corpusVersion": {
+      "const": "provider-intent-coverage-v1"
+    },
+    "policyVersion": {
+      "const": "0.1"
+    },
+    "samples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sourceIds",
+          "category",
+          "styleTags",
+          "prompt",
+          "fixture",
+          "catalogFixture",
+          "oracle"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^PIC-[0-9]{3}$"
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(PB|UC)-[0-9]{3}$"
+            },
+            "uniqueItems": true
+          },
+          "category": {
+            "enum": [
+              "layout",
+              "ambiguous_layout",
+              "unsupported_capability",
+              "unknown_component",
+              "non_layout"
+            ]
+          },
+          "styleTags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fixture": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+[.]json$"
+          },
+          "catalogFixture": {
+            "enum": [
+              "default",
+              "blue-background-monitor"
+            ]
+          },
+          "oracle": {
+            "type": "object"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "layout"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "oracle": {
+                  "$ref": "#/$defs/layout"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "ambiguous_layout"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "oracle": {
+                  "$ref": "#/$defs/ambiguous_layout"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "unsupported_capability"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "oracle": {
+                  "$ref": "#/$defs/unsupported_capability"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "unknown_component"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "oracle": {
+                  "$ref": "#/$defs/unknown_component"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "non_layout"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "oracle": {
+                  "$ref": "#/$defs/non_layout"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 140,
+      "maxItems": 140
+    }
+  },
+  "$defs": {
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "preserveExisting",
+        "relations",
+        "counts",
+        "removedIds"
+      ],
+      "properties": {
+        "preserveExisting": {
+          "const": true
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "axis",
+              "first",
+              "second",
+              "ordered"
+            ],
+            "properties": {
+              "axis": {
+                "enum": [
+                  "Row",
+                  "Column"
+                ]
+              },
+              "first": {
+                "type": "string",
+                "minLength": 1
+              },
+              "second": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ordered": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "Calculator": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "CalculationHistory": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "CalculationStats": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "Clock": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "NotePad": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "removedIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "rootType": {
+          "enum": [
+            "Row",
+            "Column"
+          ]
+        },
+        "twoRowsOfTwo": {
+          "const": true
+        },
+        "weightRatio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "first",
+            "second",
+            "ratio"
+          ],
+          "properties": {
+            "first": {
+              "type": "string",
+              "minLength": 1
+            },
+            "second": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ratio": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "weightGreater": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "first",
+            "second"
+          ],
+          "properties": {
+            "first": {
+              "type": "string",
+              "minLength": 1
+            },
+            "second": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "isolatedBefore": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "first",
+            "second"
+          ],
+          "properties": {
+            "first": {
+              "type": "string",
+              "minLength": 1
+            },
+            "second": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "singleAxis": {
+          "enum": [
+            "Row",
+            "Column"
+          ]
+        }
+      }
+    },
+    "ambiguous_layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "renderable",
+        "allowedNotices"
+      ],
+      "properties": {
+        "renderable": {
+          "const": true
+        },
+        "allowedNotices": {
+          "const": [
+            "ambiguous_layout",
+            "ambiguous_layout_fallback",
+            null
+          ]
+        }
+      }
+    },
+    "unsupported_capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "errorCode",
+        "reason",
+        "downstreamZero",
+        "preservePage"
+      ],
+      "properties": {
+        "errorCode": {
+          "enum": [
+            "unsupported_layout",
+            "unsupported_capability"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "downstreamZero": {
+          "const": true
+        },
+        "preservePage": {
+          "const": true
+        },
+        "alternateReasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "unknown_component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "errorCode",
+        "reason",
+        "downstreamZero",
+        "preservePage",
+        "requestedComponent"
+      ],
+      "properties": {
+        "errorCode": {
+          "const": "unknown_component"
+        },
+        "reason": {
+          "const": "component.unregistered"
+        },
+        "downstreamZero": {
+          "const": true
+        },
+        "preservePage": {
+          "const": true
+        },
+        "requestedComponent": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "non_layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "errorCode",
+        "reason",
+        "downstreamZero",
+        "preservePage"
+      ],
+      "properties": {
+        "errorCode": {
+          "const": "non_layout_request"
+        },
+        "reason": {
+          "const": "intent.non_layout"
+        },
+        "downstreamZero": {
+          "const": true
+        },
+        "preservePage": {
+          "const": true
+        }
+      }
+    }
+  }
+}

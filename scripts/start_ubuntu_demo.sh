@@ -55,38 +55,44 @@ done
     || die "端口必须是 1024–65535 的整数"
 
 load_provider_config() {
-    [[ -e "$provider_config" ]] || return 0
-    [[ -f "$provider_config" && ! -L "$provider_config" ]] \
-        || die "Provider 配置必须是普通文件且不能是符号链接：${provider_config}"
+    local path="$1" private="$2"
+    [[ -e "$path" || -L "$path" ]] || return 0
+    [[ -f "$path" && ! -L "$path" ]] \
+        || die "Provider 配置必须是普通文件且不能是符号链接：${path}"
     local config_mode permission line key value
-    config_mode="$(stat -c '%a' "$provider_config")"
-    [[ "$config_mode" =~ ^[0-7]{3,4}$ ]] || die "无法确认 Provider 配置权限"
-    permission=$((8#$config_mode))
-    (( (permission & 077) == 0 )) \
-        || die "Provider 配置权限过宽（当前 ${config_mode}，要求 0600 或更严格）：${provider_config}"
+    if [[ "$private" == 1 ]]; then
+        config_mode="$(stat -c '%a' "$path")"
+        [[ "$config_mode" =~ ^[0-7]{3,4}$ ]] || die "无法确认 Provider 配置权限"
+        permission=$((8#$config_mode))
+        (( (permission & 077) == 0 )) \
+            || die "Provider 配置权限过宽（当前 ${config_mode}，要求 0600 或更严格）：${path}"
+    fi
     while IFS= read -r line || [[ -n "$line" ]]; do
         line="${line%$'\r'}"
         [[ -z "$line" || "$line" == \#* ]] && continue
-        [[ "$line" == *=* ]] || die "Provider 配置存在无效行：${provider_config}"
+        [[ "$line" == *=* ]] || die "Provider 配置存在无效行：${path}"
         key="${line%%=*}"
         value="${line#*=}"
         [[ -n "$value" ]] || die "Provider 配置字段 ${key} 不能为空"
         case "$key" in
             A2UI_LLM_ENDPOINT) config_endpoint="$value" ;;
             A2UI_LLM_MODEL) config_model="$value" ;;
-            A2UI_LLM_API_KEY) config_key="$value" ;;
+            A2UI_LLM_API_KEY) if [[ "$private" == 1 ]]; then config_key="$value"; fi ;;
             A2UI_LLM_TIMEOUT_SECONDS) config_llm_timeout="$value" ;;
             A2UI_COMPOSITION_TIMEOUT_MS) config_composition_timeout="$value" ;;
             *) die "Provider 配置包含不支持的字段：${key}" ;;
         esac
-    done <"$provider_config"
-    info "已加载本地 Provider 配置：${provider_config}"
+    done <"$path"
+    if [[ "$private" == 1 ]]; then
+        info "已加载本地 Provider 配置：${path}"
+    fi
 }
 
-load_provider_config
-provider_endpoint="${A2UI_LLM_ENDPOINT:-${config_endpoint:-https://api.deepseek.com/chat/completions}}"
-provider_model="${A2UI_LLM_MODEL:-${config_model:-deepseek-v4-flash}}"
-provider_key="${A2UI_LLM_API_KEY:-${deepseek_api:-${config_key:-}}}"
+load_provider_config "${REPO_ROOT}/config/provider.local.env.example" 0
+load_provider_config "$provider_config" 1
+provider_endpoint="${A2UI_LLM_ENDPOINT:-${config_endpoint}}"
+provider_model="${A2UI_LLM_MODEL:-${config_model}}"
+provider_key="${A2UI_LLM_API_KEY:-${deepseek_api:-${config_key}}}"
 provider_timeout="${A2UI_LLM_TIMEOUT_SECONDS:-${config_llm_timeout:-90}}"
 composition_timeout_ms="${A2UI_COMPOSITION_TIMEOUT_MS:-${config_composition_timeout:-120000}}"
 [[ "$provider_timeout" =~ ^[0-9]+$ ]] && ((provider_timeout > 0)) \

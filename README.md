@@ -26,7 +26,9 @@
 - 导入、导出经校验的 SurfaceSpec JSON，或恢复受控默认排版。
 
 当前不支持未注册组件、任意样式、业务 Action、脚本、Grid 跨列、Dock、Splitter、重叠、wrap
-或响应式断点。越界请求应当得到明确拒绝，不会为了“看起来成功”而使用近似页面。
+或响应式断点。明确越界、未注册组件和闲聊会得到对应拒绝与中文引导。
+已经确认具有编排目的但位置或指代不明确时，系统优先应用合规模型布局，必要时使用从当前
+合法 Surface 重建的备用 LayoutPlan，并提示用户补充具体要求。
 
 ## 对本单位的价值
 
@@ -44,7 +46,7 @@ Adapter、GUI 线程、parent/reparent、QObject 生命周期、局部状态/焦
 自然语言 + 当前 Surface + Component Catalog + Capability Policy
                          │
                          ▼
-               LLM 一次生成 decision/capabilities/version/root
+               LLM 一次生成 decision/intentKind/capabilities/version/root
                          │
                          ▼
            意图元数据门控 + LayoutPlan 校验 + Surface Compiler
@@ -78,20 +80,22 @@ scripts/start_ubuntu_demo.sh
 scripts/configure_demo_provider.sh
 ```
 
+本地配置保存在 Git 忽略的 `config/provider.local.env`，后续启动与 Provider 验收自动复用。
+
 没有 API Key 时，默认界面、计算器、DSL 导入/导出和恢复默认仍可使用。如果启动脚本提示未找到合格 ELF
 或构建早于当前源码，请不要绕过检查，按 [Ubuntu 启动指南](docs/getting-started.md) 完成受控构建、
 预检、操作和故障处理。
 
 ## 当前验证结论
 
-截至 2026-12-18，统一意图与布局生成已完成本地验证。
+截至 2026-12-21，五类意图识别合同、模糊编排备用策略和 Qt 响应重放已完成离线及首轮真实 Provider 验证。
 
-- 每次 `/compose` 最多一次 LLM 调用，Backend 在解析 LayoutPlan 前核验能力元数据。
-- Backend 单元测试 72/72、HTTP 集成测试 24/24，包含 2:1 宽度比例、组件增删、位置调换及模型故障。
-- GCC 7.3.0 与 9.3.0 两套 Qt 5.12.8/C++14 frontend CTest 均通过 12/12，五类页面三档缩放冒烟 15/15。
-- 固定语料模拟响应 24/24，合法布局误拒绝 0/8，关闭能力在 Parser/Compiler/Renderer 前拒绝 9/9。
+- 每次 `/compose` 最多一次 LLM 调用，Backend 在解析 LayoutPlan 前核验意图类别、决策和能力元数据。
+- Backend 单元测试 84/84、HTTP 集成测试 24/24，包含 2:1 宽度比例、组件增删、位置调换及模型故障。
+- GCC 7.3.0 与 9.3.0 两套 Qt 5.12.8/C++14 完整 CTest 均通过 14/14（frontend 各 12/12），五类页面三档缩放冒烟 15/15。
+- 迁移版统一语料模拟响应 24/24。五类意图定向 HTTP 与 Qt 重放 10/10，包含合法模糊布局和备用布局。
 - `PB-048` 样式请求通过当前离线拒绝合同，Qt 验证失败时保留页面、业务 QWidget 与主题。
-- 真实统一模型重放未执行，17 条适用自然语言样本待验收。旧版七场景与 50 样本结果属于 2026-08-21 历史基线。
+- 冻结真实语料完成 140/140，五类 oracle 通过 138/140（98.57%）。明确布局 58/60、能力越界 25/25、未注册组件 15/15、模糊编排 25/25、闲聊 15/15。83/83 成功候选经真实 Qt 渲染；两条明确布局因模型输出格式错误失败，真实启用门槛仍待修正与复验，后续任务见 [improve-provider-output-reliability](openspec/changes/improve-provider-output-reliability/)。
 
 完整环境、调用统计、测试覆盖、启用门槛及历史 Provider 证据统一收录在
 [验证与评测报告](docs/verification-and-evaluation.md)。

@@ -24,6 +24,6 @@
 
 - [x] 4.1 重写版本化回归语料和 fake envelope runner，按允许、拒绝、不确定、表达形态和能力类别统计固定分母
 - [x] 4.2 将指标收敛为统一 LLM、LayoutPlan Parser、Compiler、Renderer 调用数及各阶段时延，删除分类器/Provider 分开统计和分类器专用重放
-- [x] 4.3 增加脱敏、显式授权、轮换凭据和请求预算检查；缺少条件时报告 `not_executed`
+- [x] 4.3 增加脱敏、显式授权、配置和请求预算检查；缺少条件时报告 `not_executed`
 - [x] 4.4 运行 backend unit/integration、现有 PB 回归、Qt CompositionClient/HostShell/Renderer smoke、源码策略检查和 `openspec validate`
 - [x] 4.5 以合法布局误拒绝率、关闭能力下游零调用、语义 no-op 和 `intent_uncertain` 率作为启用门槛；记录真实 Provider 是否执行和剩余风险

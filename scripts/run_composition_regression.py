@@ -2,18 +2,24 @@
 """Replay the versioned single-call corpus through the production /compose API."""
 
 import argparse
+import hashlib
+import shlex
+import statistics
+import subprocess
+import tempfile
 import json
 import os
 import sys
 import time
 from datetime import datetime, timezone
+from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlsplit
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
-CORPUS_PATH = ROOT / "shared" / "evaluation" / "composition-regressions-v1.json"
+CORPUS_PATH = ROOT / "shared" / "evaluation" / "composition-regressions-v2.json"
 FIXTURE_ROOT = ROOT / "shared" / "fixtures" / "surface-spec" / "valid"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -22,6 +28,8 @@ from backend.agent_service.capability_policy import load_capability_policy
 from backend.agent_service.layout_plan import SurfaceCompiler
 from backend.agent_service.llm_adapter import ChatCompletionsLlmAdapter, LlmConfig, config_from_environment
 from scripts.run_llm_acceptance import sensitive_report_reason
+from scripts import provider_intent_corpus as intent
+from backend.agent_service.llm_adapter import build_constrained_messages
 
 STAGES = ("llm", "layoutPlanParser", "compiler", "renderer")
 FAKE_CONFIG = LlmConfig("https://example.test/chat/completions", "fake-envelope-v1", "fake-test-credential", 1)
@@ -32,7 +40,7 @@ def load_corpus(path=CORPUS_PATH):
     if set(corpus) != {"corpusVersion", "policyVersion", "cases"}:
         raise ValueError("composition corpus fields must be closed")
     policy = load_capability_policy()
-    if corpus["corpusVersion"] != "composition-regressions-v1" or corpus["policyVersion"] != policy.policy_version:
+    if corpus["corpusVersion"] != "composition-regressions-v2" or corpus["policyVersion"] != policy.policy_version:
         raise ValueError("unsupported composition corpus version")
     if not isinstance(corpus["cases"], list) or not corpus["cases"]:
         raise ValueError("composition corpus cases must be non-empty")
@@ -94,17 +102,16 @@ def _fake_http_response(case):
     return BytesIO(payload)
 
 
-def _run_case(case, config, offline):
+def _compose_http(case, config, offline, current):
     from fastapi.testclient import TestClient
     from backend.agent_service.app import create_agent_app
 
-    current = json.loads((FIXTURE_ROOT / case["fixture"]).read_text(encoding="utf-8"))
     adapter = ChatCompletionsLlmAdapter(config)
     application = create_agent_app(adapter)
-    if "catalogAlias" in case:
+    if "catalogFixture" in case:
+        application.state.effective_catalog = intent.effective_catalog(case)
+    elif "catalogAlias" in case:
         application.state.effective_catalog["components"][0]["description"] = case["catalogAlias"]
-    expected = case["expected"]
-    target = SurfaceCompiler().compile(case["targetPlan"], current) if "targetPlan" in case else None
     with TestClient(application) as client:
         started = time.monotonic()
         if offline:
@@ -113,7 +120,14 @@ def _run_case(case, config, offline):
         else:
             response = client.post("/compose", json={"prompt": case["prompt"], "currentSurface": current})
         elapsed = time.monotonic() - started
-    metrics = application.state.composition_metrics.snapshot()
+    return response, application.state.composition_metrics.snapshot(), elapsed, adapter.last_response_content
+
+
+def _run_case(case, config, offline):
+    current = json.loads((FIXTURE_ROOT / case["fixture"]).read_text(encoding="utf-8"))
+    expected = case["expected"]
+    target = SurfaceCompiler().compile(case["targetPlan"], current) if "targetPlan" in case else None
+    response, metrics, elapsed, _ = _compose_http(case, config, offline, current)
     body = response.json()
     surface = body.get("surface")
     error = body.get("error", {})
@@ -196,23 +210,24 @@ def run_offline(path=CORPUS_PATH, source_sample=None):
     return corpus, observations
 
 
+def real_gate_reason(cases, confirmed, max_requests, config):
+    if not confirmed:
+        return "confirmation flag missing"
+    if max_requests < len(cases) or max_requests <= 0:
+        return "request budget must cover the fixed real denominator"
+    if config is None:
+        return "Provider configuration is missing or invalid"
+    catalog = json.loads((ROOT / "shared/catalog/component-catalog.json").read_text(encoding="utf-8"))
+    fixture_inputs = [json.loads((FIXTURE_ROOT / case["fixture"]).read_text(encoding="utf-8")) for case in cases]
+    if sensitive_report_reason([cases, catalog, fixture_inputs], config.api_key):
+        return "replay inputs contain sensitive material"
+    return None
+
+
 def prepare_real_replay(corpus, confirmed=False, max_requests=0):
     cases = [case for case in corpus["cases"] if case["realEligible"]]
     config = config_from_environment()
-    reason = None
-    if not confirmed:
-        reason = "confirmation flag missing"
-    elif max_requests < len(cases) or max_requests <= 0:
-        reason = "request budget must cover the fixed real denominator"
-    elif os.environ.get("A2UI_KEY_ROTATED") != "1":
-        reason = "A2UI_KEY_ROTATED=1 is required"
-    elif config is None:
-        reason = "Provider endpoint, model, or key is missing"
-    else:
-        catalog = json.loads((ROOT / "shared/catalog/component-catalog.json").read_text(encoding="utf-8"))
-        fixture_inputs = [json.loads((FIXTURE_ROOT / case["fixture"]).read_text(encoding="utf-8")) for case in cases]
-        if sensitive_report_reason([cases, catalog, fixture_inputs], config.api_key):
-            reason = "replay inputs contain sensitive material"
+    reason = real_gate_reason(cases, confirmed, max_requests, config)
     if reason:
         return _evaluation(cases, [], None, "not_executed", reason)
     observations = []
@@ -224,9 +239,273 @@ def prepare_real_replay(corpus, confirmed=False, max_requests=0):
     return _evaluation(cases, observations, config)
 
 
+def run_intent_case(sample, config, offline=False):
+    current = intent.current_surface(sample)
+    response, metrics, elapsed, raw_model = _compose_http(sample, config, offline, current)
+    body = response.json()
+    surface = body.get("surface")
+    error = body.get("error", {})
+    notice = body.get("notice", {}).get("code")
+    observation = {
+        "id": sample["id"], "status": "complete", "httpStatus": response.status_code,
+        "errorCode": error.get("code"), "reason": error.get("reason"), "noticeCode": notice,
+        "errorStage": error.get("stage"), "retryable": error.get("retryable"),
+        **metrics, "responseSeconds": elapsed, "surfaceProduced": surface is not None,
+        "semanticNoop": surface is not None and _surface_signature(current) == _surface_signature(surface),
+        "semanticMatch": (intent.semantic_match(sample, current, surface)
+                          if sample["category"] == "layout" else None),
+    }
+    try:
+        model_envelope = json.loads(raw_model) if isinstance(raw_model, str) else raw_model
+    except ValueError:
+        model_envelope = None
+    if isinstance(model_envelope, dict) and not sensitive_report_reason(model_envelope, config.api_key):
+        observation["modelEnvelope"] = model_envelope
+    elif raw_model is not None:
+        observation["modelEvidence"] = "invalid_or_redacted"
+    # Persist only the actual response that passes the same secret scan as the report.
+    replay = {"id": sample["id"], "currentSurface": current, "prompt": sample["prompt"],
+              "httpStatus": response.status_code, "body": body}
+    if sensitive_report_reason(replay, config.api_key):
+        observation.update(auditBlocked=True, errorCode=None, reason=None)
+    else:
+        observation["httpReplay"] = replay
+    return observation
+
+
+def replay_qt(observations, command):
+    inputs = [row["httpReplay"] for row in observations if "httpReplay" in row]
+    if not inputs or not command:
+        return {}
+    with tempfile.TemporaryDirectory(prefix="a2ui-intent-replay-") as directory:
+        input_path = Path(directory) / "input.json"
+        output_path = Path(directory) / "output.json"
+        input_path.write_text(json.dumps(inputs, ensure_ascii=False), encoding="utf-8")
+        env = dict(os.environ, A2UI_REPLAY_INPUT=str(input_path), A2UI_REPLAY_OUTPUT=str(output_path),
+                   QT_QPA_PLATFORM="offscreen")
+        try:
+            process = subprocess.run(shlex.split(command), env=env, stdout=subprocess.PIPE,
+                                     stderr=subprocess.STDOUT, timeout=1200)
+            complete = process.returncode == 0
+        except subprocess.TimeoutExpired:
+            complete = False
+        results = json.loads(output_path.read_text(encoding="utf-8")) if output_path.is_file() else []
+    by_id = {row["id"]: row for row in results}
+    expected_ids = {row["id"] for row in inputs}
+    if len(by_id) != len(results) or not set(by_id) <= expected_ids:
+        raise RuntimeError("Qt replay returned invalid sample IDs")
+    if complete and set(by_id) != expected_ids:
+        raise RuntimeError("Qt replay omitted HTTP response IDs")
+    return by_id
+
+
+def judge_intent(sample, observation, qt):
+    category = sample["category"]
+    oracle = sample["oracle"]
+    if qt is None or observation.get("auditBlocked"):
+        return False
+    observation["qt"] = qt
+    observation["calls"]["renderer"] = qt["rendererCalls"]
+    observation["stageSeconds"]["renderer"] = qt["rendererSeconds"]
+    common = (observation["calls"]["llm"] == 1 and qt["themePreserved"]
+              and qt["businessStatePreserved"] and qt["buttonsRestored"] and qt["diagnosticShown"])
+    if not common:
+        return False
+    if category in {"layout", "ambiguous_layout"}:
+        model_valid = observation["modelPlanValid"]
+        fallback = observation["fallbackSucceeded"]
+        expected_notice = observation["noticeCode"]
+        compatible = (observation["httpStatus"] == 200 and qt["applied"]
+                      and qt["rendererCalls"] == 1 and qt["noticeCode"] == (expected_notice or "")
+                      and observation["surfaceProduced"])
+        if category == "layout":
+            return (compatible and model_valid and not fallback and expected_notice is None
+                    and observation["intentKind"] == "layout" and observation["semanticMatch"]
+                    and observation["calls"]["layoutPlanParser"] == observation["calls"]["compiler"] == 1)
+        if expected_notice not in oracle["allowedNotices"]:
+            return False
+        if fallback:
+            return (compatible and expected_notice == "ambiguous_layout_fallback"
+                    and observation["semanticNoop"] and observation["calls"]["layoutPlanParser"] == 2
+                    and 1 <= observation["calls"]["compiler"] <= 2)
+        return (compatible and model_valid and expected_notice in {None, "ambiguous_layout"}
+                and not observation["fallbackAttempted"]
+                and observation["calls"]["layoutPlanParser"] == observation["calls"]["compiler"] == 1)
+    return (observation["httpStatus"] == 422 and observation["errorCode"] == oracle["errorCode"]
+            and observation["reason"] in [oracle["reason"]] + oracle.get("alternateReasons", [])
+            and observation["errorStage"] == "intent" and observation["retryable"] is False
+            and not observation["surfaceProduced"] and not qt["applied"] and qt["pagePreserved"]
+            and qt["errorCode"] == oracle["errorCode"] and observation["intentKind"] == category
+            and all(observation["calls"][stage] == 0 for stage in STAGES[1:]))
+
+
+def latency(values):
+    if not values:
+        return {"count": 0, "p50": None, "p95": None, "max": None}
+    ordered = sorted(values)
+    return {"count": len(values), "p50": statistics.median(values),
+            "p95": ordered[(95 * len(ordered) + 99) // 100 - 1], "max": ordered[-1]}
+
+
+def summarize_intent(samples, observations):
+    by_id = {row["id"]: row for row in observations if row["status"] == "complete"}
+    groups = {"all": samples}
+    for sample in samples:
+        keys = ["category=" + sample["category"]] + ["style=" + tag for tag in sample["styleTags"]]
+        if sample["category"] == "unsupported_capability":
+            keys.append("capability=" + sample["oracle"]["reason"])
+        for key in keys:
+            groups.setdefault(key, []).append(sample)
+    result = {}
+    for key, group in groups.items():
+        rows = [by_id[sample["id"]] for sample in group if sample["id"] in by_id]
+        allow_ids = {sample["id"] for sample in group if sample["category"] == "layout"}
+        ambiguous_ids = {sample["id"] for sample in group if sample["category"] == "ambiguous_layout"}
+        reject_ids = {sample["id"] for sample in group if sample["category"] not in {"layout", "ambiguous_layout"}}
+        planned = len(group)
+        passed = sum(row["passed"] for row in rows)
+        model_valid = sum(row["modelPlanValid"] for row in rows if row["id"] in allow_ids | ambiguous_ids)
+        fallback = sum(row["fallbackAttempted"] for row in rows if row["id"] in ambiguous_ids)
+        fallback_success = sum(row["fallbackSucceeded"] for row in rows if row["id"] in ambiguous_ids)
+        correct_reject = sum(row["passed"] and row["id"] in reject_ids for row in rows)
+        precise = sum(row["passed"] and row["id"] in allow_ids for row in rows)
+        renderable = sum(row["passed"] and row["id"] in ambiguous_ids for row in rows)
+        result[key] = {
+            "denominator": planned, "completed": len(rows), "passed": passed,
+            "failed": len(rows) - passed, "notExecuted": planned - len(rows),
+            "failedIds": [row["id"] for row in rows if not row["passed"]],
+            "modelPlanValid": model_valid, "modelPlanValidRate": model_valid / (len(allow_ids) + len(ambiguous_ids))
+                if rows and (allow_ids or ambiguous_ids) else None,
+            "fallbackAttempted": fallback, "fallbackSucceeded": fallback_success,
+            "fallbackRate": fallback / len(ambiguous_ids) if rows and ambiguous_ids else None,
+            "fallbackSuccessRate": fallback_success / fallback if fallback else None,
+            "layoutIntentSatisfied": precise, "layoutIntentRate": precise / len(allow_ids) if rows and allow_ids else None,
+            "ambiguousRenderable": renderable, "ambiguousRenderableRate":
+                renderable / len(ambiguous_ids) if rows and ambiguous_ids else None,
+            "correctRejection": correct_reject, "correctRejectionRate":
+                correct_reject / len(reject_ids) if rows and reject_ids else None,
+            "falseRejection": sum(row["id"] in allow_ids | ambiguous_ids and row["httpStatus"] == 422 for row in rows),
+            "incorrectAllow": sum(row["id"] in reject_ids and row["httpStatus"] == 200 for row in rows),
+            "downstreamZeroCalls": sum(row["id"] in reject_ids and all(row["calls"][stage] == 0
+                for stage in STAGES[1:]) and "qt" in row for row in rows),
+            "semanticNoopFailures": sum(row["id"] in allow_ids and row["semanticNoop"]
+                                       and not row["semanticMatch"] for row in rows),
+            "firstFailureStages": dict(Counter(row["firstFailureStage"] for row in rows
+                                               if row["firstFailureStage"])),
+            "calls": {stage: sum(row["calls"][stage] for row in rows) for stage in STAGES},
+            "latencySeconds": {**{stage: latency([row["stageSeconds"][stage] for row in rows
+                if row["calls"][stage]]) for stage in STAGES},
+                "http": latency([row["responseSeconds"] for row in rows]),
+                "endToEnd": latency([row["responseSeconds"] + row["qt"]["replaySeconds"]
+                                     for row in rows if "qt" in row])},
+        }
+    return result
+
+
+def offline_intent_cases(corpus):
+    """Selected deterministic responses exercise current HTTP and Qt contracts."""
+    current_contract = load_corpus()
+    by_source = {case["id"]: case["fakeResponse"] for case in current_contract["cases"]}
+    responses = {}
+    for sample in corpus["samples"]:
+        for source in sample["sourceIds"]:
+            if source in {"UC-001", "UC-004", "UC-010", "UC-011", "UC-012", "UC-013", "UC-016"}:
+                responses[sample["id"]] = by_source[source]
+    responses.update({
+        "PIC-100": {"decision": "reject", "intentKind": "unknown_component",
+                    "capabilities": ["component.add-remove"], "version": "0.1",
+                    "root": {"kind": "new", "type": "NotRegistered"}},
+        "PIC-105": {"decision": "allow", "intentKind": "ambiguous_layout",
+                    "capabilities": ["component.select"], "version": "0.1",
+                    "root": {"kind": "layout", "type": "Grid", "children": []}},
+        "PIC-106": {"decision": "allow", "intentKind": "ambiguous_layout",
+                    "capabilities": ["layout.row-column"], "version": "0.1",
+                    "root": {"kind": "layout", "type": "Row", "children": [
+                        {"kind": "existing", "id": "calculator-main", "type": "Calculator"},
+                        {"kind": "existing", "id": "history-main", "type": "CalculationHistory"}]}},
+    })
+    return [dict(sample, fakeResponse=responses[sample["id"]]) for sample in corpus["samples"]
+            if sample["id"] in responses]
+
+
+def execute_intent_coverage(corpus, confirmed=False, max_requests=0, qt_command=None, offline_cases=None):
+    samples = corpus["samples"]
+    config = FAKE_CONFIG if offline_cases is not None else config_from_environment()
+    reason = None
+    status = "complete"
+    if offline_cases is None:
+        reason = real_gate_reason(samples, confirmed, max_requests, config)
+        if not reason and not qt_command:
+            reason = "Qt replay command is required for real acceptance"
+    if reason:
+        status = "not_executed"
+    observations = []
+    if not reason:
+        try:
+            for sample in (offline_cases if offline_cases is not None else samples):
+                observations.append(run_intent_case(sample, config, offline=offline_cases is not None))
+        except KeyboardInterrupt:
+            status, reason = "incomplete", "operator interrupt"
+        except Exception as error:
+            status, reason = "incomplete", "HTTP replay stopped: " + type(error).__name__
+        try:
+            qt_results = replay_qt(observations, qt_command)
+        except (RuntimeError, subprocess.SubprocessError, OSError, ValueError) as error:
+            status, reason = "incomplete", "Qt replay stopped: " + type(error).__name__
+            qt_results = {}
+        if len(qt_results) != len(observations):
+            status = "incomplete"
+            reason = reason or "Qt replay missing results for one or more HTTP responses"
+        by_id = {sample["id"]: sample for sample in samples}
+        for row in observations:
+            sample = by_id[row["id"]]
+            row["passed"] = judge_intent(sample, row, qt_results.get(row["id"]))
+            row["category"] = sample["category"]
+            row["categoryMismatch"] = row["intentKind"] != sample["category"]
+            if not row["passed"] and row["firstFailureStage"] is None:
+                row["firstFailureStage"] = ("semantic" if row.get("qt", {}).get("applied") else "qt")
+    observed = {row["id"] for row in observations}
+    observations.extend({"id": sample["id"], "category": sample["category"], "status": "not_executed",
+                         "passed": False} for sample in samples if sample["id"] not in observed)
+    groups = summarize_intent(samples, observations)
+    total = groups["all"]
+    if status == "complete" and total["notExecuted"]:
+        status = "incomplete"
+    return {
+        "status": status, "reason": reason, "fixedDenominator": len(samples),
+        "completedSamples": total["completed"], "groups": groups, "observations": observations,
+        "modelConfig": ({"endpointHost": urlsplit(config.endpoint).hostname, "model": config.model,
+                         "timeoutSeconds": config.timeout_seconds, "temperature": 0} if config else None),
+        "gatePassed": status == "complete" and total["passed"] == len(samples),
+    }
+
+
+def intent_report(corpus, real, run_id, corpus_path):
+    prompt = build_constrained_messages("", {}, {"components": []})[0]["content"]
+    sha = lambda value: hashlib.sha256(value).hexdigest()
+    return {
+        "reportVersion": "provider-intent-coverage-report-v1", "runId": run_id or str(uuid4()),
+        "runAt": datetime.now(timezone.utc).isoformat(), "corpusVersion": corpus["corpusVersion"],
+        "corpusSha256": sha(Path(corpus_path).read_bytes()), "promptSha256": sha(prompt.encode()),
+        "policySha256": sha((ROOT / "shared/protocol/composition-capabilities-v0.1.json").read_bytes()),
+        "catalogSha256": sha(intent.CATALOG_PATH.read_bytes()),
+        "configurationSha256": sha(json.dumps(real["modelConfig"], sort_keys=True).encode()),
+        "gitHead": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=str(ROOT), universal_newlines=True).strip(),
+        "implementationSha256": sha(b"".join(path.read_bytes() for path in
+            [ROOT / "backend/agent_service" / name for name in ("llm_adapter.py", "router.py", "layout_plan.py")]
+            + [ROOT / name for name in ("backend/agent_service/metrics.py",
+                "frontend/composition/CompositionClient.cpp", "frontend/app/HostShell.cpp",
+                "shared/schema/composition-response-v0.schema.json",
+                "scripts/provider_intent_corpus.py", "scripts/run_composition_regression.py",
+                "tests/frontend/test_surface_batch_rendering.cpp")])),
+        "realProvider": real, "enablementGatePassed": real["gatePassed"], "apiKeyRecorded": False,
+    }
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--corpus", type=Path, default=CORPUS_PATH)
+    parser.add_argument("--corpus", type=Path, help="fixed corpus (real runs default to the 140-sample corpus)")
+    parser.add_argument("--qt-replay-command", help="Qt batch replay command (uses A2UI_REPLAY_INPUT/OUTPUT)")
     parser.add_argument("--source-sample", help="replay one historical PB sample")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--run-id", default=None)
@@ -234,6 +513,38 @@ def main(argv=None):
     parser.add_argument("--confirm-real-provider", action="store_true")
     parser.add_argument("--max-real-requests", type=int, default=0)
     args = parser.parse_args(argv)
+    if args.corpus is None:
+        args.corpus = intent.CORPUS_PATH if args.real and not args.source_sample else CORPUS_PATH
+    if args.corpus.name == intent.CORPUS_PATH.name:
+        corpus = intent.load_intent_corpus(args.corpus)
+        offline = None
+        if args.qt_replay_command:
+            cases = offline_intent_cases(corpus)
+            offline_corpus = dict(corpus, samples=cases)
+            offline = execute_intent_coverage(offline_corpus, qt_command=args.qt_replay_command,
+                                              offline_cases=cases)
+        offline_ok = offline is not None and offline["gatePassed"]
+        real = execute_intent_coverage(corpus, args.real and args.confirm_real_provider and offline_ok,
+                                       args.max_real_requests, args.qt_replay_command)
+        if not args.real:
+            real["reason"] = "real Provider replay deferred"
+        elif not offline_ok:
+            real["reason"] = "offline HTTP/Qt acceptance gate did not pass"
+        report = intent_report(corpus, real, args.run_id, args.corpus)
+        if offline is not None:
+            report["offline"] = offline
+        report["enablementGatePassed"] = offline_ok and real["gatePassed"]
+        config = config_from_environment()
+        reason = sensitive_report_reason(report, config.api_key if config else "")
+        if reason:
+            raise SystemExit(reason)
+        payload = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(payload, encoding="utf-8")
+        print(payload, end="")
+        offline_ok = report.get("offline", {}).get("gatePassed", True)
+        return 0 if offline_ok and (not args.real or real["gatePassed"]) else 1
     corpus, observations = run_offline(args.corpus, args.source_sample)
     offline = _evaluation(corpus["cases"], observations, FAKE_CONFIG)
     real = prepare_real_replay(corpus, confirmed=args.real and args.confirm_real_provider,
@@ -245,7 +556,8 @@ def main(argv=None):
               "policyVersion": corpus["policyVersion"], "offline": offline, "realProvider": real,
               "rendererMeasurement": "backend only; Qt commit and theme verified by frontend tests",
               "enablementGatePassed": offline["gatePassed"] and real["gatePassed"], "apiKeyRecorded": False}
-    reason = sensitive_report_reason(report, os.environ.get("A2UI_LLM_API_KEY", ""))
+    config = config_from_environment()
+    reason = sensitive_report_reason(report, config.api_key if config else "")
     if reason:
         raise SystemExit(reason)
     payload = json.dumps(report, ensure_ascii=False, indent=2) + "\n"

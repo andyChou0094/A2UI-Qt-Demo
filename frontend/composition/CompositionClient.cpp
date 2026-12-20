@@ -3,6 +3,7 @@
 #include "SurfaceRenderer.h"
 
 #include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QHostAddress>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -184,19 +185,36 @@ void CompositionClient::handleFinished(QNetworkReply *reply)
         fail(code, message);
         return;
     }
-    if (object.size() != 1 || !object.value(QStringLiteral("surface")).isObject()) {
+    QString noticeCode;
+    if (object.contains(QStringLiteral("notice"))) {
+        const QJsonObject notice = object.value(QStringLiteral("notice")).toObject();
+        noticeCode = notice.value(QStringLiteral("code")).toString();
+        if (notice.size() != 1 || (noticeCode != QStringLiteral("ambiguous_layout")
+                && noticeCode != QStringLiteral("ambiguous_layout_fallback"))) {
+            fail(QStringLiteral("invalid_response"), QStringLiteral("Invalid composition notice"));
+            return;
+        }
+    }
+    if (object.size() != (noticeCode.isEmpty() ? 1 : 2)
+            || !object.value(QStringLiteral("surface")).isObject()) {
         fail(QStringLiteral("invalid_response"),
              QStringLiteral("Composition response must contain only a complete surface"));
         return;
     }
     const QByteArray surface = QJsonDocument(
         object.value(QStringLiteral("surface")).toObject()).toJson(QJsonDocument::Compact);
+    QElapsedTimer applyTimer;
+    applyTimer.start();
     const SurfaceApplyResult result = renderer_->apply(surface);
+    emit surfaceApplyFinished(result.applied, applyTimer.elapsed());
     if (!result.applied) {
         fail(QStringLiteral("invalid_surface"), result.diagnostics.join(QStringLiteral("; ")));
         return;
     }
     emit compositionApplied(surface);
+    if (!noticeCode.isEmpty()) {
+        emit compositionNotice(noticeCode);
+    }
 }
 
 void CompositionClient::fail(const QString &code, const QString &message)

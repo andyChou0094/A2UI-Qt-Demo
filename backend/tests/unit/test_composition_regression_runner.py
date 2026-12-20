@@ -1,5 +1,7 @@
 import copy
 import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -26,7 +28,7 @@ class CompositionRegressionRunnerTest(unittest.TestCase):
         self.assertEqual(counts["downstreamZeroCalls"], counts["rejectDenominator"])
         self.assertEqual(counts["semanticNoop"], 0)
         self.assertEqual(counts["unexpectedIntentUncertain"], 0)
-        self.assertEqual(counts["intentUncertain"], 6)
+        self.assertEqual(counts["intentUncertain"], 5)
         timeout = next(row for row in rows if row["id"] == "UC-022")
         self.assertEqual(timeout["firstFailureStage"], "llm")
         self.assertEqual(timeout["calls"], {"llm": 1, "layoutPlanParser": 0, "compiler": 0, "renderer": 0})
@@ -42,35 +44,40 @@ class CompositionRegressionRunnerTest(unittest.TestCase):
     def test_real_gate_never_calls_model_without_all_conditions(self):
         corpus = load_corpus()
         with patch("scripts.run_composition_regression._run_case") as run_case:
-            with patch.dict(os.environ, {}, clear=True):
+            with patch("scripts.run_composition_regression.config_from_environment", return_value=None):
                 for confirmed, budget in ((False, 24), (True, 1), (True, 24)):
                     result = prepare_real_replay(corpus, confirmed, budget)
                     self.assertEqual(result["status"], "not_executed")
                     self.assertEqual(result["fixedDenominator"], 17)
                     self.assertEqual(result["completedSamples"], 0)
                     self.assertFalse(result["gatePassed"])
-            with patch.dict(os.environ, {"A2UI_KEY_ROTATED": "1"}, clear=True):
-                self.assertEqual(prepare_real_replay(corpus, True, 24)["status"], "not_executed")
             run_case.assert_not_called()
 
     @unittest.skipUnless(TestClient is not None, "FastAPI test runtime is not installed")
     def test_real_gate_checks_sensitive_input_and_performs_only_eligible_cases(self):
         corpus, rows = run_offline()
         by_id = {row["id"]: row for row in rows}
-        with patch.dict(os.environ, {"A2UI_KEY_ROTATED": "1"}, clear=True), patch(
-            "scripts.run_composition_regression.config_from_environment", return_value=FAKE_CONFIG
-        ), patch("scripts.run_composition_regression._run_case") as run_case:
-            unsafe = copy.deepcopy(corpus)
-            unsafe["cases"][0]["prompt"] = "Bearer abcdefghijklmnop"
-            self.assertEqual(prepare_real_replay(unsafe, True, 17)["status"], "not_executed")
-            run_case.assert_not_called()
-            run_case.side_effect = lambda case, config, offline: by_id[case["id"]]
-            result = prepare_real_replay(corpus, True, 17)
-            self.assertEqual(result["status"], "complete")
-            self.assertEqual(result["completedSamples"], 17)
-            self.assertTrue(result["gatePassed"])
-            self.assertEqual(run_case.call_count, 17)
-            self.assertTrue(all(not call.args[2] for call in run_case.call_args_list))
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "provider.local.env"
+            path.write_text("A2UI_LLM_ENDPOINT={}\nA2UI_LLM_MODEL={}\n"
+                            "A2UI_LLM_API_KEY={}\nA2UI_LLM_TIMEOUT_SECONDS={}\n".format(
+                                *FAKE_CONFIG), encoding="utf-8")
+            path.chmod(0o600)
+            with patch.dict(os.environ, {"A2UI_PROVIDER_CONFIG": str(path)}, clear=True), patch(
+                "scripts.run_composition_regression._run_case"
+            ) as run_case:
+                unsafe = copy.deepcopy(corpus)
+                unsafe["cases"][0]["prompt"] = "Bearer abcdefghijklmnop"
+                self.assertEqual(prepare_real_replay(unsafe, True, 17)["status"], "not_executed")
+                run_case.assert_not_called()
+                run_case.side_effect = lambda case, config, offline: by_id[case["id"]]
+                result = prepare_real_replay(corpus, True, 17)
+                self.assertEqual(result["status"], "complete")
+                self.assertEqual(result["completedSamples"], 17)
+                self.assertTrue(result["gatePassed"])
+                self.assertEqual(run_case.call_count, 17)
+                self.assertTrue(all(call[0][1] == FAKE_CONFIG and not call[0][2]
+                                    for call in run_case.call_args_list))
         self.assertIsNotNone(sensitive_report_reason({"raw": "Authorization: hidden"}, FAKE_CONFIG.api_key))
 
     def test_incomplete_group_preserves_fixed_denominator(self):

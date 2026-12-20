@@ -1,6 +1,6 @@
 # Ubuntu 启动指南
 
-更新时间：2026-08-24
+更新时间：2026-12-21
 
 这是一份按执行顺序编写的操作说明。你不需要理解 C++、GCC、Qt、ELF 等名词；只需从第一步
 开始执行，遇到错误时按文末对应的处理方法操作。
@@ -28,36 +28,42 @@ cd ~/桌面/A2UI-Qt-Demo
 后面的命令都在这个目录中执行。不要在纯 SSH 终端中启动界面，除非该连接已经正确配置图形
 显示。
 
-## 第二步：确认项目已经编译
+## 第二步：确认构建产物可用
 
-先执行：
+执行启动脚本的预检：
 
 ```bash
-if test -x build-gcc-9.3.0/frontend/app/a2ui_qt_demo ||
-   test -x build-gcc-7.3.0/frontend/app/a2ui_qt_demo; then
-    echo "程序已准备好"
-else
-    echo "需要编译"
-fi
+scripts/start_ubuntu_demo.sh --preflight-only
 ```
 
-### 如果显示“程序已准备好”
+看到“预检通过”即可进入第三步。预检会检查可执行程序、GCC 版本、源码与资源的新旧关系、
+Python 依赖及图形运行环境。仅使用 `test -x` 检查可执行文件存在，无法判断它是否对应当前源码。
 
-跳到第三步。
+### 如果提示“未找到合格 ELF”或“目标 ELF 早于当前前端源码或资源”
 
-### 如果显示“需要编译”
-
-项目需要先生成与它兼容的可执行程序。准备好 PowerShell 和 Docker 后，执行：
+准备好 PowerShell 和 Docker 后，执行完整受控构建：
 
 ```bash
 pwsh ./tools/build-matrix.ps1
 ```
 
-这个过程会编译项目并运行测试，可能需要一段时间。成功后，仓库中会出现
-`build-gcc-9.3.0` 和 `build-gcc-7.3.0`，然后重新执行本步骤开头的检查命令。
+脚本依次构建 GCC 7.3.0、9.3.0，并执行各自的 CTest。两个矩阵均通过后，
+在 `build-gcc-7.3.0` 和 `build-gcc-9.3.0` 中得到当前程序。随后再次执行预检。
 
-如果终端提示没有 `pwsh` 或 Docker，不要改用系统自带的 `g++` 自行编译；当前机器
-还缺少项目要求的构建环境，需要先安装这些工具，或请项目维护者提供一个兼容的构建目录。
+若已经有两套工具链镜像，而 PowerShell 暂时不可用，可在仓库目录使用等价的 Bash 入口：
+
+```bash
+(
+    set -e
+    for label in gcc-7.3.0 gcc-9.3.0; do
+        docker run --rm --volume "$PWD:/workspace" --workdir /workspace \
+            "a2ui-qt-toolchain:$label" sh /workspace/tools/container-build.sh "$label"
+    done
+)
+```
+
+该命令同样编译并运行每套容器的全部 CTest。如果缺少工具链镜像，先按[工具链矩阵](toolchain-matrix.md)
+准备镜像。其他预检错误参照文末对应的处理方法。
 
 ## 第三步：配置自然语言编排（可选，只做一次）
 
@@ -229,16 +235,16 @@ scripts/start_ubuntu_demo.sh
 
 ```bash
 cd ~/桌面/A2UI-Qt-Demo
-pwsh ./tools/build-matrix.ps1
-scripts/start_ubuntu_demo.sh --preflight-only
-scripts/start_ubuntu_demo.sh
+pwsh ./tools/build-matrix.ps1 && \
+    scripts/start_ubuntu_demo.sh --preflight-only && \
+    scripts/start_ubuntu_demo.sh
 ```
 
-第一条命令重新构建并测试项目；第二条命令只检查启动条件；第三条命令在检查通过后打开应用。
+命令依次执行构建和测试、启动预检、应用启动。使用 `&&` 可在前一阶段失败时停止后续命令。
 已经保存的 Provider 配置和运行数据不会因为重新构建而丢失。
 
 如果没有重新构建就直接启动，脚本发现界面代码或资源比现有程序更新时，会停止并显示
-“目标 ELF 早于当前前端源码或资源”。此时按上面的三条命令操作即可，不要绕过检查。
+“目标 ELF 早于当前前端源码或资源”。此时按上面的流程重新构建并预检。
 
 ### 重新构建失败
 
@@ -280,6 +286,15 @@ pwsh ./tools/build-matrix.ps1
 ```
 
 完成后再次执行预检。不要通过修改文件时间或恢复旧启动脚本来绕过检查。
+
+### 错误：构建矩阵中 `backend_unit` 出现 `UnicodeDecodeError`
+
+旧版容器的 Python 3.5 默认使用 ASCII 编码，曾在导入中文 Catalog 时导致回归测试模块加载失败。
+项目已修复 UTF-8 解码和 Python 3.5 兼容问题。使用当前源码重新执行第二步的完整矩阵即可。
+
+若 GCC 7.3.0 的 CTest 失败，矩阵脚本会在进入 GCC 9.3.0 前退出，此时仅凭 GCC 7.3.0
+已生成 ELF 判断整个矩阵成功会产生误判。默认启动优先选择 GCC 9.3.0，因此其旧 ELF
+仍可能触发构建过期检查。重新构建成功后先执行预检。
 
 ### 错误：“缺少 DISPLAY”
 

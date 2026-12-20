@@ -114,15 +114,33 @@ Catalog** 是服务启动时实际加载并经过配置收敛后，本次运行�
 
 [`composition-capabilities-v0.1.json`](../shared/protocol/composition-capabilities-v0.1.json) 描述可执行动作。Catalog 定义可用业务组件，Capability Policy 以 `policyVersion`、`name`、`enabled` 和操作描述限定已注册能力。允许组件选择、增删、Row/Column、间距、对齐、权重与宽度比例。样式、行为、代码、数据及协议外布局保持关闭。策略启动时封闭校验并加载为只读快照。
 
-每次 `/compose` 最多一次 LLM 调用。统一响应只有四个同级字段，`decision` 为 `allow` 或 `reject`，`capabilities` 为唯一注册能力 ID 数组，`version` 和 `root` 保留原 LayoutPlan 结构。模型应列出混合请求中的全部能力，拒绝时输出 `root={}`。
+每次 `/compose` 最多一次 LLM 调用。统一响应包含五个同级字段，`decision` 为 `allow` 或 `reject`，
+`intentKind` 为受控类别，`capabilities` 为唯一注册能力 ID 数组，`version` 和 `root` 沿用 LayoutPlan。
 
-服务端先校验元数据。只有允许决策且能力全部启用，才提取 `version/root` 交给 LayoutPlan Parser。拒绝包含关闭能力时返回 HTTP 422 `unsupported_capability`，纯协议外布局关闭能力返回 `unsupported_layout`；`reason` 指向关闭能力。即使拒绝携带非空 root，Parser 和 Compiler 也不会执行。超时、无效 JSON、未知能力、额外字段及决策矛盾返回 HTTP 422 `intent_uncertain`（`stage=intent`、`reason=intent.uncertain`、`retryable=true`）。失败响应不包含可提交 Surface，Qt 保留当前页面和主题。
+| intentKind | 决策与能力约束 | HTTP 结果 |
+|---|---|---|
+| `layout` | allow，非空且全启用 | 完整 Surface |
+| `ambiguous_layout` | allow，非空且全启用 | 完整 Surface 与受控成功提示 |
+| `unsupported_capability` | reject，至少一个关闭能力 | HTTP 422 `unsupported_capability`；纯协议外布局使用 `unsupported_layout` |
+| `unknown_component` | reject，空数组或全启用 | HTTP 422 `unknown_component`，reason 为 `component.unregistered` |
+| `non_layout` | reject，空数组 | HTTP 422 `non_layout_request`，reason 为 `intent.non_layout` |
 
-模型输出合同见 [统一响应 Schema](../shared/schema/composition-response-v0.schema.json)。服务端使用 Capability Policy 复核能力状态，允许响应继续执行原 LayoutPlan 的封闭校验。
+服务端先核验元数据。明确关闭的子意图优先整体拒绝，模型使用完整上下文判断否定、纠正与组件名称。
+合法拒绝即使携带非空 root，也在 Parser 和 Compiler 之前终止。超时、无效 JSON、未知能力、额外字段及
+元数据矛盾返回 HTTP 422 `intent_uncertain`（`stage=intent`、`reason=intent.uncertain`、`retryable=true`）。
+模型合同见 [统一响应 Schema](../shared/schema/composition-response-v0.schema.json)。
 
-以宽度比例请求为例，允许响应中的 `decision=allow` 和 `capabilities=["layout.gap-align-justify-weight"]` 与 `version/root` 同级，计算器与历史记录在 Row 中分别声明 `weight=2` 和 `weight=1`。Backend 剥离意图元数据后将原 LayoutPlan 交给 Parser/Compiler。反之，样式修改响应声明 `decision=reject` 和 `capabilities=["appearance.style"]` 时，Backend 直接返回结构化拒绝，即使模型同时生成了非空 root。
+已确认的模糊编排优先校验并编译模型计划。若 Parser、Compiler 或结果 Validator 失败，服务端先记录原失败，
+校验当前 Surface，再将 Row/Column、子节点关系、受控属性及业务叶 ID/type/weight 转为 LayoutPlan。
+该备用计划单次通过原 Parser、Compiler、Validator，成功返回 `notice.code=ambiguous_layout_fallback`；
+合法模型模糊计划返回 `notice.code=ambiguous_layout`。明确允许计划非法时沿用现有 DSL 错误。
+所有最终失败均保留最后有效页面。
 
-单次调用的目的在于减少独立分类器及第二次生成所带来的额外网络调用、配置和分类传递失败。能力注册表和 DSL 校验保护实际可执行范围，模型仍可能漏报关闭子意图或给出不符合原始要求的合法计划，因此语义准确性须通过真实固定语料独立评测。[验证与评测报告](verification-and-evaluation.md#统一调用启用门槛)记录本轮的测试证据与启用条件。
+以宽度比例请求为例，模型使用 `decision=allow`、`intentKind=layout` 和
+`capabilities=["layout.gap-align-justify-weight"]`，Row 中计算器与历史分别声明 weight 2 和 1。
+Backend 剥离意图元数据后将原 LayoutPlan 交给 Parser/Compiler。
+首次真实语料 140 条验证发现两个明确布局输出格式错误与一个模糊 DSL 属性错误。元数据、Parser 和备用策略分别完成受控处置；
+具体结果和修正方向见[验证与评测报告](verification-and-evaluation.md#统一调用启用门槛)。
 
 ### LayoutPlan：受限意图计划
 
@@ -216,12 +234,12 @@ ID。它描述完整目标而非 patch，也不保存 QWidget 内部状态、业
 校验分层是因为每层面对的输入和信任边界不同，不能合并成一次“JSON 合法”检查：
 
 1. 应用启动时封闭校验 Capability Policy；`/compose` 将策略、Catalog、当前 Surface 和 Prompt 传给统一 LLM Adapter。
-2. 先校验 `decision/capabilities`，只有允许决策且能力全部启用才解析 `version/root`。
+2. 先校验 `decision/intentKind/capabilities`，只有允许决策且能力全部启用才解析 `version/root`。
 3. LayoutPlan Validator 检查 Row/Column、枚举属性、0–10 的整数 weight、32 节点、8 层深度、
    Catalog 多实例限制，以及 `existing` 是否在当前 Surface 中存在且 type 一致。
 4. 允许响应中出现的 Grid、Dock、Splitter、Wrap、Overlay、Responsive
    等越界能力仍返回
-   `unsupported_layout`；普通字段或引用错误返回 `invalid_layout_plan`，不会静默近似。
+   `unsupported_layout`；普通字段或引用错误返回 `invalid_layout_plan`。已确认模糊类可尝试一次上述备用 LayoutPlan。
 5. Compiler 产物由 Python SurfaceSpec Validator 复核，防止编译缺陷越过服务边界。
 6. Qt Validator 对 HTTP 结果、本地导入和默认资源执行独立等价检查，保护最终对象边界。
 
@@ -418,6 +436,9 @@ Host 最外层使用 `QScrollArea(widgetResizable=true)`；当整棵子树的最
 
 ## 辅助业务流
 
+- 编排响应：CompositionClient 接受封闭 `{"surface": ...}` 或带 `notice.code` 的完整响应。
+  Renderer 提交成功后 HostShell 显示普通成功或固定中文模糊/备用提示；未知通知码、非法 Surface 和渲染失败
+  均走原错误保护，并恢复操作按钮。未注册组件与非编排错误提供可选组件或布局描述建议。
 - Surface 导入：本地 JSON（最多 64 KiB）经 `/surface/import` 与 Qt 双重校验后提交。
 - Surface 导出：当前 Surface 经 `/surface/export` 复核、规范化，再由 `QSaveFile` 原子写入。
 - 恢复默认：`shared/default-surface.json` 通过同一 Qt 校验和提交链；不会绕过 Renderer。

@@ -5,8 +5,6 @@ from tempfile import TemporaryDirectory
 from backend.agent_service.llm_adapter import LlmConfig
 
 from scripts.run_llm_acceptance import (
-    REQUIRED_ENDPOINT,
-    REQUIRED_MODEL,
     SCENARIOS,
     evaluate,
     load_surface,
@@ -19,16 +17,15 @@ from scripts.run_llm_acceptance import (
 
 
 class LlmAcceptanceRunnerTest(unittest.TestCase):
-    def test_missing_or_non_fixed_config_fails_before_provider_call(self):
+    def test_missing_config_fails_and_configured_provider_is_accepted(self):
         with self.assertRaises(SystemExit):
             validate_acceptance_config(None)
-        with self.assertRaises(SystemExit):
-            validate_acceptance_config(LlmConfig(
-                "https://example.test", REQUIRED_MODEL, "rotated", 30
-            ))
+        config = LlmConfig("https://example.test/v1/chat/completions", "configured-model",
+                           "test-key", 30)
+        self.assertEqual(validate_acceptance_config(config), config)
 
     def test_sensitive_report_scanner_rejects_key_authorization_and_fields(self):
-        self.assertIsNotNone(sensitive_report_reason({"raw": "rotated-key"}, "rotated-key"))
+        self.assertIsNotNone(sensitive_report_reason({"raw": "configured-test-key"}, "configured-test-key"))
         self.assertIsNotNone(sensitive_report_reason({"raw": "Authorization: hidden"}, "key"))
         self.assertIsNotNone(sensitive_report_reason({"raw": "Bearer token-value-123"}, "key"))
         self.assertIsNotNone(sensitive_report_reason({"api_key": "redacted"}, "key"))
@@ -47,16 +44,16 @@ class LlmAcceptanceRunnerTest(unittest.TestCase):
             target.parent.mkdir()
             target.write_text("old\n", encoding="utf-8")
             report = {"passed": True, "scenarios": [{"passed": True}] * 7}
-            write_report_safely(report, target, "rotated-key", root / "state")
+            write_report_safely(report, target, "configured-test-key", root / "state")
             self.assertIn('"passed": true', target.read_text(encoding="utf-8"))
             unsafe = dict(report, raw="Bearer token-value-123")
             with self.assertRaises(ValueError):
-                write_report_safely(unsafe, target, "rotated-key", root / "state")
+                write_report_safely(unsafe, target, "configured-test-key", root / "state")
             self.assertNotIn("Bearer", target.read_text(encoding="utf-8"))
             with self.assertRaises(ValueError):
                 write_report_safely(
                     {"passed": False, "scenarios": [{"passed": True}] * 6},
-                    target, "rotated-key", root / "state"
+                    target, "configured-test-key", root / "state"
                 )
 
     def test_reference_fixtures_match_structural_expectations(self):

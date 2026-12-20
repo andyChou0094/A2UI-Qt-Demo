@@ -86,7 +86,7 @@ class SharedContractsTest(unittest.TestCase):
     def test_unified_response_schema_reuses_plan_node_and_requests_empty_reject_root(self):
         schema = json.loads((ROOT / "shared/schema/composition-response-v0.schema.json").read_text(encoding="utf-8"))
         self.assertFalse(schema["additionalProperties"])
-        self.assertEqual(set(schema["required"]), {"decision", "capabilities", "version", "root"})
+        self.assertEqual(set(schema["required"]), {"decision", "intentKind", "capabilities", "version", "root"})
         self.assertTrue(schema["properties"]["capabilities"]["uniqueItems"])
         self.assertEqual(schema["then"]["properties"]["root"]["$ref"],
                          "layout-plan-v0.schema.json#/$defs/planNode")

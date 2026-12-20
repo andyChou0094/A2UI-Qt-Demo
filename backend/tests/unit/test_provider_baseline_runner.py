@@ -46,7 +46,7 @@ class ProviderBaselineRunnerTest(unittest.TestCase):
 
     def test_fixed_denominator_and_success_subset_metrics(self):
         corpus = load_corpus()
-        config = LlmConfig("https://example.test", "model", "rotated-key", 90)
+        config = LlmConfig("https://example.test", "model", "configured-test-key", 90)
         results = [
             {
                 "id": "PB-001",
@@ -76,12 +76,12 @@ class ProviderBaselineRunnerTest(unittest.TestCase):
             target.write_text("old\n", encoding="utf-8")
             incomplete = {"status": "incomplete", "completedSamples": 4, "samples": []}
             with self.assertRaises(ValueError):
-                atomic_write(incomplete, target, "rotated-key")
+                atomic_write(incomplete, target, "configured-test-key")
             self.assertEqual(target.read_text(encoding="utf-8"), "old\n")
             unsafe = {"status": "complete", "completedSamples": 50,
                       "samples": [{"diagnostic": "Bearer token-value-123"}]}
             with self.assertRaises(ValueError):
-                atomic_write(unsafe, target, "rotated-key")
+                atomic_write(unsafe, target, "configured-test-key")
             self.assertEqual(target.read_text(encoding="utf-8"), "old\n")
 
 

@@ -9,7 +9,7 @@
 - 对具有编排目的但位置、顺序、指代等不明确的请求，允许模型选择合理的受控布局。验收只要求可通过合法 DSL 校验并完成 Qt 渲染，不因模糊本身拒绝，可显示中文改写建议。
 - **BREAKING**：扩展统一模型响应的封闭意图类别字段，以区分模糊编排、明确未注册组件及闲聊。同样使用一次 LLM 调用，保留原 LayoutPlan `version/root`、能力白名单和 SurfaceSpec DSL，扩充后端结构化错误和可选成功提示，协调 Qt 客户端兼容。
 - 增加可验证的兜底策略。模型输出非法 DSL 时保留真实失败证据；确认属于模糊编排时优先采用受控的可渲染备用计划，其他无法可靠生成或应用目标的情况保留当前页面并提示用户，不提交未验证结果。
-- 完成离线故障注入与全量回归后，实际运行固定语料的真实 Provider `/compose` 请求，并对成功候选执行真实 Qt Validator/Renderer 验证。逐类报告意图满足、正确拒绝、模糊可渲染、兜底、调用次数与延迟等指标，保留失败样本并据此修正、复验。
+- 完成离线故障注入与全量回归后，实际运行固定语料的真实 Provider `/compose` 请求，并对成功候选执行真实 Qt Validator/Renderer 验证。逐类报告意图满足、正确拒绝、模糊可渲染、兜底、调用次数与延迟等指标，保留失败样本和根因证据，后续修正与复验由独立 change `improve-provider-output-reliability` 承接。
 
 ## Capabilities
 
@@ -30,4 +30,4 @@
 - Shared：统一模型响应 Schema、现有模型 Prompt、固定语料及样本 oracle，原 LayoutPlan/SurfaceSpec/Catalog 能力边界不扩张。
 - Frontend：CompositionClient、HostShell 简明中文提示及错误恢复测试，复用 Qt Validator/Renderer。
 - Evaluation：扩展现有真实回归 runner 及 Qt 渲染测试，按新语料独立保存脱敏报告；先冻结语料和验收规则，再执行真实请求。
-- Docs：更新验证与评测报告、技术架构和开发状态，记录历史基线、本轮真实结果、修正前后复验、未执行项及剩余风险。
+- Docs：更新验证与评测报告、技术架构和开发状态，记录历史基线、首轮真实结果、后续修正与复验的迁移范围及剩余风险。

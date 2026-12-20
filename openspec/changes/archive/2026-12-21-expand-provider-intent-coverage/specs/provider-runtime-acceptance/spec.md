@@ -26,7 +26,7 @@ Provider 验收 SHALL 维护固定自然语言语料及独立确定性故障注�
 
 ### Requirement: 统一调用故障和真实运行结果可审计
 
-离线与真实重放 SHALL 记录语料版本和摘要、运行 ID、模型/Prompt/配置摘要、每个样本的 LLM 调用数、首失败阶段、错误码、Surface/主题状态、实际 Qt 验证/渲染结果和响应耗时。真实请求 SHALL 仅在明确授权、脱敏、轮换凭据和足额请求预算条件满足时执行；缺少条件 SHALL 标记 `not_executed`。真实运行失败或中断 SHALL 保留固定分母与失败/未执行数量，原报告 SHALL NOT 被修改后的结果冒充。
+离线与真实重放 SHALL 记录语料版本和摘要、运行 ID、模型/Prompt/配置摘要、每个样本的 LLM 调用数、首失败阶段、错误码、Surface/主题状态、实际 Qt 验证/渲染结果和响应耗时。真实请求 SHALL 仅在明确授权、脱敏、可用 Provider 配置和足额请求预算条件满足时执行；缺少条件 SHALL 标记 `not_executed`。真实运行失败或中断 SHALL 保留固定分母与失败/未执行数量，原报告 SHALL NOT 被修改后的结果冒充。
 
 #### Scenario: 统一模型超时阻断下游
 
@@ -35,7 +35,7 @@ Provider 验收 SHALL 维护固定自然语言语料及独立确定性故障注�
 
 #### Scenario: 真实运行缺少凭据
 
-- **WHEN** 真实重放缺少授权、轮换凭据或请求预算
+- **WHEN** 真实重放缺少授权、可用 Provider 配置或请求预算
 - **THEN** runner 返回 `not_executed`，保留计划样本数、实际完成数 0 和明确原因，不能以模拟结果代替真实结果
 
 ## ADDED Requirements

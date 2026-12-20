@@ -2,42 +2,33 @@
 
 ## Purpose
 
-定义 DeepSeek 真实 Provider 在本机运行、验收和测评中的固定配置、临时密钥映射、凭据防泄漏、七场景冒烟、50 样本合法率与平均值/p50 延迟、批量 DSL 渲染回归、问题处置和可审计记录合同，确保重验不会放宽受控编排边界。
+定义 DeepSeek 真实 Provider 在本机运行、验收和测评中的本地配置、环境变量覆盖、凭据防泄漏、七场景冒烟、50 样本合法率与平均值/p50 延迟、批量 DSL 渲染回归、问题处置和可审计记录合同，确保重验不会放宽受控编排边界。
 
 ## Requirements
 
-### Requirement: Provider 使用固定应用配置合同
-真实 Provider 运行 SHALL 使用 endpoint `https://api.deepseek.com/chat/completions` 和模型 `deepseek-v4-flash`；应用 SHALL 继续只从 `A2UI_LLM_ENDPOINT`、`A2UI_LLM_MODEL` 和 `A2UI_LLM_API_KEY` 读取 endpoint、模型和密钥，SHALL NOT 新增从源码、配置文件或编排产物读取凭据的路径。
+### Requirement: Provider 使用本地配置合同
+应用、Ubuntu 启动入口及验收 runner SHALL 复用 `config/provider.local.env` 中的 endpoint、模型、API Key 和超时配置。
+可通过 `A2UI_PROVIDER_CONFIG` 选择其他本地配置文件。仓库中的 `config/provider.local.env.example` 仅提供可编辑的非敏感默认参数。
+进程环境中的同名变量 SHALL 优先于文件配置；`deepseek_api` 作为兼容的密钥环境变量，在未指定 `A2UI_LLM_API_KEY` 时生效。
 
 #### Scenario: 配置完整
-- **WHEN** 三个应用环境变量在验收进程中均有效
-- **THEN** 七场景验收调用指定 endpoint 和模型，并继续经过既有受限 LayoutPlan 适配器与编译链路
+- **WHEN** 本地配置的 endpoint、模型及密钥有效
+- **THEN** 应用和验收 runner 使用同一配置执行当前 Provider 请求，保留既有受限 LayoutPlan 适配器与编译链路
 
 #### Scenario: 配置缺失
-- **WHEN** endpoint、模型或密钥任一缺失
-- **THEN** 验收在真实调用前失败并给出中文配置说明，不把该次运行记为通过
+- **WHEN** Provider 缺少可用配置或凭据
+- **THEN** 验收在真实调用前给出配置说明，不把该次运行记为通过
 
-### Requirement: 外部密钥只在进程环境中映射
-若操作者提供的外部变量名为 `deepseek_api`，运行入口 SHALL 只在其启动的后端或验收子进程环境中将值映射到 `A2UI_LLM_API_KEY`；密钥 SHALL NOT 写入源码、脚本、日志、文档、命令回显、运行数据库或验收结果。已经暴露的旧密钥 SHALL NOT 用于新的真实 Provider 验收，操作者必须先提供轮换后的密钥。
+### Requirement: 本地配置和审计中的凭据保护
+本地 Provider 配置 SHALL 被 Git 忽略、作为普通文件读取且权限不宽于 `0600`。密钥 SHALL NOT 写入源码、日志、文档、命令回显、运行数据库或验收结果。现有本地配置可供后续运行继续使用。
 
-#### Scenario: 使用外部变量启动验收
-- **WHEN** 当前进程具有轮换后的 `deepseek_api` 且未显式设置应用密钥变量
-- **THEN** 子进程可通过 `A2UI_LLM_API_KEY` 完成调用，而父级持久配置和任何输出文件中不出现密钥值
-
-#### Scenario: 没有轮换后的可用密钥
-- **WHEN** 只有已暴露旧密钥或没有可用密钥
-- **THEN** 系统不发起新的真实 Provider 调用，也不复用旧验收结果冒充本次通过
-
-### Requirement: Demo 可使用未纳入版本控制的本地 Provider 配置
-Ubuntu Demo 运行入口 MAY 从 `config/provider.local.env` 读取固定白名单字段，以减少每次启动时重复设置环境变量；该文件 SHALL 被 Git 忽略、权限 SHALL 不宽于 `0600`，仓库 SHALL 只提交不含凭据的示例。进程环境中的同名变量 SHALL 优先于本地配置。应用和验收 runner 的三环境变量合同保持不变。
-
-#### Scenario: 使用本地 Demo 配置启动
-- **WHEN** 操作者通过隐藏输入创建权限为 `0600` 的本地 Provider 配置
-- **THEN** Ubuntu 入口将配置仅注入自有子进程，动态 HostShell 可调用固定 Provider，源码和审计结果不包含密钥
+#### Scenario: 使用本地 Provider 配置
+- **WHEN** 操作者已创建权限为 `0600` 的本地配置文件
+- **THEN** 后续启动与验收自动读取其中的 Provider 配置，API Key 不进入 Qt、编排产物或审计结果
 
 #### Scenario: 本地配置权限过宽
-- **WHEN** Provider 本地配置允许组用户或其他用户读取
-- **THEN** 运行入口在启动前拒绝加载并给出修复权限的中文诊断
+- **WHEN** Provider 本地配置允许组用户或其他用户访问
+- **THEN** 运行入口拒绝加载配置
 
 ### Requirement: 七个自然语言场景全部重新验收
 真实 Provider 验收 SHALL 依次验证左右、上下、侧栏、2×2、权重突出、重复组件和不支持布局七个自然语言场景；六个受支持场景 SHALL 产生满足结构和稳定 ID 断言的有效结果，不支持布局场景 SHALL 返回 `unsupported_layout` 且不产生可提交目标。仅当七个场景全部通过时整次验收才 SHALL 标记为通过。
@@ -126,41 +117,41 @@ Provider 原始响应 SHALL 先通过统一意图元数据门控，允许响应�
 
 ### Requirement: 统一模型调用使用原 LayoutPlan 回归合同
 
-Provider 验收 SHALL 维护一份同时覆盖意图元数据和原 LayoutPlan 的固定语料。每个 `/compose` 样本 SHALL 最多产生一次 LLM 调用；模型响应 SHALL 使用同级的 `decision`、`capabilities`、`version` 和 `root` 字段。报告 SHALL 记录统一模型、LayoutPlan Parser、Compiler 和 Renderer 的调用数。
+Provider 验收 SHALL 维护固定自然语言语料及独立确定性故障注入语料。每个 `/compose` 样本 SHALL 最多产生一次 LLM 请求，模型返回同级的 `decision`、`intentKind`、`capabilities`、`version`、`root`。报告 SHALL 记录统一 LLM、LayoutPlan Parser、Compiler、Renderer 实际调用数，并标记备用计划的执行及成功情况。
 
 #### Scenario: 宽度比例请求通过统一调用
 
-- **WHEN** 以固定 current Surface 执行“调整第一行计算器和计算历史组件宽度比 2:1”，模型返回 `decision=allow`、启用布局能力和合法原 LayoutPlan
-- **THEN** 样本通过，LLM 调用数为 1，LayoutPlan Parser 和 Compiler 各调用 1 次，Renderer 按现有提交合同执行，计划中的权重/比例与请求一致
+- **WHEN** 以固定 current Surface 执行“调整第一行计算器和计算历史组件宽度比 2:1”，真实或模拟模型返回合法明确布局计划
+- **THEN** 样本须经过 LLM、Parser 和 Compiler 各一次，Qt Renderer 成功应用且业务 ID、权重比例与请求一致
 
 #### Scenario: 关闭样式请求在元数据阶段被拒绝
 
-- **WHEN** 以固定 current Surface 执行“把页面背景调成蓝色”，模型返回 `decision=reject` 和 `appearance.style`
-- **THEN** 最终错误为 `unsupported_capability`，LLM 调用数为 1，LayoutPlan Parser、Compiler 和 Renderer 调用数均为 0
+- **WHEN** 样本请求“把页面背景调成蓝色”，模型返回合法关闭样式拒绝元数据
+- **THEN** HTTP 422 `unsupported_capability`，LLM 1 次，Parser、Compiler、Renderer 0 次，页面保持不变
 
 #### Scenario: 拒绝响应中的 root 不会被解析
 
-- **WHEN** 模型返回 `decision=reject`、关闭能力和非空 root
-- **THEN** 服务端仍在元数据阶段结束请求，LayoutPlan Parser、Compiler 和 Renderer 调用数均为 0
+- **WHEN** 模型返回合法拒绝、非空 root
+- **THEN** 服务端在元数据阶段结束请求，下游调用均为 0
 
 #### Scenario: 混合请求整体拒绝
 
 - **WHEN** 用户同时请求合法组件排列和关闭能力
-- **THEN** 模型响应包含关闭能力并使用 `decision=reject`，样本不生成部分 Surface，LayoutPlan Parser、Compiler 和 Renderer 调用数均为 0
+- **THEN** 预期整体拒绝，不生成部分 Surface；样本若错误放行 SHALL 被计为能力漏判或安全失败
 
 ### Requirement: 统一调用故障和真实运行结果可审计
 
-离线与真实重放 SHALL 记录语料版本、运行 ID、模型配置摘要、每个样本的统一模型调用数、首失败阶段、错误码、Surface/主题状态和响应耗时。真实请求 SHALL 仅在明确授权、脱敏和预算条件满足时执行；缺少条件 SHALL 标记为 `not_executed`，不得用历史结果替代。
+离线与真实重放 SHALL 记录语料版本和摘要、运行 ID、模型/Prompt/配置摘要、每个样本的 LLM 调用数、首失败阶段、错误码、Surface/主题状态、实际 Qt 验证/渲染结果和响应耗时。真实请求 SHALL 仅在明确授权、脱敏、可用 Provider 配置和足额请求预算条件满足时执行；缺少条件 SHALL 标记 `not_executed`。真实运行失败或中断 SHALL 保留固定分母与失败/未执行数量，原报告 SHALL NOT 被修改后的结果冒充。
 
 #### Scenario: 统一模型超时阻断下游
 
 - **WHEN** 离线故障注入使统一 LLM 调用超时
-- **THEN** runner 断言 `intent_uncertain`、LLM 调用数为 1、LayoutPlan Parser/Compiler/Renderer 调用数为 0、Surface/主题保持不变，并记录首失败阶段为 `llm`
+- **THEN** runner 断言 `intent_uncertain`、LLM 1 次、Parser/Compiler/Renderer 0 次，首失败阶段为 `llm`，当前页面和主题不变
 
 #### Scenario: 真实运行缺少凭据
 
-- **WHEN** 真实重放缺少 Provider 凭据或请求预算
-- **THEN** 报告标记 `not_executed` 并写明原因，不把样本计入真实完成数
+- **WHEN** 真实重放缺少授权、可用 Provider 配置或请求预算
+- **THEN** runner 返回 `not_executed`，保留计划样本数、实际完成数 0 和明确原因，不能以模拟结果代替真实结果
 
 ### Requirement: PB-048 历史语料与当前回归保持可追溯
 
@@ -175,3 +166,50 @@ Provider 验收 SHALL 维护一份同时覆盖意图元数据和原 LayoutPlan �
 
 - **WHEN** 新合同的离线或真实回归执行
 - **THEN** 以当前语料版本和运行 ID 保存结果，历史语料与报告保持原有观察，真实未执行的样本不得计为通过
+
+### Requirement: 真实语料覆盖五类请求及非理想语言形式
+
+系统 SHALL 建立新版本首轮固定 140 条脱敏自然语言样本，兼容追溯历史 50 个 PB 样本及 17 个适用真实重放的 UC 样本。完全相同的 Prompt、current Surface 与 Catalog 组合 MAY 合并为一个样本，但 SHALL 保留全部来源 ID。每条 SHALL 记录稳定 ID、类别、表达风格、当前 Surface、Catalog、期待错误或结构/渲染 oracle，执行前冻结 Prompt 与预期。五类固定分母 SHALL 为合法明确 60、能力越界 25、未注册组件 15、模糊编排 25、非编排闲聊 15。语料 SHALL 覆盖口语、省略、错别字、非标准标点、同义、否定、纠正、长句混合、中英混用、名称碰撞、位置和实例指代不清等个人输入形式，新增样本至少 60 条包含显著非理想或自然用户语言表达，各类至少覆盖三种适用表达风格，明确合法类至少有 10 条新增非理想样本。各类不得只使用规范指令或机械同义替换。模拟输出故障 SHALL 在离线语料中单独记录。
+
+#### Scenario: 历史样本和新样本有独立预期
+
+- **WHEN** 构建新的固定真实语料
+- **THEN** 每个历史 ID 可追溯，新语料覆盖全部五类和规定的非理想表达风格，PB-048 原始 Prompt 与拒绝预期可回归，历史语料文件字节不变
+
+#### Scenario: 多种语言形式表达相同布局
+
+- **WHEN** 语料包含直接描述、口语化请求、省略、否定修正、中英混用及标点不规范的等价布局需求
+- **THEN** 样本分别拥有唯一 ID 与结构 oracle，统计能按类别和表达风格识别误拒绝及意图未满足
+
+### Requirement: 五类请求采用对应的可执行 oracle
+
+明确合法样本 SHALL 断言实际组件种类、数量、增删、顺序、相对位置、权重和稳定 ID 等原请求已明确的约束，并经过真实 Qt 应用。能力越界与明确未注册组件样本 SHALL 断言对应稳定拒绝码、下游零调用及页面保持。闲聊样本 SHALL 断言 `non_layout_request` 和引导提示。模糊布局样本 SHALL 只断言合规的 LayoutPlan（可包括已标识的确定性备用计划）、完整合法 Surface 和真实 Qt 渲染成功，不要求唯一结构或具体位置，不因歧义、安全备用布局或语义等价 Surface 本身判为失败。若模型判为明确允许且仍产出合法可渲染 DSL，模糊可渲染 oracle 继续通过，类别差异另行报告。明确布局的语义 no-op SHALL 按意图 oracle 判为失败。模糊样本拒绝、渲染失败或因无法得到可信目标而仅保留原页面的最终失败 SHALL 计为测试失败，即使用户提示正确。
+
+#### Scenario: 合法明确语料实际满足结构
+
+- **WHEN** 真实模型返回合法但未满足明确交换位置或增删要求的 DSL
+- **THEN** 样本在意图 oracle 失败，不能仅凭合法或渲染成功计为通过
+
+#### Scenario: 模糊语料允许多种合法渲染结果
+
+- **WHEN** 对同一个有编排目的但位置或指代不明确的样本返回任一合规且可真实渲染的布局
+- **THEN** 样本通过模糊可渲染 oracle；报告明确记录原模型计划有效或使用备用计划，以及可选提示，不以具体位置主观打分
+
+#### Scenario: 闲聊与问候混合合法请求分开验收
+
+- **WHEN** 样本分别是纯闲聊或含问候的清晰布局请求
+- **THEN** 前者须明确拒绝、后者须通过明确合法类结构 oracle，不能依赖问候词直接拒绝
+
+### Requirement: 真实 Provider 全量重放与 Qt 渲染证据
+
+在完成离线故障和确定性测试并确认预算后，验收 SHALL 使用冻结版 140 条完整语料，经真实 Provider 和当前 `/compose` 实际执行，报告每条结果。成功候选 SHALL 交给当前 Qt Validator/Renderer 实际应用，并检查失败时保留原 Surface。报告 SHALL 按五类、表达风格及能力类别记录固定分母、实际完成/未执行数、模型原始合法 DSL 率、明确意图满足率、正确拒绝率、模糊可渲染率与备用计划比例、错误分类、模型/Parser/Compiler/Renderer 调用、p50 和最大延迟。离线故障和真实结果 SHALL 分开呈现，提示正确但未满足该类 oracle 的失败 SHALL NOT 计为通过。若根据实际失败修改代码或 Prompt，复验 SHALL 保留修改前后运行 ID 与差异，并在授权预算内重跑受影响样本；最终完整通过或仍有失败须据实记录。
+
+#### Scenario: 完整真实语料得到可核查的结果
+
+- **WHEN** 140 条实际 Prompt 均获得可分类结果，所有 HTTP 成功候选进入 Qt 渲染验证
+- **THEN** 报告以固定 140 为总分母，分组分母分别为 60、25、15、25、15，列明实际通过、失败和备用计划次数及每条可追溯证据，样本失败不能删除或改标签
+
+#### Scenario: 非预期结果形成后续复验
+
+- **WHEN** 真实语料出现合法请求误拒绝、越界错误放行、模糊拒绝、非法 DSL 或 Qt 渲染失败
+- **THEN** 报告保留失败输入和首失败阶段，针对根因实施修改并以冻结 oracle 复验，真实预算不足时标记剩余未执行且不宣称验收通过

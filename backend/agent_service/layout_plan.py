@@ -166,6 +166,30 @@ def validate_layout_plan(plan, current_surface=None, catalog_path=None,
     return errors
 
 
+def layout_plan_from_surface(surface):
+    """Recreate a validated current layout without creating business instances."""
+    errors = validate_surface_spec(surface)
+    if errors:
+        raise CompositionError("invalid_current_surface", errors)
+    nodes = {node["id"]: node for node in surface["nodes"]}
+
+    def visit(node_id):
+        node = nodes[node_id]
+        if node["type"] in {"Row", "Column"}:
+            result = {"kind": "layout", "type": node["type"],
+                      "children": [visit(child) for child in node["children"]]}
+            fields = ("gap", "align", "justify", "weight")
+        else:
+            result = {"kind": "existing", "type": node["type"], "id": node_id}
+            fields = ("weight",)
+        for field in fields:
+            if field in node:
+                result[field] = node[field]
+        return result
+
+    return {"version": "0.1", "root": visit(surface["root"])}
+
+
 def _id_base(component_type):
     return re.sub(r"(?<!^)(?=[A-Z])", "-", component_type).lower()
 

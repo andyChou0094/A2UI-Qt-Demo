@@ -4,7 +4,10 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend.agent_service.layout_plan import CompositionError, parse_layout_plan, validate_layout_plan
+from backend.agent_service.layout_plan import (
+    CompositionError, layout_plan_from_surface, parse_layout_plan, validate_layout_plan,
+)
+from backend.agent_service.surface_validator import validate_surface_spec
 from backend.agent_service.llm_adapter import (
     LAYOUT_CAPABILITY,
     validate_composition_envelope,
@@ -41,6 +44,7 @@ def error_response(error, stage=None, reason=None, retryable=None):
 
 def _intent_uncertain(metrics):
     metrics.fail("intent")
+    metrics.first_failure_code = "intent_uncertain"
     error = CompositionError(
         "intent_uncertain",
         ["Intent could not be verified; rewrite the request using registered components and Row or Column"],
@@ -54,6 +58,7 @@ def _unsupported(metrics, policy, capabilities):
     layout_only = set(disabled) == {LAYOUT_CAPABILITY}
     code = "unsupported_layout" if layout_only else "unsupported_capability"
     reason = next((item for item in disabled if item != LAYOUT_CAPABILITY), disabled[0])
+    metrics.first_failure_code = code
     diagnostic = (
         "Requested capability {} is not supported; no new page was applied"
     ).format(reason)
@@ -89,23 +94,71 @@ def compose(payload: ComposeRequest, request: Request):
     except CompositionError:
         return _intent_uncertain(metrics)
 
-    if checked["decision"] == "reject":
+    kind = checked["intentKind"]
+    metrics.intent_kind = kind
+    if kind == "unsupported_capability":
         return _unsupported(metrics, policy, checked["capabilities"])
+    if kind in {"unknown_component", "non_layout"}:
+        code, reason, message = {
+            "unknown_component": ("unknown_component", "component.unregistered",
+                                  "Choose a registered component: Calculator, CalculationHistory, CalculationStats, Clock or NotePad"),
+            "non_layout": ("non_layout_request", "intent.non_layout",
+                           "Describe the arrangement or addition/removal of registered components"),
+        }[kind]
+        metrics.fail("intent")
+        metrics.first_failure_code = code
+        return error_response(CompositionError(code, [message]), "intent", reason, False)
 
-    # Only a verified allow response reaches the DSL validation boundary.
+    try:
+        surface = _compile_checked(request, metrics, checked["plan"], payload.currentSurface,
+                                   model_plan=True)
+    except CompositionError as error:
+        metrics.first_failure_code = error.code
+        if kind != "ambiguous_layout":
+            return error_response(error)
+        metrics.fallback_attempted = True
+        try:
+            try:
+                fallback = layout_plan_from_surface(payload.currentSurface)
+            except Exception:
+                metrics.fail("fallback-current-surface")
+                raise
+            surface = _compile_checked(request, metrics, fallback, payload.currentSurface)
+        except CompositionError as fallback_error:
+            metrics.fallback_error_code = fallback_error.code
+            metrics.fallback_failure_stage = metrics.last_failure_stage
+            return error_response(fallback_error, metrics.fallback_failure_stage,
+                                  "ambiguous_layout.fallback_failed", True)
+        except Exception:
+            metrics.fallback_error_code = "composition_failed"
+            metrics.fallback_failure_stage = metrics.last_failure_stage
+            return error_response(CompositionError("composition_failed", ["Fallback validation failed"]),
+                                  metrics.fallback_failure_stage, "ambiguous_layout.fallback_failed", True)
+        metrics.fallback_succeeded = True
+        return {"surface": surface, "notice": {"code": "ambiguous_layout_fallback"}}
+
+    if kind == "ambiguous_layout":
+        return {"surface": surface, "notice": {"code": "ambiguous_layout"}}
+    return {"surface": surface}
+
+
+def _compile_checked(request, metrics, raw_plan, current, model_plan=False):
     try:
         with metrics.measure("layout-plan-parser"):
-            plan = parse_layout_plan(checked["plan"])
-            errors = validate_layout_plan(plan, payload.currentSurface)
+            plan = parse_layout_plan(raw_plan)
+            errors = validate_layout_plan(plan, current)
             if errors:
                 raise CompositionError("invalid_layout_plan", errors)
-    except CompositionError as error:
-        return error_response(error)
-    try:
+        if model_plan:
+            metrics.model_plan_valid = True
         with metrics.measure("compiler"):
-            surface = request.app.state.surface_compiler.compile(plan, payload.currentSurface)
-    except CompositionError as error:
-        return error_response(error)
-    except Exception as error:
-        return error_response(CompositionError("composition_failed", [str(error)]))
-    return {"surface": surface}
+            surface = request.app.state.surface_compiler.compile(plan, current)
+        with metrics.measure("validator"):
+            errors = validate_surface_spec(surface)
+            if errors:
+                raise CompositionError("invalid_compiled_surface", errors)
+        return surface
+    except CompositionError:
+        raise
+    except Exception:
+        raise CompositionError("composition_failed", ["Layout compilation or validation failed"])

@@ -6,9 +6,9 @@
 
 ## 先说清楚项目边界
 
-当前模型一次返回封闭的 `decision/capabilities/version/root`，Backend 先校验能力元数据，再将通过门控的 LayoutPlan 编译为 `SurfaceSpec`。Python 与 Qt 双重校验后由 Renderer 原子提交。并发、异常和评测治理的后续目标，是让这条链路在慢 Provider、错误输出、取消和多用户同时请求时仍然有界、可解释、不可越权。
+当前模型一次返回封闭的 `decision/intentKind/capabilities/version/root`，Backend 先校验能力元数据，再将通过门控的 LayoutPlan 编译为 `SurfaceSpec`。Python 与 Qt 双重校验后由 Renderer 原子提交。并发、异常和评测治理的后续目标，是让这条链路在慢 Provider、错误输出、取消和多用户同时请求时仍然有界、可解释、不可越权。
 
-本轮可审计结论是统一响应离线语料 24/24、合法布局误拒绝 0/8、关闭能力下游零调用 9/9，真实统一模型 0/17 未执行。2:1 权重和错误后 QWidget 状态保留均有自动化断言；完整计数、环境、失败阶段和时延见[本轮评测证据](verification-and-evaluation.md#统一调用启用门槛)。
+本轮真实 Provider 140/140 完成，oracle 通过 138/140（98.57%）。25/25 关闭能力拒绝且下游零调用，83/83 成功候选通过 Qt 渲染，57/57 HTTP 422 保留页面。2 条明确布局因模型输出格式错误失败；完整启用门槛仍待复验。完整计数、环境、失败阶段和时延见[本轮评测证据](verification-and-evaluation.md#统一调用启用门槛)。
 
 面试中所有“成功率”都要先说明成功的定义：
 
@@ -679,7 +679,7 @@ python3 scripts/run_composition_evaluation.py \
   --repeat 3 --report reports/l5-$(date +%Y%m%d).json
 ```
 
-真实 Provider 命令必须先通过 L0–L4，显式确认密钥已轮换、请求数和预算；中断运行标记 `incomplete`，不计入通过。报告保存源码 commit、corpus/Schema/Catalog/策略版本、Provider/model、temperature、timeout、并发、硬件/部署、seed、开始/结束时间和 `apiKeyRecorded=false`。
+真实 Provider 命令必须先通过 L0–L4，显式确认请求数和预算；中断运行标记 `incomplete`，不计入通过。报告保存源码 commit、corpus/Schema/Catalog/策略版本、Provider/model、temperature、timeout、并发、硬件/部署、seed、开始/结束时间和 `apiKeyRecorded=false`。
 
 ### 追问：这些数据可靠吗？
 

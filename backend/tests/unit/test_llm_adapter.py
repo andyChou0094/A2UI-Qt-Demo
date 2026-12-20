@@ -1,6 +1,8 @@
 import json
 import os
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from backend.agent_service.llm_adapter import (
@@ -34,7 +36,7 @@ class LlmAdapterTest(unittest.TestCase):
             "A2UI_LLM_MODEL": "layout-model",
             "A2UI_LLM_API_KEY": "secret",
         }
-        with patch.dict(os.environ, environment, clear=True):
+        with patch.dict(os.environ, dict(environment, A2UI_PROVIDER_CONFIG="/nonexistent/provider.env"), clear=True):
             config = config_from_environment()
         self.assertEqual(config.endpoint, environment["A2UI_LLM_ENDPOINT"])
         self.assertEqual(config.model, "layout-model")
@@ -46,9 +48,39 @@ class LlmAdapterTest(unittest.TestCase):
             "A2UI_LLM_MODEL": "layout-model",
             "A2UI_LLM_API_KEY": "secret",
         }
-        with patch.dict(os.environ, environment, clear=True):
+        with patch.dict(os.environ, dict(environment, A2UI_PROVIDER_CONFIG="/nonexistent/provider.env"), clear=True):
             config = config_from_environment()
         self.assertEqual(config.timeout_seconds, 90.0)
+
+    def test_private_provider_config_reused_and_environment_overrides(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "provider.local.env"
+            path.write_text("A2UI_LLM_ENDPOINT=https://configured.example/v1/chat/completions\n"
+                            "A2UI_LLM_MODEL=configured-model\n"
+                            "A2UI_LLM_API_KEY=fake-file-key\n"
+                            "A2UI_LLM_TIMEOUT_SECONDS=41\n", encoding="utf-8")
+            path.chmod(0o600)
+            with patch.dict(os.environ, {"A2UI_PROVIDER_CONFIG": str(path)}, clear=True):
+                first = config_from_environment()
+                second = config_from_environment()
+                self.assertEqual(first, second)
+                self.assertEqual(first.endpoint, "https://configured.example/v1/chat/completions")
+                self.assertEqual(first.model, "configured-model")
+                self.assertEqual(first.api_key, "fake-file-key")
+                self.assertEqual(first.timeout_seconds, 41)
+                os.environ["A2UI_LLM_MODEL"] = "override-model"
+                os.environ["deepseek_api"] = "fake-legacy-key"
+                self.assertEqual(config_from_environment().model, "override-model")
+                self.assertEqual(config_from_environment().api_key, "fake-legacy-key")
+                os.environ["A2UI_LLM_API_KEY"] = "fake-env-key"
+                self.assertEqual(config_from_environment().api_key, "fake-env-key")
+                path.chmod(0o644)
+                self.assertIsNone(config_from_environment())
+
+    def test_example_config_never_provides_credentials(self):
+        with TemporaryDirectory() as directory, patch.dict(
+                os.environ, {"A2UI_PROVIDER_CONFIG": str(Path(directory) / "missing.env")}, clear=True):
+            self.assertIsNone(config_from_environment())
 
     def test_adapter_exposes_raw_provider_content_for_acceptance_audit(self):
         config = LlmConfig(

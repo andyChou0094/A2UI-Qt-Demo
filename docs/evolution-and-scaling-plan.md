@@ -602,7 +602,8 @@ Catalog 将 `multiple` 设为 `false`，Compiler 继续复用稳定 ID。组件�
 | 七个 Provider 场景 | 左右、上下、侧栏、2×2、权重、重复组件和越界布局具有逐项意图断言 | 场景少、起始状态少、单次采样、未覆盖样式/Action/异常/并发 | 作为每次 Provider 发布前的关键 smoke 子集，不取消 |
 | 50 条 Provider 基线 | 8 类支持 Prompt、10 条越界 Prompt、Provider/compose 时间和失败阶段 | 多数支持样本没有结构化意图 oracle；合法 Surface 被误当成主要结果；串行单次执行 | 升级为 v2 主语料的种子，保留 `PB-xxx` 来源关联 |
 | `provider-regressions-v1` | 保存 `PB-048` 最小语义 no-op | 旧期望错误码属于历史合同 | v1 保留历史，不覆盖旧审计事实 |
-| `composition-regressions-v1` | 当前统一响应固定语料及 HTTP runner，覆盖意图、DSL、故障及各阶段调用 | 真实模型尚未重放，未覆盖并发及完整状态序列 | 作为后续评测闭环的现有基础，运行证据见[验证与评测报告](verification-and-evaluation.md#统一调用启用门槛) |
+| `composition-regressions-v2` | 迁移版统一响应固定语料及 HTTP runner，覆盖意图、DSL、故障及各阶段调用 | 未覆盖并发及完整状态序列 | 作为确定性合同回归底座，v1 保留历史审计 |
+| `provider-intent-coverage-v1` | 140 条固定真实 Provider 输入，五类 oracle 及 Qt 回包重放完成，138/140 通过 | 模型格式错误待修正和重复采样，未覆盖并发和真实存量 QWidget | 真实评测基础，见[验证与评测报告](verification-and-evaluation.md#统一调用启用门槛) |
 | 25 份固定 seed Surface | 证明合法 DSL 可被校验、导入和批量渲染 | 不包含自然语言、异常与状态迁移 | 继续作为确定性 Surface 合同/Renderer 数据 |
 | 合法/非法 Fixture | 覆盖 Schema、图结构、节点与深度等合同边界 | 未系统关联 Prompt、能力策略、错误阶段和页面不变断言 | 扩展为成对边界与故障注入 Fixture |
 | Qt/frontend 与 backend 测试 | 当前模块的确定性行为 | 尚无代表性真实 QWidget、负载、长时间运行和完整故障矩阵 | 作为 PR 门禁底座，逐层增加真实组件与异常测试 |
@@ -868,7 +869,7 @@ v2 不以凑固定总数为目标，先按风险单元补齐组合。初始版�
 - 关键样本重复多次，报告每次尝试，不允许失败后重试并只保存成功结果。重复次数由费用预算和期望置信度确定，写入运行元数据。
 - Provider/model/system Prompt/统一响应 Schema/Catalog 候选算法任一改变都建立新 run，不与旧模型结果混合。
 - 比例指标报告分子、分母和置信区间；延迟按成功/错误路径分别给分布。样本过少时只报告观察值，不包装成稳定概率。
-- 真实调用前先通过全部离线门禁，并明确请求数、费用、密钥轮换和报告脱敏；中断运行保存 `incomplete`，不得当作完整基线。
+- 真实调用前先通过全部离线门禁，并明确请求数、费用和报告脱敏；中断运行保存 `incomplete`，不得当作完整基线。
 
 Provider 评测的核心指标至少包括：端到端意图满足率、正确受控拒绝率、非法 统一模型响应 率、非法 LayoutPlan 率、语义 no-op 率、组件选择准确率、稳定 ID 正确率、首次失败阶段和各阶段时延。
 

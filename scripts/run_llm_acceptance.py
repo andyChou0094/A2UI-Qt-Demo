@@ -11,8 +11,6 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-REQUIRED_ENDPOINT = "https://api.deepseek.com/chat/completions"
-REQUIRED_MODEL = "deepseek-v4-flash"
 SENSITIVE_KEYS = {
     "authorization", "a2ui_llm_api_key", "deepseek_api", "api_key",
     "access_token", "refresh_token", "password", "secret",
@@ -22,7 +20,7 @@ if str(ROOT) not in sys.path:
 
 from backend.agent_service.layout_plan import CompositionError, SurfaceCompiler, parse_layout_plan
 from backend.agent_service.llm_adapter import (
-    adapter_from_environment,
+    ChatCompletionsLlmAdapter,
     config_from_environment,
     validate_composition_envelope,
 )
@@ -154,16 +152,8 @@ def evaluate(scenario, current, surface, error_code):
 
 
 def validate_acceptance_config(config):
-    if config is None:
-        raise SystemExit(
-            "请设置 A2UI_LLM_ENDPOINT、A2UI_LLM_MODEL 和 A2UI_LLM_API_KEY"
-        )
-    if config.endpoint != REQUIRED_ENDPOINT or config.model != REQUIRED_MODEL:
-        raise SystemExit(
-            "真实验收只允许固定 endpoint {} 和模型 {}".format(
-                REQUIRED_ENDPOINT, REQUIRED_MODEL
-            )
-        )
+    if config is None or not all((config.endpoint, config.model, config.api_key)):
+        raise SystemExit("请检查 config/provider.local.env 中的 endpoint、模型和 API Key")
     return config
 
 
@@ -243,7 +233,7 @@ def write_report_safely(report, output_path, current_key, state_home=None):
 
 def run(output_path):
     config = validate_acceptance_config(config_from_environment())
-    adapter = adapter_from_environment()
+    adapter = ChatCompletionsLlmAdapter(config)
     compiler = SurfaceCompiler()
     policy = load_capability_policy()
     results = []
@@ -269,10 +259,16 @@ def run(output_path):
             raw_content = adapter.last_response_content
             checked = validate_composition_envelope(envelope, policy)
             if checked["decision"] == "reject":
-                error_code = "unsupported_layout" if set(checked["capabilities"]) == {
-                    "layout.grid-dock-splitter-wrap-overlay-responsive"
-                } else "unsupported_capability"
-                diagnostics = ["rejected by capability policy"]
+                if checked["intentKind"] == "unknown_component":
+                    error_code = "unknown_component"
+                elif checked["intentKind"] == "non_layout":
+                    error_code = "non_layout_request"
+                else:
+                    disabled = {item for item in checked["capabilities"] if not policy.enabled(item)}
+                    error_code = "unsupported_layout" if disabled == {
+                        "layout.grid-dock-splitter-wrap-overlay-responsive"
+                    } else "unsupported_capability"
+                diagnostics = ["rejected by unified intent contract"]
             else:
                 plan = parse_layout_plan(checked["plan"])
                 surface = compiler.compile(plan, current)

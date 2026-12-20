@@ -1,6 +1,6 @@
 # Qt 双 GCC 工具链
 
-更新时间：2026-12-18
+更新时间：2026-12-21
 
 ## 支持基线
 
@@ -45,7 +45,7 @@
 - `build-gcc-7.3.0`
 - `build-gcc-9.3.0`
 
-当前统一 LLM 变更使用独立的 `build-composition-7.3.0` 与 `build-composition-9.3.0` 受控构建目录重新配置和编译，并在两套镜像中运行 CTest。完整结果与新增三档缩放冒烟记录见[验证与评测报告](verification-and-evaluation.md#基础测试和运行验证)。工具链历史日志保留对应构建批次的证据。
+统一 LLM 变更的早期评测使用独立的 `build-composition-7.3.0` 与 `build-composition-9.3.0`。日常 Ubuntu 启动默认使用本节列出的标准构建目录。当前标准目录构建、完整 CTest 和三档缩放冒烟证据见[验证与评测报告](verification-and-evaluation.md)。工具链历史日志保留对应构建批次的证据。
 
 ## Ubuntu 运行关系
 

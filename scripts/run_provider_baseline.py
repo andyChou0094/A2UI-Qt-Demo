@@ -15,11 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend.agent_service.llm_adapter import adapter_from_environment, config_from_environment
+from backend.agent_service.llm_adapter import ChatCompletionsLlmAdapter, config_from_environment
 from backend.agent_service.surface_validator import validate_surface_spec
 from scripts.run_llm_acceptance import (
-    REQUIRED_ENDPOINT,
-    REQUIRED_MODEL,
     sensitive_report_reason,
     validate_acceptance_config,
 )
@@ -161,7 +159,7 @@ def run(output_path, incomplete_output_path=None):
         raise SystemExit("缺少 FastAPI TestClient 运行环境：{}".format(error))
     config = validate_acceptance_config(config_from_environment())
     corpus = load_corpus()
-    timed_adapter = TimedAdapter(adapter_from_environment())
+    timed_adapter = TimedAdapter(ChatCompletionsLlmAdapter(config))
     application = create_agent_app(timed_adapter)
     results = []
     interruption = None
@@ -233,7 +231,7 @@ def main():
     args = parser.parse_args()
     print("成本提示：本次将串行发起恰好 50 次真实 Provider 请求。")
     if not args.confirm_50_requests:
-        print("未执行：请确认轮换密钥与成本后添加 --confirm-50-requests。")
+        print("未执行：请确认 Provider 配置与成本后添加 --confirm-50-requests。")
         return 2
     return run(args.output.resolve(), args.incomplete_output)
 

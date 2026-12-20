@@ -52,11 +52,13 @@ scripts/configure_demo_provider.sh
 
 配置优先级从高到低为：
 
-1. 当前进程环境变量；
-2. `config/provider.local.env`；
-3. endpoint、model 和超时的安全默认值。
+1. 当前进程环境变量（包括兼容的 `deepseek_api`）；
+2. `config/provider.local.env`（可用 `A2UI_PROVIDER_CONFIG` 指定其他文件）；
+3. `config/provider.local.env.example` 中的非敏感默认参数。
 
-API Key 只传给后端子进程，不传给 Qt，不进入 Prompt、Catalog、LayoutPlan、SurfaceSpec、
+启动入口、直接启动 Backend 和各 Provider 验收 runner 使用相同文件配置。配置成功后，后续运行自动复用。
+
+API Key 供 Backend 和验收进程使用，不传给 Qt，不进入 Prompt、Catalog、LayoutPlan、SurfaceSpec、
 日志或评测结果。
 
 ## XDG 隔离
@@ -140,8 +142,6 @@ tests/runtime/test_runtime_lifecycle.sh
 ### 七场景门禁
 
 ```bash
-deepseek_api='<rotated-provider-key>' \
-A2UI_KEY_ROTATED=1 \
 scripts/run_provider_acceptance.sh
 ```
 
@@ -150,9 +150,6 @@ scripts/run_provider_acceptance.sh
 ### 50 样本基线
 
 ```bash
-A2UI_LLM_ENDPOINT='https://api.deepseek.com/chat/completions' \
-A2UI_LLM_MODEL='deepseek-v4-flash' \
-A2UI_LLM_API_KEY='<rotated-provider-key>' \
 python3 scripts/run_provider_baseline.py --confirm-50-requests
 ```
 

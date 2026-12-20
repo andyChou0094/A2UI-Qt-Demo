@@ -73,6 +73,15 @@ grep -q '^A2UI_LLM_TIMEOUT_SECONDS=90$' "$TMP/generated-provider.env"
 grep -q '^A2UI_COMPOSITION_TIMEOUT_MS=120000$' "$TMP/generated-provider.env"
 ! grep -q 'fake-demo-key' "$TMP/configure.log"
 
+# Updating a test credential preserves a custom configured endpoint and model.
+sed -i 's@^A2UI_LLM_ENDPOINT=.*@A2UI_LLM_ENDPOINT=https://configured.example/v1/chat/completions@;
+        s@^A2UI_LLM_MODEL=.*@A2UI_LLM_MODEL=configured-model@' "$TMP/generated-provider.env"
+printf 'fake-updated-key\n' | "$ROOT/scripts/configure_demo_provider.sh" \
+    "$TMP/generated-provider.env" >"$TMP/configure-existing.log" 2>&1
+grep -q '^A2UI_LLM_ENDPOINT=https://configured.example/v1/chat/completions$' "$TMP/generated-provider.env"
+grep -q '^A2UI_LLM_MODEL=configured-model$' "$TMP/generated-provider.env"
+! grep -q 'fake-updated-key' "$TMP/configure-existing.log"
+
 cp "$TMP/generated-provider.env" "$TMP/permissive-provider.env"
 chmod 644 "$TMP/permissive-provider.env"
 if "${common[@]}" A2UI_PROVIDER_CONFIG="$TMP/permissive-provider.env" \

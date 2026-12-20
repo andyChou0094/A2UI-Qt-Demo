@@ -1,41 +1,32 @@
 ## Purpose
 
-定义 DeepSeek 真实 Provider 在本机运行、验收和测评中的固定配置、临时密钥映射、凭据防泄漏、七场景冒烟、50 样本合法率与平均值/p50 延迟、批量 DSL 渲染回归、问题处置和可审计记录合同，确保重验不会放宽受控编排边界。
+定义 DeepSeek 真实 Provider 在本机运行、验收和测评中的本地配置、环境变量覆盖、凭据防泄漏、七场景冒烟、50 样本合法率与平均值/p50 延迟、批量 DSL 渲染回归、问题处置和可审计记录合同，确保重验不会放宽受控编排边界。
 
 ## ADDED Requirements
 
-### Requirement: Provider 使用固定应用配置合同
-真实 Provider 运行 SHALL 使用 endpoint `https://api.deepseek.com/chat/completions` 和模型 `deepseek-v4-flash`；应用 SHALL 继续只从 `A2UI_LLM_ENDPOINT`、`A2UI_LLM_MODEL` 和 `A2UI_LLM_API_KEY` 读取 endpoint、模型和密钥，SHALL NOT 新增从源码、配置文件或编排产物读取凭据的路径。
+### Requirement: Provider 使用本地配置合同
+应用、Ubuntu 启动入口及验收 runner SHALL 复用 `config/provider.local.env` 中的 endpoint、模型、API Key 和超时配置。
+可通过 `A2UI_PROVIDER_CONFIG` 选择其他本地配置文件。仓库中的 `config/provider.local.env.example` 仅提供可编辑的非敏感默认参数。
+进程环境中的同名变量 SHALL 优先于文件配置；`deepseek_api` 作为兼容的密钥环境变量，在未指定 `A2UI_LLM_API_KEY` 时生效。
 
 #### Scenario: 配置完整
-- **WHEN** 三个应用环境变量在验收进程中均有效
-- **THEN** 七场景验收调用指定 endpoint 和模型，并继续经过既有受限 LayoutPlan 适配器与编译链路
+- **WHEN** 本地配置的 endpoint、模型及密钥有效
+- **THEN** 应用和验收 runner 使用同一配置执行当前 Provider 请求，保留既有受限 LayoutPlan 适配器与编译链路
 
 #### Scenario: 配置缺失
-- **WHEN** endpoint、模型或密钥任一缺失
-- **THEN** 验收在真实调用前失败并给出中文配置说明，不把该次运行记为通过
+- **WHEN** Provider 缺少可用配置或凭据
+- **THEN** 验收在真实调用前给出配置说明，不把该次运行记为通过
 
-### Requirement: 外部密钥只在进程环境中映射
-若操作者提供的外部变量名为 `deepseek_api`，运行入口 SHALL 只在其启动的后端或验收子进程环境中将值映射到 `A2UI_LLM_API_KEY`；密钥 SHALL NOT 写入源码、脚本、日志、文档、命令回显、运行数据库或验收结果。已经暴露的旧密钥 SHALL NOT 用于新的真实 Provider 验收，操作者必须先提供轮换后的密钥。
+### Requirement: 本地配置和审计中的凭据保护
+本地 Provider 配置 SHALL 被 Git 忽略、作为普通文件读取且权限不宽于 `0600`。密钥 SHALL NOT 写入源码、日志、文档、命令回显、运行数据库或验收结果。现有本地配置可供后续运行继续使用。
 
-#### Scenario: 使用外部变量启动验收
-- **WHEN** 当前进程具有轮换后的 `deepseek_api` 且未显式设置应用密钥变量
-- **THEN** 子进程可通过 `A2UI_LLM_API_KEY` 完成调用，而父级持久配置和任何输出文件中不出现密钥值
-
-#### Scenario: 没有轮换后的可用密钥
-- **WHEN** 只有已暴露旧密钥或没有可用密钥
-- **THEN** 系统不发起新的真实 Provider 调用，也不复用旧验收结果冒充本次通过
-
-### Requirement: Demo 可使用未纳入版本控制的本地 Provider 配置
-Ubuntu Demo 运行入口 MAY 从 `config/provider.local.env` 读取固定白名单字段，以减少每次启动时重复设置环境变量；该文件 SHALL 被 Git 忽略、权限 SHALL 不宽于 `0600`，仓库 SHALL 只提交不含凭据的示例。进程环境中的同名变量 SHALL 优先于本地配置。应用和验收 runner 的三环境变量合同保持不变。
-
-#### Scenario: 使用本地 Demo 配置启动
-- **WHEN** 操作者通过隐藏输入创建权限为 `0600` 的本地 Provider 配置
-- **THEN** Ubuntu 入口将配置仅注入自有子进程，动态 HostShell 可调用固定 Provider，源码和审计结果不包含密钥
+#### Scenario: 使用本地 Provider 配置
+- **WHEN** 操作者已创建权限为 `0600` 的本地配置文件
+- **THEN** 后续启动与验收自动读取其中的 Provider 配置，API Key 不进入 Qt、编排产物或审计结果
 
 #### Scenario: 本地配置权限过宽
-- **WHEN** Provider 本地配置允许组用户或其他用户读取
-- **THEN** 运行入口在启动前拒绝加载并给出修复权限的中文诊断
+- **WHEN** Provider 本地配置允许组用户或其他用户访问
+- **THEN** 运行入口拒绝加载配置
 
 ### Requirement: 七个自然语言场景全部重新验收
 真实 Provider 验收 SHALL 依次验证左右、上下、侧栏、2×2、权重突出、重复组件和不支持布局七个自然语言场景；六个受支持场景 SHALL 产生满足结构和稳定 ID 断言的有效结果，不支持布局场景 SHALL 返回 `unsupported_layout` 且不产生可提交目标。仅当七个场景全部通过时整次验收才 SHALL 标记为通过。

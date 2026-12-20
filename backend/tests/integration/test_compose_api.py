@@ -55,6 +55,7 @@ class CapturingCompiler(object):
 def composition_response(decision, capabilities, plan=None):
     response = {
         "decision": decision,
+        "intentKind": "layout" if decision == "allow" else "unsupported_capability",
         "capabilities": capabilities,
         "version": "0.1",
         "root": {},

@@ -43,6 +43,16 @@ QString chineseDiagnostic(const QString &code, const QString &message)
     if (code == QStringLiteral("unsupported_layout")) {
         return QStringLiteral("当前宿主只支持 Row 与 Column 以及受控的间距、对齐和宽度比例；Grid、Dock、Splitter、Wrap、Overlay 与响应式布局暂不支持，已保留最后有效界面。");
     }
+    if (code == QStringLiteral("unknown_component")) {
+        return QStringLiteral("请求包含未注册组件，请选择计算器、计算历史、统计、时钟或笔记。当前页面已保留。");
+    }
+    if (code == QStringLiteral("non_layout_request")) {
+        return QStringLiteral("当前入口用于排列和增删业务组件，请描述想调整的组件及位置。");
+    }
+    if (code == QStringLiteral("invalid_layout_plan") || code == QStringLiteral("invalid_surface")
+            || code == QStringLiteral("invalid_compiled_surface")) {
+        return QStringLiteral("布局未通过校验，当前页面已保留；请使用已注册组件并明确方向或比例后重试。");
+    }
     if (code == QStringLiteral("intent_uncertain")) {
         return QStringLiteral("当前请求无法可靠转换为受控布局，未自动修改页面；请改写为已注册组件的增删、排列、Row/Column、间距、对齐或宽度比例请求。");
     }
@@ -202,6 +212,13 @@ HostShell::HostShell(const WidgetRegistry &registry, QWidget *parent)
         setDocumentButtonsEnabled(true);
         composeButton_->setEnabled(true);
         appendDiagnostic(QStringLiteral("编排目标已校验并应用。"), QString(), QString());
+    });
+    connect(compositionClient_, &CompositionClient::compositionNotice,
+            this, [this](const QString &code) {
+        const QString message = code == QStringLiteral("ambiguous_layout_fallback")
+            ? QStringLiteral("需求尚不明确，已使用当前合法布局；请补充具体组件及方向。")
+            : QStringLiteral("已应用可用布局；如需精确调整，可补充组件名称、位置或比例。");
+        appendDiagnostic(message, code, QString());
     });
     connect(compositionClient_, &CompositionClient::compositionFailed,
             this, [this](const QString &code, const QString &message) {

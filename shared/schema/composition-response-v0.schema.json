@@ -4,15 +4,111 @@
   "title": "Qt UI Composition Model Response v0",
   "type": "object",
   "additionalProperties": false,
-  "required": ["decision", "capabilities", "version", "root"],
+  "required": [
+    "decision",
+    "intentKind",
+    "capabilities",
+    "version",
+    "root"
+  ],
   "properties": {
-    "decision": {"enum": ["allow", "reject"]},
-    "capabilities": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
-    "version": {"const": "0.1"},
-    "root": {}
+    "decision": {
+      "enum": [
+        "allow",
+        "reject"
+      ]
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "version": {
+      "const": "0.1"
+    },
+    "root": {},
+    "intentKind": {
+      "enum": [
+        "layout",
+        "ambiguous_layout",
+        "unsupported_capability",
+        "unknown_component",
+        "non_layout"
+      ]
+    }
   },
-  "if": {"properties": {"decision": {"const": "allow"}}},
-  "then": {"properties": {"root": {"$ref": "layout-plan-v0.schema.json#/$defs/planNode"}}},
-  "else": {"properties": {"root": {"const": {}}}},
-  "description": "Model output contract. Capability IDs and enabled states are checked against Capability Policy. Rejected roots are ignored by the backend even if the model violates the empty-root convention."
+  "if": {
+    "properties": {
+      "decision": {
+        "const": "allow"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "root": {
+        "$ref": "layout-plan-v0.schema.json#/$defs/planNode"
+      },
+      "intentKind": {
+        "enum": [
+          "layout",
+          "ambiguous_layout"
+        ]
+      },
+      "capabilities": {
+        "minItems": 1
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "root": {
+        "const": {}
+      },
+      "intentKind": {
+        "enum": [
+          "unsupported_capability",
+          "unknown_component",
+          "non_layout"
+        ]
+      }
+    }
+  },
+  "description": "Model output contract. Capability IDs and enabled states are checked against Capability Policy. Rejected roots are ignored by the backend even if the model violates the empty-root convention.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "intentKind": {
+            "const": "non_layout"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "capabilities": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "intentKind": {
+            "const": "unsupported_capability"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "capabilities": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
 }

@@ -21,12 +21,24 @@ temporary="$(mktemp "${target_parent}/.provider.local.XXXXXX")"
 cleanup() { [[ ! -e "$temporary" ]] || rm -f -- "$temporary"; }
 trap cleanup EXIT
 chmod 600 "$temporary"
-printf '%s\n' \
-    'A2UI_LLM_ENDPOINT=https://api.deepseek.com/chat/completions' \
-    'A2UI_LLM_MODEL=deepseek-v4-flash' \
-    "A2UI_LLM_API_KEY=${api_key}" \
-    'A2UI_LLM_TIMEOUT_SECONDS=90' \
-    'A2UI_COMPOSITION_TIMEOUT_MS=120000' >"$temporary"
+template="${REPO_ROOT}/config/provider.local.env.example"
+if [[ -e "$TARGET" ]]; then
+    [[ -f "$TARGET" && ! -L "$TARGET" ]] \
+        || { printf '错误：本地配置必须是普通文件。\n' >&2; exit 2; }
+    template="$TARGET"
+fi
+key_written=0
+while IFS= read -r line || [[ -n "$line" ]]; do
+    if [[ "$line" == A2UI_LLM_API_KEY=* ]]; then
+        printf 'A2UI_LLM_API_KEY=%s\n' "$api_key"
+        key_written=1
+    else
+        printf '%s\n' "$line"
+    fi
+done <"$template" >"$temporary"
+if (( ! key_written )); then
+    printf 'A2UI_LLM_API_KEY=%s\n' "$api_key" >>"$temporary"
+fi
 mv -f -- "$temporary" "$TARGET"
 chmod 600 "$TARGET"
 printf '已写入本地 demo 配置：%s（权限 0600）\n' "$TARGET"

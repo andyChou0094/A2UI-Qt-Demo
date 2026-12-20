@@ -17,6 +17,7 @@ class UnifiedCompositionEnvelopeTest(unittest.TestCase):
     def valid(self):
         return {
             "decision": "allow",
+            "intentKind": "layout",
             "capabilities": ["layout.gap-align-justify-weight"],
             "version": "0.1",
             "root": {"kind": "layout", "type": "Row", "children": []},
@@ -29,7 +30,7 @@ class UnifiedCompositionEnvelopeTest(unittest.TestCase):
 
     def test_reject_disabled_capability_is_gated(self):
         response = self.valid()
-        response.update(decision="reject", capabilities=["appearance.style"], root={})
+        response.update(decision="reject", intentKind="unsupported_capability", capabilities=["appearance.style"], root={})
         result = validate_composition_envelope(response, self.policy)
         self.assertIsNone(result["plan"])
 
@@ -58,7 +59,7 @@ class UnifiedCompositionEnvelopeTest(unittest.TestCase):
 
     def test_reject_with_hallucinated_root_is_never_accepted(self):
         response = self.valid()
-        response.update(decision="reject", capabilities=["appearance.style"])
+        response.update(decision="reject", intentKind="unsupported_capability", capabilities=["appearance.style"])
         result = validate_composition_envelope(response, self.policy)
         self.assertEqual(result["decision"], "reject")
         self.assertIsNone(result["plan"])
