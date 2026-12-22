@@ -1,6 +1,6 @@
 ## Context
 
-本 change 承接已归档 `expand-provider-intent-coverage` 的 5.3 修正与复验任务。基线证据为 [首轮 140 条真实 Provider 报告](../../../docs/provider-intent-coverage-v1-real-results.json)（run ID `intent-real-20261218T144230Z`）以及[评测报告](../../../docs/verification-and-evaluation.md)。五类意图 oracle 总通过率 138/140，允许布局样本的原模型计划合法率 82/85，Qt 成功候选渲染 83/83，预期拒绝 55/55 且下游零调用。
+本 change 承接已归档 `expand-provider-intent-coverage` 的 5.3 修正与复验任务。基线证据为 [首轮 140 条真实 Provider 报告](../../../../docs/provider-intent-coverage-v1-real-results.json)（run ID `intent-real-20261218T144230Z`）以及[评测报告](../../../../docs/verification-and-evaluation.md)。五类意图 oracle 总通过率 138/140，允许布局样本的原模型计划合法率 82/85，Qt 成功候选渲染 83/83，预期拒绝 55/55 且下游零调用。
 
 | 样本 | 实测 | 修正职责 |
 |---|---|---|
@@ -56,6 +56,8 @@
 先用冻结语料及真实首轮回包离线验证现行错误合同，完成 Prompt、备用、Qt 提示及模型配置的相关定向回归、Backend 全量、两套 GCC 完整 CTest、源码策略和 OpenSpec 校验。对原始三个失败 response 的注入用于验证确定性安全处置；它不能证明新 Prompt 已影响真实模型。
 
 在确认至少 140 次额外真实请求预算后，以当前 Prompt 与推荐模型名串行完整重放原语料，实际 HTTP 结果逐条重放 Qt。重放对应新运行 ID，保留原审计和配置摘要，比较 138/140、58/60 明确布局、82/85 原模型合法、25/25 模糊可渲染与 1/25 备用的基线。报告类别匹配偏差、原模型合法率、按类通过率、非空备用、空备用跳过、明确 no-op、真实安全拒绝与 Qt 提交/状态、LLM/Parser/Compiler/Renderer 调用与延迟。在完整语料上以五类 oracle 全通过且三条问题都获得原模型合规结果为修正目标；未达目标时保留失败证据和未完成状态，新的运行不得覆盖历史运行。
+
+本轮验收决定（2026-12-21）：完整真实复验按冻结 oracle 记录 138/140，三个针对性问题均得到合法原模型目标，两个分类差异的实际业务布局均满足要求。用户确认接受本轮变更并归档，原自动评测结果独立保留。分类边界、数据集和后续真实复验纳入[后续扩展方向](../../../../docs/evolution-and-scaling-plan.md#三意图与布局语义的评测闭环)。
 
 ## Risks / Trade-offs
 

@@ -32,6 +32,8 @@ from scripts import provider_intent_corpus as intent
 from backend.agent_service.llm_adapter import build_constrained_messages
 
 STAGES = ("llm", "layoutPlanParser", "compiler", "renderer")
+BASELINE_PATH = ROOT / "docs/provider-intent-coverage-v1-real-results.json"
+TARGET_IDS = ("PIC-028", "PIC-038", "PIC-123")
 FAKE_CONFIG = LlmConfig("https://example.test/chat/completions", "fake-envelope-v1", "fake-test-credential", 1)
 
 
@@ -120,14 +122,15 @@ def _compose_http(case, config, offline, current):
         else:
             response = client.post("/compose", json={"prompt": case["prompt"], "currentSurface": current})
         elapsed = time.monotonic() - started
-    return response, application.state.composition_metrics.snapshot(), elapsed, adapter.last_response_content
+    audit = {"requestSettings": adapter.last_request_settings, "responseModel": adapter.last_response_model}
+    return response, application.state.composition_metrics.snapshot(), elapsed, adapter.last_response_content, audit
 
 
 def _run_case(case, config, offline):
     current = json.loads((FIXTURE_ROOT / case["fixture"]).read_text(encoding="utf-8"))
     expected = case["expected"]
     target = SurfaceCompiler().compile(case["targetPlan"], current) if "targetPlan" in case else None
-    response, metrics, elapsed, _ = _compose_http(case, config, offline, current)
+    response, metrics, elapsed, _, _ = _compose_http(case, config, offline, current)
     body = response.json()
     surface = body.get("surface")
     error = body.get("error", {})
@@ -241,7 +244,7 @@ def prepare_real_replay(corpus, confirmed=False, max_requests=0):
 
 def run_intent_case(sample, config, offline=False):
     current = intent.current_surface(sample)
-    response, metrics, elapsed, raw_model = _compose_http(sample, config, offline, current)
+    response, metrics, elapsed, raw_model, audit = _compose_http(sample, config, offline, current)
     body = response.json()
     surface = body.get("surface")
     error = body.get("error", {})
@@ -255,12 +258,19 @@ def run_intent_case(sample, config, offline=False):
         "semanticMatch": (intent.semantic_match(sample, current, surface)
                           if sample["category"] == "layout" else None),
     }
+    observation["providerAudit"] = audit if not sensitive_report_reason(audit, config.api_key) else None
+    observation["originalModelSucceeded"] = (response.status_code == 200 and surface is not None
+                                             and metrics["modelPlanValid"] and not metrics["fallbackSucceeded"])
+    if sample["id"] == "PIC-123":
+        observation["originalCalculatorTarget"] = (observation["originalModelSucceeded"]
+            and any(node["type"] == "Calculator" for node in surface["nodes"]))
     try:
         model_envelope = json.loads(raw_model) if isinstance(raw_model, str) else raw_model
     except ValueError:
         model_envelope = None
     if isinstance(model_envelope, dict) and not sensitive_report_reason(model_envelope, config.api_key):
         observation["modelEnvelope"] = model_envelope
+        observation["rawModelContent"] = raw_model
     elif raw_model is not None:
         observation["modelEvidence"] = "invalid_or_redacted"
     # Persist only the actual response that passes the same secret scan as the report.
@@ -367,6 +377,7 @@ def summarize_intent(samples, observations):
         model_valid = sum(row["modelPlanValid"] for row in rows if row["id"] in allow_ids | ambiguous_ids)
         fallback = sum(row["fallbackAttempted"] for row in rows if row["id"] in ambiguous_ids)
         fallback_success = sum(row["fallbackSucceeded"] for row in rows if row["id"] in ambiguous_ids)
+        fallback_skipped = sum(row.get("fallbackSkipReason") == "empty_current_surface" for row in rows)
         correct_reject = sum(row["passed"] and row["id"] in reject_ids for row in rows)
         precise = sum(row["passed"] and row["id"] in allow_ids for row in rows)
         renderable = sum(row["passed"] and row["id"] in ambiguous_ids for row in rows)
@@ -377,6 +388,14 @@ def summarize_intent(samples, observations):
             "modelPlanValid": model_valid, "modelPlanValidRate": model_valid / (len(allow_ids) + len(ambiguous_ids))
                 if rows and (allow_ids or ambiguous_ids) else None,
             "fallbackAttempted": fallback, "fallbackSucceeded": fallback_success,
+            "fallbackSkippedEmptyCurrentSurface": fallback_skipped,
+            "originalModelSucceeded": sum(row.get("originalModelSucceeded", False) for row in rows),
+            "finalHttpFailures": sum(row["httpStatus"] != 200 for row in rows if row["id"] in allow_ids | ambiguous_ids),
+            "categoryMismatches": sum(row.get("categoryMismatch", False) for row in rows),
+            "qtApplied": sum(row.get("qt", {}).get("applied", False) for row in rows),
+            "qtStateProtected": sum(all(row.get("qt", {}).get(field, False) for field in
+                ("themePreserved", "buttonsRestored", "businessStatePreserved", "diagnosticShown"))
+                and (row["qt"]["applied"] or row["qt"]["pagePreserved"]) for row in rows),
             "fallbackRate": fallback / len(ambiguous_ids) if rows and ambiguous_ids else None,
             "fallbackSuccessRate": fallback_success / fallback if fallback else None,
             "layoutIntentSatisfied": precise, "layoutIntentRate": precise / len(allow_ids) if rows and allow_ids else None,
@@ -428,6 +447,45 @@ def offline_intent_cases(corpus):
             if sample["id"] in responses]
 
 
+def historical_fault_cases(corpus):
+    baseline = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
+    if baseline["runId"] != "intent-real-20261218T144230Z":
+        raise ValueError("unexpected historical run ID")
+    rows = {row["id"]: row for row in baseline["realProvider"]["observations"]}
+    cases = []
+    for sample in corpus["samples"]:
+        if sample["id"] not in TARGET_IDS:
+            continue
+        row = rows[sample["id"]]
+        if (row["httpReplay"]["prompt"] != sample["prompt"]
+                or row["httpReplay"]["currentSurface"] != intent.current_surface(sample)):
+            raise ValueError("historical fault inputs differ from frozen corpus")
+        cases.append(dict(sample, fakeResponse=row["modelEnvelope"]))
+    return cases
+
+
+def historical_fault_regression(corpus, qt_command):
+    rows = [run_intent_case(case, FAKE_CONFIG, offline=True) for case in historical_fault_cases(corpus)]
+    qt_results = replay_qt(rows, qt_command)
+    for row in rows:
+        sample_id = row["id"]
+        qt = qt_results.get(sample_id, {})
+        row["qt"] = qt
+        expected_code = "intent_uncertain" if sample_id == "PIC-038" else "invalid_layout_plan"
+        expected_stage = "intent" if sample_id == "PIC-038" else "layout-plan-parser"
+        expected_parser = 0 if sample_id == "PIC-038" else 1
+        row["passed"] = (row["httpStatus"] == 422 and row["errorCode"] == expected_code
+            and row["firstFailureStage"] == expected_stage and not row["surfaceProduced"]
+            and not row["modelPlanValid"] and not row["fallbackAttempted"] and not row["fallbackSucceeded"]
+            and row["fallbackSkipReason"] == ("empty_current_surface" if sample_id == "PIC-123" else None)
+            and row["calls"] == {"llm": 1, "layoutPlanParser": expected_parser, "compiler": 0, "renderer": 0}
+            and qt.get("errorCode") == expected_code and not qt.get("applied") and qt.get("rendererCalls") == 0
+            and not qt.get("noticeCode") and all(qt.get(key) for key in
+                ("pagePreserved", "themePreserved", "businessStatePreserved", "buttonsRestored", "diagnosticShown")))
+    return {"baselineRunId": "intent-real-20261218T144230Z", "observations": rows,
+            "gatePassed": len(rows) == len(TARGET_IDS) and all(row["passed"] for row in rows)}
+
+
 def execute_intent_coverage(corpus, confirmed=False, max_requests=0, qt_command=None, offline_cases=None):
     samples = corpus["samples"]
     config = FAKE_CONFIG if offline_cases is not None else config_from_environment()
@@ -444,6 +502,9 @@ def execute_intent_coverage(corpus, confirmed=False, max_requests=0, qt_command=
         try:
             for sample in (offline_cases if offline_cases is not None else samples):
                 observations.append(run_intent_case(sample, config, offline=offline_cases is not None))
+                if offline_cases is None:
+                    print("{}/{} {} HTTP {}".format(len(observations), len(samples), sample["id"],
+                        observations[-1]["httpStatus"]), file=sys.stderr, flush=True)
         except KeyboardInterrupt:
             status, reason = "incomplete", "operator interrupt"
         except Exception as error:
@@ -469,14 +530,31 @@ def execute_intent_coverage(corpus, confirmed=False, max_requests=0, qt_command=
                          "passed": False} for sample in samples if sample["id"] not in observed)
     groups = summarize_intent(samples, observations)
     total = groups["all"]
+    response_models = Counter((row.get("providerAudit") or {}).get("responseModel")
+                              for row in observations if row["status"] == "complete")
     if status == "complete" and total["notExecuted"]:
         status = "incomplete"
+    targeted = {}
+    if offline_cases is None:
+        for row in observations:
+            if row["id"] in TARGET_IDS:
+                targeted[row["id"]] = {
+                    "passed": row["passed"], "originalModelSucceeded": row.get("originalModelSucceeded", False),
+                    "originalCalculatorTarget": row.get("originalCalculatorTarget"),
+                    "corrected": (row["passed"] and row.get("originalModelSucceeded", False)
+                                  and (row["id"] != "PIC-123" or row.get("originalCalculatorTarget", False))),
+                }
     return {
         "status": status, "reason": reason, "fixedDenominator": len(samples),
         "completedSamples": total["completed"], "groups": groups, "observations": observations,
         "modelConfig": ({"endpointHost": urlsplit(config.endpoint).hostname, "model": config.model,
-                         "timeoutSeconds": config.timeout_seconds, "temperature": 0} if config else None),
-        "gatePassed": status == "complete" and total["passed"] == len(samples),
+                         "timeoutSeconds": config.timeout_seconds, "temperature": 0,
+                         "thinking": None, "reasoning_effort": None,
+                         "response_format": {"type": "json_object"}} if config else None),
+        "targetedCorrections": targeted,
+        "responseModels": [{"model": model, "count": count} for model, count in response_models.items()],
+        "gatePassed": (status == "complete" and total["passed"] == len(samples)
+                       and (offline_cases is not None or all(targeted.get(k, {}).get("corrected") for k in TARGET_IDS))),
     }
 
 
@@ -487,6 +565,8 @@ def intent_report(corpus, real, run_id, corpus_path):
         "reportVersion": "provider-intent-coverage-report-v1", "runId": run_id or str(uuid4()),
         "runAt": datetime.now(timezone.utc).isoformat(), "corpusVersion": corpus["corpusVersion"],
         "corpusSha256": sha(Path(corpus_path).read_bytes()), "promptSha256": sha(prompt.encode()),
+        "oracleSha256": sha(json.dumps([{"id": item["id"], "oracle": item["oracle"]}
+            for item in corpus["samples"]], ensure_ascii=False, sort_keys=True).encode()),
         "policySha256": sha((ROOT / "shared/protocol/composition-capabilities-v0.1.json").read_bytes()),
         "catalogSha256": sha(intent.CATALOG_PATH.read_bytes()),
         "configurationSha256": sha(json.dumps(real["modelConfig"], sort_keys=True).encode()),
@@ -513,6 +593,8 @@ def main(argv=None):
     parser.add_argument("--confirm-real-provider", action="store_true")
     parser.add_argument("--max-real-requests", type=int, default=0)
     args = parser.parse_args(argv)
+    if args.real and args.output and args.output.exists():
+        parser.error("real run output must be a new file")
     if args.corpus is None:
         args.corpus = intent.CORPUS_PATH if args.real and not args.source_sample else CORPUS_PATH
     if args.corpus.name == intent.CORPUS_PATH.name:
@@ -523,7 +605,8 @@ def main(argv=None):
             offline_corpus = dict(corpus, samples=cases)
             offline = execute_intent_coverage(offline_corpus, qt_command=args.qt_replay_command,
                                               offline_cases=cases)
-        offline_ok = offline is not None and offline["gatePassed"]
+        historical = historical_fault_regression(corpus, args.qt_replay_command) if offline is not None else None
+        offline_ok = offline is not None and offline["gatePassed"] and historical["gatePassed"]
         real = execute_intent_coverage(corpus, args.real and args.confirm_real_provider and offline_ok,
                                        args.max_real_requests, args.qt_replay_command)
         if not args.real:
@@ -533,6 +616,7 @@ def main(argv=None):
         report = intent_report(corpus, real, args.run_id, args.corpus)
         if offline is not None:
             report["offline"] = offline
+            report["historicalFaultRegression"] = historical
         report["enablementGatePassed"] = offline_ok and real["gatePassed"]
         config = config_from_environment()
         reason = sensitive_report_reason(report, config.api_key if config else "")
@@ -543,7 +627,7 @@ def main(argv=None):
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(payload, encoding="utf-8")
         print(payload, end="")
-        offline_ok = report.get("offline", {}).get("gatePassed", True)
+        offline_ok = offline_ok if offline is not None else not args.real
         return 0 if offline_ok and (not args.real or real["gatePassed"]) else 1
     corpus, observations = run_offline(args.corpus, args.source_sample)
     offline = _evaluation(corpus["cases"], observations, FAKE_CONFIG)

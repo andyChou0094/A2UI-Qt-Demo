@@ -147,13 +147,21 @@ private slots:
             const QStringList codes = QStringList() << QStringLiteral("ambiguous_layout")
                     << QStringLiteral("ambiguous_layout_fallback") << QStringLiteral("unknown_component")
                     << QStringLiteral("non_layout_request") << QStringLiteral("invalid_response")
-                    << QStringLiteral("invalid_surface");
+                    << QStringLiteral("invalid_surface") << QStringLiteral("invalid_layout_plan");
             for (const QString &code : codes) {
                 QJsonObject sample{{"id", code}, {"currentSurface", current}, {"prompt", "调整布局"}};
                 QJsonObject body;
-                const bool rejected = code == "unknown_component" || code == "non_layout_request";
+                const bool rejected = code == "unknown_component" || code == "non_layout_request"
+                    || code == "invalid_layout_plan";
+                if (code == "invalid_layout_plan") {
+                    sample.insert("currentSurface", QJsonObject{{"version", "0.1"}, {"surfaceId", "main"},
+                        {"root", "root"}, {"nodes", QJsonArray{QJsonObject{{"id", "root"},
+                            {"type", "Column"}, {"children", QJsonArray()}}}}});
+                }
                 if (rejected) {
-                    body.insert("error", QJsonObject{{"code", code}, {"message", "rejected"}});
+                    body.insert("error", QJsonObject{{"code", code}, {"message", code == "invalid_layout_plan"
+                        ? QStringLiteral("No usable layout was generated; specify registered components and directions")
+                        : QStringLiteral("rejected")}});
                 } else {
                     body.insert("surface", code == "invalid_surface" ? QJsonObject() : current);
                     body.insert("notice", QJsonObject{{"code", code == "invalid_surface"
@@ -255,6 +263,11 @@ private slots:
                 if (!success) {
                     QVERIFY(pagePreserved);
                     QCOMPARE(errorCode, code);
+                    QVERIFY(notice.isEmpty());
+                    if (code == "invalid_layout_plan") {
+                        QVERIFY(shell.statusPanel()->toPlainText().contains(QStringLiteral("本次未生成可用布局")));
+                        QVERIFY(shell.statusPanel()->toPlainText().contains(QStringLiteral("Calculator")));
+                    }
                 } else {
                     QCOMPARE(noticeCode, code);
                 }

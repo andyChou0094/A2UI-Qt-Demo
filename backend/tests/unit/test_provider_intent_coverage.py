@@ -16,7 +16,7 @@ from backend.agent_service.llm_adapter import validate_composition_envelope
 from backend.agent_service.layout_plan import CompositionError
 from scripts import provider_intent_corpus as intent
 from scripts.run_composition_regression import (
-    FAKE_CONFIG, execute_intent_coverage, judge_intent, offline_intent_cases,
+    FAKE_CONFIG, execute_intent_coverage, historical_fault_cases, judge_intent, offline_intent_cases,
     run_intent_case, summarize_intent,
 )
 
@@ -125,6 +125,45 @@ class FrozenIntentCorpusTest(unittest.TestCase):
         surface = result["httpReplay"]["body"]["surface"]
         current = intent.current_surface(fallback)
         self.assertEqual(intent._business(surface), intent._business(current))
+
+    @unittest.skipUnless(TestClient is not None, "FastAPI test runtime is not installed")
+    def test_historical_failures_replayed_without_empty_fallback(self):
+        cases = historical_fault_cases(self.corpus)
+        self.assertEqual([case["id"] for case in cases], ["PIC-028", "PIC-038", "PIC-123"])
+        for case in cases:
+            row = run_intent_case(case, FAKE_CONFIG, offline=True)
+            metadata = case["id"] == "PIC-038"
+            empty = case["id"] == "PIC-123"
+            self.assertEqual(row["httpStatus"], 422)
+            self.assertEqual(row["errorCode"], "intent_uncertain" if metadata else "invalid_layout_plan")
+            self.assertEqual(row["firstFailureStage"], "intent" if metadata else "layout-plan-parser")
+            self.assertEqual(row["calls"], {"llm": 1, "layoutPlanParser": 0 if metadata else 1,
+                                           "compiler": 0, "renderer": 0})
+            self.assertFalse(row["fallbackAttempted"] or row["fallbackSucceeded"] or row["surfaceProduced"])
+            self.assertEqual(row["fallbackSkipReason"], "empty_current_surface" if empty else None)
+            self.assertEqual(row["modelEnvelope"], case["fakeResponse"])
+            if empty:
+                self.assertFalse(row["originalCalculatorTarget"])
+                self.assertIn("No usable layout", row["httpReplay"]["body"]["error"]["message"])
+
+    @unittest.skipUnless(TestClient is not None, "FastAPI test runtime is not installed")
+    def test_nested_empty_fallback_skips_but_valid_clear_is_allowed(self):
+        case = historical_fault_cases(self.corpus)[-1]
+        current = intent.current_surface(case)
+        current["nodes"][0]["children"] = ["nested"]
+        current["nodes"].append({"id": "nested", "type": "Row", "children": []})
+        with patch("scripts.run_composition_regression.intent.current_surface", return_value=current):
+            row = run_intent_case(case, FAKE_CONFIG, offline=True)
+            self.assertEqual(row["fallbackSkipReason"], "empty_current_surface")
+            self.assertEqual(row["calls"]["layoutPlanParser"], 1)
+            self.assertEqual(row["httpStatus"], 422)
+        clear = copy.deepcopy(next(s for s in self.cases if "UC-001" in s["sourceIds"]))
+        clear["fakeResponse"]["root"] = {"kind": "layout", "type": "Column", "children": []}
+        row = run_intent_case(clear, FAKE_CONFIG, offline=True)
+        self.assertEqual(row["httpStatus"], 200)
+        self.assertTrue(row["originalModelSucceeded"])
+        self.assertIsNone(row["fallbackSkipReason"])
+        self.assertEqual(len(row["httpReplay"]["body"]["surface"]["nodes"]), 1)
 
     def test_missing_kind_or_contradictory_metadata_fail_closed(self):
         valid = {"decision": "allow", "intentKind": "layout", "capabilities": ["layout.row-column"],

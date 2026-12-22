@@ -22,6 +22,7 @@ class CompositionMetrics(object):
         self.model_plan_valid = False
         self.fallback_attempted = False
         self.fallback_succeeded = False
+        self.fallback_skip_reason = None
         self.fallback_error_code = None
         self.validator_calls = 0
         self.validator_seconds = 0.0
@@ -58,6 +59,7 @@ class CompositionMetrics(object):
             "modelPlanValid": self.model_plan_valid,
             "fallbackAttempted": self.fallback_attempted,
             "fallbackSucceeded": self.fallback_succeeded,
+            "fallbackSkipReason": self.fallback_skip_reason,
             "fallbackErrorCode": self.fallback_error_code,
             "fallbackFailureStage": self.fallback_failure_stage,
             "validatorCalls": self.validator_calls,

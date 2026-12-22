@@ -1,6 +1,7 @@
 import json
 import os
 import unittest
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -91,6 +92,28 @@ class LlmAdapterTest(unittest.TestCase):
         )
         adapter = ChatCompletionsLlmAdapter(config)
         self.assertIsNone(adapter.last_response_content)
+
+    def test_request_audit_tracks_actual_payload_and_response_model(self):
+        config = LlmConfig("https://provider.example/v1/chat/completions", "deepseek-flash", "secret", 1)
+        adapter = ChatCompletionsLlmAdapter(config)
+        for model in ("deepseek-flash", None):
+            body = {"choices": [{"message": {"content": "{}"}}]}
+            if model is not None:
+                body["model"] = model
+            with patch("backend.agent_service.llm_adapter.urlopen",
+                       return_value=BytesIO(json.dumps(body).encode())) as urlopen:
+                adapter.generate_layout_plan("x", {}, {})
+                request = urlopen.call_args[0][0]
+                sent = json.loads(request.data.decode("utf-8"))
+                self.assertEqual(sent["model"], config.model)
+                self.assertEqual(sent["temperature"], 0)
+                self.assertEqual(sent["response_format"], {"type": "json_object"})
+                self.assertNotIn("thinking", sent)
+                self.assertNotIn("reasoning_effort", sent)
+                self.assertEqual(adapter.last_request_settings, {key: sent.get(key) for key in
+                    ("model", "temperature", "thinking", "reasoning_effort", "response_format")})
+                self.assertEqual(adapter.last_response_model, model)
+                self.assertNotIn(config.api_key, json.dumps(adapter.last_request_settings))
 
     def test_missing_configuration_fails_closed_as_intent_uncertain(self):
         with self.assertRaises(CompositionError) as caught:

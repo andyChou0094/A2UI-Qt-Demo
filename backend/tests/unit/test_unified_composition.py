@@ -68,7 +68,7 @@ class UnifiedCompositionEnvelopeTest(unittest.TestCase):
         messages = build_constrained_messages("宽度 2:1", {}, {"components": []}, self.policy)
         system = messages[0]["content"]
         self.assertIn("width", system.lower())
-        self.assertIn("root={}", system)
+        self.assertIn('"root":{}', system)
         self.assertIn("appearance.style", system)
         context = json.loads(messages[1]["content"])
         self.assertEqual(set(context), {"instruction", "currentSurface", "effectiveCatalog"})

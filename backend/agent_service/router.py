@@ -123,6 +123,15 @@ def compose(payload: ComposeRequest, request: Request):
             except Exception:
                 metrics.fail("fallback-current-surface")
                 raise
+            if not any(node["type"] not in {"Row", "Column"}
+                       for node in payload.currentSurface["nodes"]):
+                metrics.fallback_attempted = False
+                metrics.fallback_skip_reason = "empty_current_surface"
+                return error_response(
+                    CompositionError(error.code, ["No usable layout was generated; specify registered components and directions"]
+                                     + error.diagnostics),
+                    metrics.first_failure_stage, "ambiguous_layout.empty_current_surface", True,
+                )
             surface = _compile_checked(request, metrics, fallback, payload.currentSurface)
         except CompositionError as fallback_error:
             metrics.fallback_error_code = fallback_error.code

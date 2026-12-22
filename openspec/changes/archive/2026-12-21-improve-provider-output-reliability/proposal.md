@@ -1,6 +1,6 @@
 ## Why
 
-已归档的 [expand-provider-intent-coverage](../archive/2026-12-21-expand-provider-intent-coverage/) 首轮真实 Provider 与 Qt 验收完成 140 条请求，138 条通过。两条明确布局因模型输出格式错误失败，另有一条模糊请求因非法 gap 属性使用空布局备用，原 5.3 的根因修正与复验需要独立完成。
+已归档的 [expand-provider-intent-coverage](../2026-12-21-expand-provider-intent-coverage/) 首轮真实 Provider 与 Qt 验收完成 140 条请求，138 条通过。两条明确布局因模型输出格式错误失败，另有一条模糊请求因非法 gap 属性使用空布局备用，原 5.3 的根因修正与复验需要独立完成。
 
 ## What Changes
 
