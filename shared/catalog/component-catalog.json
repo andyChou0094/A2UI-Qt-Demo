@@ -1,15 +1,41 @@
 {
-  "catalogVersion": "0.1",
+  "catalogVersion": "0.2",
+  "modules": [
+    "calculation",
+    "local_tools",
+    "monitoring"
+  ],
+  "defaultPreset": "mixed",
   "components": [
     {
-      "type": "Calculator",
+      "type": "AlarmDetail",
       "version": "1.0",
-      "description": "使用预定义按钮完成本地四则运算并持久化成功结果。",
+      "displayName": "告警详情",
+      "module": "monitoring",
+      "description": "展示选中告警详情并支持用户确认。",
+      "multiple": false,
+      "allowedDisplayFields": [],
+      "layoutHints": {
+        "roles": [
+          "detail",
+          "input"
+        ],
+        "preferredAxis": "vertical"
+      }
+    },
+    {
+      "type": "AlarmList",
+      "version": "1.0",
+      "displayName": "告警列表",
+      "module": "monitoring",
+      "description": "显示模拟告警历史及确认状态，选择需要查看的告警。",
       "multiple": true,
       "allowedDisplayFields": [],
       "layoutHints": {
-        "roles": ["input", "primary"],
-        "preferredAxis": "either"
+        "roles": [
+          "list"
+        ],
+        "preferredAxis": "vertical"
       }
     },
     {
@@ -19,9 +45,14 @@
       "multiple": true,
       "allowedDisplayFields": [],
       "layoutHints": {
-        "roles": ["list", "detail"],
+        "roles": [
+          "list",
+          "detail"
+        ],
         "preferredAxis": "vertical"
-      }
+      },
+      "displayName": "计算历史",
+      "module": "calculation"
     },
     {
       "type": "CalculationStats",
@@ -30,9 +61,29 @@
       "multiple": true,
       "allowedDisplayFields": [],
       "layoutHints": {
-        "roles": ["summary"],
+        "roles": [
+          "summary"
+        ],
         "preferredAxis": "either"
-      }
+      },
+      "displayName": "计算统计",
+      "module": "calculation"
+    },
+    {
+      "type": "Calculator",
+      "version": "1.0",
+      "description": "使用预定义按钮完成本地四则运算并持久化成功结果。",
+      "multiple": true,
+      "allowedDisplayFields": [],
+      "layoutHints": {
+        "roles": [
+          "input",
+          "primary"
+        ],
+        "preferredAxis": "either"
+      },
+      "displayName": "计算器",
+      "module": "calculation"
     },
     {
       "type": "Clock",
@@ -41,8 +92,60 @@
       "multiple": true,
       "allowedDisplayFields": [],
       "layoutHints": {
-        "roles": ["status", "compact"],
+        "roles": [
+          "status",
+          "compact"
+        ],
         "preferredAxis": "horizontal"
+      },
+      "displayName": "时钟",
+      "module": "local_tools"
+    },
+    {
+      "type": "EnvironmentOverview",
+      "version": "1.0",
+      "displayName": "环境概览",
+      "module": "monitoring",
+      "description": "显示当前监测点最新温湿度、更新时间和待确认告警数。",
+      "multiple": true,
+      "allowedDisplayFields": [],
+      "layoutHints": {
+        "roles": [
+          "summary",
+          "status"
+        ],
+        "preferredAxis": "vertical"
+      }
+    },
+    {
+      "type": "EnvironmentTrend",
+      "version": "1.0",
+      "displayName": "环境趋势",
+      "module": "monitoring",
+      "description": "显示选中监测点近期温湿度趋势，支持独立切换指标。",
+      "multiple": true,
+      "allowedDisplayFields": [],
+      "layoutHints": {
+        "roles": [
+          "detail"
+        ],
+        "preferredAxis": "vertical"
+      }
+    },
+    {
+      "type": "MonitoringPointList",
+      "version": "1.0",
+      "displayName": "监测点",
+      "module": "monitoring",
+      "description": "选择关注的监测点并联动当前数据视图。",
+      "multiple": false,
+      "allowedDisplayFields": [],
+      "layoutHints": {
+        "roles": [
+          "list",
+          "input"
+        ],
+        "preferredAxis": "vertical"
       }
     },
     {
@@ -52,9 +155,14 @@
       "multiple": true,
       "allowedDisplayFields": [],
       "layoutHints": {
-        "roles": ["editor", "detail"],
+        "roles": [
+          "editor",
+          "detail"
+        ],
         "preferredAxis": "vertical"
-      }
+      },
+      "displayName": "笔记",
+      "module": "local_tools"
     }
   ]
 }

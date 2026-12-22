@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/a2ui">
+    <file alias="component-catalog.json">../../shared/catalog/component-catalog.json</file>
+  </qresource>
+</RCC>

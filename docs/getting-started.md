@@ -1,6 +1,6 @@
 # Ubuntu 启动指南
 
-更新日期：2026-12-21
+更新日期：2026-12-22
 
 ## 1. 构建和预检
 
@@ -45,6 +45,16 @@ scripts/start_ubuntu_demo.sh
 
 保持启动终端打开。窗口左侧为编排输入、导入导出、恢复默认与诊断区，右侧显示动态工作区。关闭窗口或终端 `Ctrl+C` 退出，脚本只清理本轮启动的进程，保留配置、业务记录和运行缓存。以后已有当前构建及配置时，直接执行启动命令即可。
 
+### 业务模块与布局预设
+
+启动脚本支持 `A2UI_WIDGET_PROFILE`，默认 `default` 启用三个业务模块。其他可信 profile 可分别选择 `legacy`（原计算及本地工具组合）、`calculation`、`local_tools`、`monitoring` 或 `empty`。例如：
+
+```bash
+A2UI_WIDGET_PROFILE=monitoring scripts/start_ubuntu_demo.sh
+```
+
+启动为 Qt 和 Backend 提供同一 Catalog、Schema 和默认布局；配置不一致时停止启动。默认布局及其他可用[预设](../shared/layout-presets/)可通过现有导入入口应用。
+
 ## 4. 工作台操作
 
 | 组件 | 业务操作 |
@@ -54,8 +64,13 @@ scripts/start_ubuntu_demo.sh
 | CalculationStats | 展示记录数和最新表达式/结果 |
 | Clock | 运行中的本地时钟 |
 | NotePad | 编辑并保留同一实例的临时草稿 |
+| MonitoringPointList | 选择监测点，联动概览与趋势 |
+| EnvironmentOverview | 展示温湿度、更新时间和待确认告警数量 |
+| EnvironmentTrend | 查看选定点的温湿度趋势，切换指标 |
+| AlarmList | 选择告警并查看确认状态 |
+| AlarmDetail | 查看并确认当前告警 |
 
-计算历史和统计独立读取后端的新记录，正常情况下最多约 4 秒更新。
+计算历史和统计独立读取后端的新记录，正常情况下最多约 4 秒更新。监测数据为进程内模拟，后台独立推进，组件共享约 2 秒的查询并保留最新有效版本。
 
 ### 自然语言编排
 
@@ -76,7 +91,7 @@ scripts/start_ubuntu_demo.sh
 
 - 导入 ≤64 KiB 的 UTF-8 SurfaceSpec JSON，校验通过才应用。可尝试[合法 Fixture](../shared/fixtures/surface-spec/valid/)和[评测数据索引](evaluation-data/README.md)中的可导入文件。
 - 导出当前已应用 SurfaceSpec，选择 `.json` 文件保存。导出记录布局结构，业务记录和瞬时编辑状态由组件独立维护。
-- 恢复默认会重新应用内置 Surface，SQLite 计算记录和 Provider 配置继续保留。
+- 恢复默认会重新应用当前 profile 的可信预设，SQLite 计算记录和 Provider 配置继续保留。
 
 ## 5. 常见故障
 
@@ -86,6 +101,7 @@ scripts/start_ubuntu_demo.sh
 | 缺少 DISPLAY | 在已登录的 Ubuntu 图形桌面启动，或正确配置图形转发 |
 | 默认回环端口冲突 | `scripts/start_ubuntu_demo.sh --port 8010` |
 | Provider 配置权限过宽 | `chmod 600 config/provider.local.env` |
+| Catalog 与 Registry/后端不一致 | 确认 profile 和生成物一致后重启，重新执行 `scripts/generate_widget_assets.py --check` |
 | Backend `/health` 未就绪 | 查看 `${XDG_STATE_HOME:-$HOME/.local/state}/a2ui-qt-demo/backend.log` |
 | 自然语言失败，其他功能正常 | 查看诊断并检查 Provider 配置和网络，必要时重新执行配置脚本 |
 | 中文字体缺失 | 安装图形系统可用的 Noto CJK 等字体后重启应用 |

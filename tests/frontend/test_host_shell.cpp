@@ -2,6 +2,7 @@
 #include "SurfaceRenderer.h"
 #include "Theme.h"
 #include "WidgetRegistry.h"
+#include "ControlledHttpServer.h"
 
 #include <QCoreApplication>
 #include <QHostAddress>
@@ -116,7 +117,43 @@ private slots:
                  QStringLiteral("success"));
         QVERIFY(shell.exportButton()->isEnabled());
         QVERIFY(shell.surfaceMetadata()->text().contains(QStringLiteral("main")));
-        QVERIFY(shell.surfaceMetadata()->text().contains(QStringLiteral("2 nodes")));
+        QVERIFY(shell.surfaceMetadata()->text().contains(QStringLiteral("2 个节点")));
+    }
+
+    void lateLayoutRepliesCannotOverwriteNewSuccessOrExportTarget()
+    {
+        ControlledHttpServer server;
+        QVERIFY(server.listen());
+        qApp->setProperty("a2ui.compositionApiBaseUrl", server.baseUrl());
+        qApp->setProperty("a2ui.compositionApiTimeoutMs", 3000);
+        a2ui::WidgetRegistry registry;
+        QVERIFY(registry.registerFactory("Clock", [](QWidget *parent) { return new QWidget(parent); }));
+        a2ui::HostShell shell(registry);
+        const QByteArray first = R"({"version":"0.1","surfaceId":"main","root":"clock","nodes":[{"id":"clock","type":"Clock"}]})";
+        const QByteArray empty = R"({"version":"0.1","surfaceId":"main","root":"empty","nodes":[{"id":"empty","type":"Column","children":[]}]})";
+        QVERIFY(shell.applySurface(first).applied);
+        QVERIFY(shell.importSurfaceDocument(first));
+        QTRY_COMPARE(server.count("POST "), 1);
+        QVERIFY(!shell.composeButton()->isEnabled());
+        QVERIFY(shell.applySurface(empty).applied);
+        const QByteArray latest = shell.currentSurfaceJson();
+        QCOMPARE(shell.progressLabel()->text(), QStringLiteral("界面已就绪"));
+        QVERIFY(!shell.exportButton()->isEnabled());
+        QVERIFY(!shell.exportCurrentSurface(QStringLiteral("/tmp/should-not-write-a2ui.json")));
+        QVERIFY(server.reply(0, QByteArrayLiteral("{\"surface\":") + first + "}"));
+        QTRY_VERIFY(shell.composeButton()->isEnabled());
+        QCOMPARE(shell.currentSurfaceJson(), latest);
+        QCOMPARE(shell.progressLabel()->text(), QStringLiteral("界面已就绪"));
+        QVERIFY(shell.statusPanel()->toPlainText().contains("stale_layout"));
+        shell.promptInput()->setText("调整");
+        shell.composeButton()->click();
+        QTRY_COMPARE(server.count("POST "), 2);
+        QVERIFY(shell.applySurface(first).applied);
+        const QByteArray newer = shell.currentSurfaceJson();
+        QVERIFY(server.reply(1, QByteArrayLiteral("{\"surface\":") + empty + "}"));
+        QTRY_VERIFY(shell.composeButton()->isEnabled());
+        QCOMPARE(shell.currentSurfaceJson(), newer);
+        QCOMPARE(shell.progressLabel()->text(), QStringLiteral("界面已就绪"));
     }
 
     void reportsInvalidSurfaceWithoutReplacingTheValidContent()
@@ -172,7 +209,7 @@ private slots:
         a2ui::HostShell shell(registry);
         QVERIFY(shell.restoreDefaultSurface());
         QVERIFY(!shell.currentSurfaceJson().isEmpty());
-        QVERIFY(shell.surfaceMetadata()->text().contains(QStringLiteral("7 nodes")));
+        QVERIFY(shell.surfaceMetadata()->text().contains(QStringLiteral("7 个节点")));
         QVERIFY(shell.surfaceMetadata()->text().contains(QStringLiteral("来源：默认")));
     }
 

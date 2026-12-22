@@ -73,6 +73,20 @@ class SurfaceDocumentsApiTest(unittest.TestCase):
                 self.assertEqual(error["code"], "invalid_surface_document")
                 self.assertTrue(error["diagnostics"])
 
+    def test_malformed_types_return_validation_error_instead_of_server_error(self):
+        import copy
+        current = json.loads((VALID / "top-bottom.json").read_text(encoding="utf-8"))
+        for field, value in (("type", []), ("gap", {}), ("align", []), ("justify", {})):
+            sample = copy.deepcopy(current)
+            sample["nodes"][0][field] = value
+            self.assertEqual(self.client.post("/surface/import", json=sample).status_code, 422)
+        sample = copy.deepcopy(current)
+        sample["root"] = []
+        self.assertEqual(self.client.post("/surface/import", json=sample).status_code, 422)
+        sample = copy.deepcopy(current)
+        sample["nodes"][1]["weight"] = "five"
+        self.assertEqual(self.client.post("/surface/import", json=sample).status_code, 422)
+
     def test_export_is_canonical_and_round_trips_through_import(self):
         document = json.loads((VALID / "sidebar.json").read_text(encoding="utf-8"))
         exported = self.client.post("/surface/export", json=document)

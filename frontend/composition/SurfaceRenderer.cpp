@@ -9,6 +9,8 @@
 #include <QJsonObject>
 #include <QLayout>
 #include <QPointer>
+#include <QThread>
+#include <QScopedValueRollback>
 #include <QVariant>
 #include <QWidget>
 
@@ -126,6 +128,15 @@ SurfaceRenderer::~SurfaceRenderer()
 SurfaceApplyResult SurfaceRenderer::apply(const QByteArray &surfaceJson)
 {
     SurfaceApplyResult result;
+    if (!qApp || QThread::currentThread() != qApp->thread()) {
+        result.diagnostics.append(QStringLiteral("Surface application requires the GUI thread"));
+        return result;
+    }
+    if (applying_) {
+        result.diagnostics.append(QStringLiteral("Surface application is already in progress"));
+        return result;
+    }
+    const QScopedValueRollback<bool> applying(applying_, true);
     const SurfaceValidationResult validation = validator_.validate(surfaceJson);
     if (!validation.isValid) {
         result.diagnostics = validation.diagnostics;
@@ -165,7 +176,7 @@ SurfaceApplyResult SurfaceRenderer::apply(const QByteArray &surfaceJson)
          it != result.plan.orderedLeafIds.constEnd(); ++it) {
         const QString id = *it;
         const QString type = targetTypes.value(id);
-        if (activeLeaves_.contains(id) && activeTypes_.value(id) == type) {
+        if (activeLeaves_.value(id) && activeTypes_.value(id) == type) {
             result.plan.reusedIds.append(id);
             buildReuseIds_.insert(id);
             continue;
@@ -187,7 +198,7 @@ SurfaceApplyResult SurfaceRenderer::apply(const QByteArray &surfaceJson)
         }
         buildLeaves_.insert(id, leaf);
     }
-    for (QMap<QString, QWidget *>::const_iterator it = activeLeaves_.constBegin();
+    for (auto it = activeLeaves_.constBegin();
          it != activeLeaves_.constEnd(); ++it) {
         if (!targetTypes.contains(it.key())) {
             result.plan.removedIds.append(it.key());
@@ -230,7 +241,7 @@ SurfaceApplyResult SurfaceRenderer::apply(const QByteArray &surfaceJson)
     staged->setParent(host_);
     delete stagingOwner;
     host_->layout()->addWidget(staged);
-    QWidget *previous = activeSurface_;
+    QWidget *previous = activeSurface_.data();
     const bool previousIsReusedLeaf = previous
         && result.plan.reusedIds.contains(
             previous->property("a2uiNodeId").toString());
@@ -239,11 +250,11 @@ SurfaceApplyResult SurfaceRenderer::apply(const QByteArray &surfaceJson)
         host_->layout()->removeWidget(previous);
         delete previous;
     }
-    QMap<QString, QWidget *> committedLeaves;
+    QMap<QString, QPointer<QWidget>> committedLeaves;
     for (QStringList::const_iterator it = result.plan.orderedLeafIds.constBegin();
          it != result.plan.orderedLeafIds.constEnd(); ++it) {
         committedLeaves.insert(*it, buildReuseIds_.contains(*it)
-                               ? activeLeaves_.value(*it)
+                               ? activeLeaves_.value(*it).data()
                                : buildLeaves_.value(*it));
     }
     activeLeaves_ = committedLeaves;
@@ -260,7 +271,7 @@ SurfaceApplyResult SurfaceRenderer::apply(const QByteArray &surfaceJson)
 
 QWidget *SurfaceRenderer::activeSurface() const
 {
-    return activeSurface_;
+    return activeSurface_.data();
 }
 
 QWidget *SurfaceRenderer::buildNode(const QString &nodeId,

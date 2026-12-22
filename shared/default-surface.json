@@ -7,37 +7,74 @@
       "id": "root",
       "type": "Column",
       "children": [
-        "top",
+        "row-1",
+        "row-2",
         "history-main",
+        "row-4",
         "notes-main"
       ],
       "gap": "medium"
     },
     {
-      "id": "top",
+      "id": "row-1",
       "type": "Row",
       "children": [
         "calculator-main",
-        "stats-main",
-        "clock-main"
+        "overview"
       ],
       "gap": "medium"
     },
     {
       "id": "calculator-main",
-      "type": "Calculator"
+      "type": "Calculator",
+      "weight": 1
+    },
+    {
+      "id": "overview",
+      "type": "EnvironmentOverview",
+      "weight": 1
+    },
+    {
+      "id": "row-2",
+      "type": "Row",
+      "children": [
+        "trend",
+        "stats-main"
+      ],
+      "gap": "medium"
+    },
+    {
+      "id": "trend",
+      "type": "EnvironmentTrend",
+      "weight": 1
     },
     {
       "id": "stats-main",
-      "type": "CalculationStats"
-    },
-    {
-      "id": "clock-main",
-      "type": "Clock"
+      "type": "CalculationStats",
+      "weight": 1
     },
     {
       "id": "history-main",
       "type": "CalculationHistory"
+    },
+    {
+      "id": "row-4",
+      "type": "Row",
+      "children": [
+        "alarm-list",
+        "alarm-detail"
+      ],
+      "gap": "medium"
+    },
+    {
+      "id": "alarm-list",
+      "type": "AlarmList",
+      "weight": 1
+    },
+    {
+      "id": "alarm-detail",
+      "type": "AlarmDetail",
+      "weight": 1
     },
     {
       "id": "notes-main",

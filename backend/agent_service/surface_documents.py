@@ -31,7 +31,7 @@ def invalid_surface_document(diagnostics):
     )
 
 
-def parse_and_validate_surface_document(payload):
+def parse_and_validate_surface_document(payload, catalog=None):
     if len(payload) > MAX_SURFACE_DOCUMENT_BYTES:
         return None, ["surface document exceeds 64 KiB"]
     try:
@@ -40,16 +40,16 @@ def parse_and_validate_surface_document(payload):
         return None, ["surface document must be UTF-8: " + str(error)]
     try:
         document = json.loads(text)
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         return None, ["invalid JSON: " + str(error)]
-    diagnostics = validate_surface_spec(document)
+    diagnostics = validate_surface_spec(document, catalog=catalog)
     return document, diagnostics
 
 
-def load_default_surface(path=None):
+def load_default_surface(path=None, catalog=None):
     default_path = Path(path) if path else DEFAULT_SURFACE_PATH
     payload = default_path.read_bytes()
-    document, diagnostics = parse_and_validate_surface_document(payload)
+    document, diagnostics = parse_and_validate_surface_document(payload, catalog)
     if diagnostics:
         raise RuntimeError(
             "default SurfaceSpec is invalid: " + "; ".join(diagnostics)
@@ -61,9 +61,18 @@ def canonical_surface_json(document):
     return (json.dumps(document, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 
+async def read_surface_body(request):
+    payload = bytearray()
+    async for chunk in request.stream():
+        if len(payload) + len(chunk) > MAX_SURFACE_DOCUMENT_BYTES:
+            return None, ["surface document exceeds 64 KiB"]
+        payload.extend(chunk)
+    return parse_and_validate_surface_document(bytes(payload), request.app.state.effective_catalog)
+
+
 @router.post("/surface/import")
 async def import_surface(request: Request):
-    document, diagnostics = parse_and_validate_surface_document(await request.body())
+    document, diagnostics = await read_surface_body(request)
     if diagnostics:
         return invalid_surface_document(diagnostics)
     return {"surface": document}
@@ -71,7 +80,7 @@ async def import_surface(request: Request):
 
 @router.post("/surface/export")
 async def export_surface(request: Request):
-    document, diagnostics = parse_and_validate_surface_document(await request.body())
+    document, diagnostics = await read_surface_body(request)
     if diagnostics:
         return invalid_surface_document(diagnostics)
     return Response(

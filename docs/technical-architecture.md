@@ -1,6 +1,6 @@
 # 技术架构
 
-更新日期：2026-12-21
+更新日期：2026-12-22
 
 ## 业务目标与架构
 
@@ -17,21 +17,21 @@ Agent Service
     └─ SurfaceSpec Validator
     │ 完整 Surface + 可选 notice 或结构化错误
     ▼
-CompositionClient → Qt Validator → Renderer / Reconciliation
+CompositionClient → WorkspaceController → Qt Validator → Renderer / Reconciliation
                                          │
                                    WidgetRegistry
                                          ▼
-                 Calculator / History / Stats / Clock / NotePad
+                 已启用业务模块的 QWidget 工厂
 ```
 
 | 模块 | 职责与实现位置 |
 |---|---|
-| HostShell / CompositionClient | Prompt、请求状态、最后有效 Surface、诊断与文档操作（`frontend/app/`、`frontend/composition/`） |
+| HostShell / CompositionClient / WorkspaceController | Prompt、候选结果、唯一有效 Surface、布局版本、诊断与文档操作（`frontend/app/`、`frontend/composition/`） |
 | Backend Agent Service | 模型调用、元数据门控、计划校验、编译、服务端文档 API（`backend/agent_service/`） |
 | Catalog / Policy / Schema | 共享的组件、能力和交换合同（`shared/catalog/`、`shared/protocol/`、`shared/schema/`） |
-| Qt Validator / Renderer / Registry | 对目标做独立校验，通过可信工厂构建候选树并提交（`frontend/composition/`） |
-| 业务 QWidget / CalculationService | 保有内部行为、状态与既有业务 API（`frontend/widgets/`、`frontend/services/`） |
-| Calculation API / Repository | 计算记录 CRUD、摘要及 SQLite 持久化（`backend/mock_business_api/`） |
+| Qt Validator / Renderer / Registry | 对目标独立校验，通过可信工厂构建候选树并提交（`frontend/composition/`、`frontend/component_registry/`） |
+| Qt 业务模块 | 本地工具、计算、监测组件及各自 Service（`frontend/features/`） |
+| Backend 业务模块 | 原计算 CRUD/SQLite 与模拟监测业务 API（`backend/business/`） |
 
 体系借鉴 Catalog、声明式结构、稳定 ID 和原生 Renderer，决策依据见[外部布局模型调研](research/generative-ui-layout-comparison.md)与[ADR](adr/)。依赖与 ABI 见[工具链矩阵](toolchain-matrix.md)。
 
@@ -39,9 +39,11 @@ CompositionClient → Qt Validator → Renderer / Reconciliation
 
 ### Catalog 与 Effective Catalog
 
-[Component Catalog](../shared/catalog/component-catalog.json) 描述已批准的业务叶类型。`catalogVersion` 为 `0.1`，`components` 中包含 `type`、`version`、`description`、`multiple`、`allowedDisplayFields` 和 `layoutHints`。`type` 与 Qt Registry 对应，`multiple` 约束实例数量。描述和布局提示用于生成上下文，当前业务叶无开放的显示属性。
+[Component Catalog](../shared/catalog/component-catalog.json) 由启用 profile 和模块元数据生成。 `catalogVersion` 为 `0.2`，顶级字段 `modules`、`defaultPreset` 表示启用模块和默认布局。组件描述包含 `type`、`version`、`displayName`、`module`、`description`、`multiple`、`allowedDisplayFields` 和 `layoutHints`。 `type` 对应全局唯一 Qt 工厂键，`multiple` 约束实例数量。业务叶展示字段保持为空。
 
-Effective Catalog 是运行时提供给模型的可用组件定义。LayoutPlan 和 SurfaceSpec 还需通过实际类型及实例数量的校验，Qt 工厂进一步限定可实例化类型。Row/Column 为 Renderer 自有容器。
+Backend 进程加载一次有效快照，模型、计划校验、Compiler、当前和目标 Surface 及文档校验共用该定义。Qt 从同一可信 Catalog 初始化 Validator 并验证实际注册类型。启动脚本通过摘要与启用模块确认两侧一致；编排和文档请求携带当前 Catalog 摘要。Row/Column 为协议布局容器，零业务模块时合法空 Surface 仍能运行。
+
+静态 target、模块注册、Factory/Adapter 与认证流程见[组件接入指南](widget-integration-guide.md)。
 
 ### Capability Policy 与统一意图元数据
 
@@ -131,14 +133,19 @@ Compiler 分配布局 ID，生成有序引用图 `layout-N → [calculator-main,
 
 HTTP、模型、校验或暂存失败时活动 Surface 保持不变，HostShell 提示原因并恢复操作入口。每次编排最多一次模型调用。Qt 只在 Renderer 真正应用目标后显示成功或受控提示。页面主题由可信宿主维护。
 
+### 工作台提交与文档
+
+WorkspaceController 在 GUI 线程维护有效 Surface、来源和递增版本。编排目前在 Backend 同步线程池调用 LLM，Qt 非阻塞等待 HTTP；请求身份与基准版本属于控制上下文，后续异步任务接口继续交付同一候选并复用提交检查。参见[异步编排协议衔接](widget-integration-guide.md#41-后续异步编排的协议衔接)。编排与文档客户端交付候选及请求身份、基准版本，Controller 检查提交资格并调用 Renderer；只有实际应用成功才更新有效 JSON、来源及版本。导出使用当前有效 JSON。默认恢复采用 profile 对应的可信预设资源。
+
 ### 文档与业务服务
 
-- 导入（最大 64 KiB UTF-8 JSON）经 `/surface/import` 与 Qt 双重校验后提交，导出经 `/surface/export` 复核并由 QSaveFile 原子保存，恢复默认使用 [共享默认 Surface](../shared/default-surface.json)。
+- 导入（最大 64 KiB UTF-8 JSON）经 `/surface/import` 与 Qt 双重校验后提交，导出经 `/surface/export` 复核并由 QSaveFile 原子保存，恢复默认使用 [profile 对应的可信预设](../shared/layout-presets/)。
 - Calculator 通过既有业务 API 写入有效计算记录，History/Stats 独立读取 SQLite 后端查询结果，组件间没有因重排产生新的网络或数据绑定合同。
+- 环境监测模块运行独立模拟器，每 1–4 秒更新三点温湿度，保留每点 60 个趋势样本和最多 50 条告警。 `GET /api/monitoring/snapshot` 查询单进程递增 revision 与数据源 instanceId，`POST /api/monitoring/alarms/{id}/acknowledge` 幂等确认。Qt 域状态管理点和告警选择，Service 共享 2 秒单在途轮询，业务结果独立于布局提交。
 - Provider Key 只由后端和验收进程读取，编排请求发送给可信本地服务。业务 DSL 不包含鉴权、URL/method、脚本、Action 或 QSS。
 
 ## 当前边界
 
-当前只处理单一 `main` Surface、五类 Demo QWidget、Row/Column 与受控布局属性。任意样式、Grid/Dock/Splitter、重叠、响应式断点、动态业务逻辑等均未开放。真实存量 QWidget 的 GUI 线程、parent/reparent、依赖 ABI、业务权限、复杂 native 控件与生产级并发仍需认证或扩展。
+当前只处理单一 `main` Surface、三个可选模块内的十类 Demo QWidget、Row/Column 与受控布局属性。任意样式、Grid/Dock/Splitter、重叠、响应式断点、动态业务逻辑等均未开放。真实存量 QWidget 的 GUI 线程、parent/reparent、依赖 ABI、业务权限、复杂 native 控件与生产级并发仍需认证或扩展。
 
 当前能力的可验证结论见[评测报告](verification-and-evaluation.md)，业务需求与演进模式见[后续扩展方向](evolution-and-scaling-plan.md)。

@@ -2,6 +2,7 @@
 #define A2UI_HOST_SHELL_H
 
 #include "SurfaceRenderer.h"
+#include "WorkspaceController.h"
 
 #include <QByteArray>
 #include <QWidget>
@@ -25,6 +26,7 @@ class HostShell : public QWidget
     Q_OBJECT
 public:
     explicit HostShell(const WidgetRegistry &registry, QWidget *parent = 0);
+    HostShell(const WidgetRegistry &registry, const SurfaceValidator &validator, QWidget *parent = 0);
     ~HostShell();
 
     SurfaceApplyResult applySurface(const QByteArray &surfaceJson);
@@ -50,7 +52,7 @@ public:
 private:
     void setConsoleState(const QString &kind, const QString &text);
     void appendDiagnostic(const QString &summary, const QString &code,
-                          const QString &rawDiagnostic);
+                          const QString &rawDiagnostic, bool updateSummary = true);
     SurfaceApplyResult applySurfaceWithSource(const QByteArray &surfaceJson,
                                               const QString &source,
                                               const QString &successText);
@@ -75,8 +77,10 @@ private:
     SurfaceRenderer *renderer_;
     CompositionClient *compositionClient_;
     SurfaceDocumentClient *surfaceDocumentClient_;
-    QByteArray currentSurfaceJson_;
+    WorkspaceController *workspace_;
     QString pendingExportPath_;
+    quint64 documentRevision_ = 0;
+    bool operationPending_ = false;
 };
 
 } // namespace a2ui

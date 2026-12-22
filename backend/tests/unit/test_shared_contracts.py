@@ -7,9 +7,9 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 class SharedContractsTest(unittest.TestCase):
-    def test_catalog_covers_exactly_the_five_opaque_business_leaves(self):
+    def test_legacy_catalog_covers_exactly_the_five_opaque_business_leaves(self):
         catalog = json.loads(
-            (ROOT / "shared" / "catalog" / "component-catalog.json").read_text(
+            (ROOT / "shared" / "fixtures" / "legacy-widget-profile" / "component-catalog.json").read_text(
                 encoding="utf-8"
             )
         )

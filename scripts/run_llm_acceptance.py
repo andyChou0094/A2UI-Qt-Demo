@@ -234,7 +234,8 @@ def write_report_safely(report, output_path, current_key, state_home=None):
 def run(output_path):
     config = validate_acceptance_config(config_from_environment())
     adapter = ChatCompletionsLlmAdapter(config)
-    compiler = SurfaceCompiler()
+    catalog = json.loads((ROOT / "shared/fixtures/legacy-widget-profile/component-catalog.json").read_text(encoding="utf-8"))
+    compiler = SurfaceCompiler(catalog=catalog)
     policy = load_capability_policy()
     results = []
 
@@ -250,11 +251,7 @@ def run(output_path):
             envelope = adapter.generate_layout_plan(
                 scenario["prompt"],
                 current,
-                json.loads(
-                    (ROOT / "shared" / "catalog" / "component-catalog.json").read_text(
-                        encoding="utf-8"
-                    )
-                ),
+                catalog,
             )
             raw_content = adapter.last_response_content
             checked = validate_composition_envelope(envelope, policy)

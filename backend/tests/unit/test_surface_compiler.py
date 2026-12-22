@@ -16,6 +16,18 @@ def load(path):
 
 
 class SurfaceCompilerTest(unittest.TestCase):
+    def test_long_registered_component_types_compile_to_valid_stable_ids(self):
+        long_type = "A" * 64
+        catalog = {"components": [{"type": long_type, "multiple": True}]}
+        compiler = SurfaceCompiler(catalog=catalog)
+        plan = {"version": "0.1", "root": {"kind": "layout", "type": "Column",
+                  "children": [{"kind": "new", "type": long_type}] * 3}}
+        result = compiler.compile(plan)
+        self.assertEqual(result, compiler.compile(plan))
+        ids = [node["id"] for node in result["nodes"]]
+        self.assertEqual(len(set(ids)), 4)
+        self.assertTrue(all(len(node_id) <= 64 for node_id in ids))
+
     def test_every_fixture_compiles_deterministically_and_validates(self):
         compiler = SurfaceCompiler()
         plans = sorted(PLANS.glob("*.json"))

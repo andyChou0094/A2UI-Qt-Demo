@@ -1,4 +1,5 @@
 """Closed structural and semantic validation for SurfaceSpec v0."""
+from backend.agent_service.component_catalog import catalog_types
 
 import json
 import re
@@ -16,16 +17,7 @@ ALIGNS = {"start", "center", "end", "stretch"}
 JUSTIFIES = {"start", "center", "end", "spaceBetween", "spaceAround", "spaceEvenly"}
 
 
-def _catalog_types(catalog_path=None):
-    path = catalog_path or ROOT / "shared" / "catalog" / "component-catalog.json"
-    catalog = json.loads(Path(path).read_text(encoding="utf-8"))
-    return {
-        item["type"]: bool(item["multiple"])
-        for item in catalog["components"]
-    }
-
-
-def validate_surface_spec(document, max_nodes=32, max_depth=8, catalog_path=None):
+def validate_surface_spec(document, max_nodes=32, max_depth=8, catalog_path=None, catalog=None):
     """Return a stable list of diagnostics; an empty list means valid."""
     errors = []
     if not isinstance(document, dict):
@@ -38,15 +30,15 @@ def validate_surface_spec(document, max_nodes=32, max_depth=8, catalog_path=None
         errors.append("surfaceId must be main")
 
     root_id = document.get("root")
-    if not isinstance(root_id, str) or not NODE_ID.match(root_id):
+    if not isinstance(root_id, str) or not NODE_ID.fullmatch(root_id):
         errors.append("root must be a valid node ID")
     nodes = document.get("nodes")
     if not isinstance(nodes, list):
         return errors + ["nodes must be an array"]
     if len(nodes) > max_nodes:
-        errors.append("node limit exceeded")
+        return errors + ["node limit exceeded"]
 
-    catalog = _catalog_types(catalog_path)
+    catalog = catalog_types(catalog, catalog_path)
     by_id = {}
     type_counts = {}
     children_by_id = {}
@@ -57,12 +49,16 @@ def validate_surface_spec(document, max_nodes=32, max_depth=8, catalog_path=None
             continue
         node_id = node.get("id")
         node_type = node.get("type")
-        if not isinstance(node_id, str) or not NODE_ID.match(node_id):
+        if not isinstance(node_id, str) or not NODE_ID.fullmatch(node_id):
             errors.append(label + " has an invalid id")
             continue
         if node_id in by_id:
             errors.append("duplicate node id: " + node_id)
         by_id[node_id] = node
+        if not isinstance(node_type, str):
+            errors.append(label + " has an unknown or forbidden type")
+            children_by_id[node_id] = []
+            continue
         if node_type in LAYOUT_TYPES:
             if not {"id", "type", "children"}.issubset(node):
                 errors.append(label + " is missing layout fields")
@@ -75,11 +71,11 @@ def validate_surface_spec(document, max_nodes=32, max_depth=8, catalog_path=None
             if len(children) > max_nodes:
                 errors.append(label + ".children exceeds the node limit")
             children_by_id[node_id] = children
-            if "gap" in node and node["gap"] not in GAPS:
+            if "gap" in node and (not isinstance(node["gap"], str) or node["gap"] not in GAPS):
                 errors.append(label + " has an invalid gap")
-            if "align" in node and node["align"] not in ALIGNS:
+            if "align" in node and (not isinstance(node["align"], str) or node["align"] not in ALIGNS):
                 errors.append(label + " has an invalid align")
-            if "justify" in node and node["justify"] not in JUSTIFIES:
+            if "justify" in node and (not isinstance(node["justify"], str) or node["justify"] not in JUSTIFIES):
                 errors.append(label + " has an invalid justify")
         elif node_type in catalog:
             if not {"id", "type"}.issubset(node):
@@ -96,7 +92,9 @@ def validate_surface_spec(document, max_nodes=32, max_depth=8, catalog_path=None
             if isinstance(weight, bool) or not isinstance(weight, int) or weight < 0 or weight > 10:
                 errors.append(label + " has an invalid weight")
 
-    if isinstance(root_id, str) and root_id not in by_id:
+    if not isinstance(root_id, str):
+        return errors
+    if root_id not in by_id:
         errors.append("root does not reference a declared node")
     elif root_id in by_id and "weight" in by_id[root_id]:
         errors.append("root must not declare weight")
@@ -110,7 +108,8 @@ def validate_surface_spec(document, max_nodes=32, max_depth=8, catalog_path=None
                 errors.append(parent_id + " references unknown child " + child_id)
                 continue
             parent_count[child_id] += 1
-            if by_id[child_id].get("weight", 0) > 0:
+            weight = by_id[child_id].get("weight", 0)
+            if type(weight) is int and weight > 0:
                 has_positive_weight = True
         if has_positive_weight and parent.get("justify", "start") != "start":
             errors.append(parent_id + " combines positive child weight with non-start justify")
@@ -131,6 +130,7 @@ def validate_surface_spec(document, max_nodes=32, max_depth=8, catalog_path=None
             return
         if depth > max_depth:
             errors.append("depth limit exceeded at " + node_id)
+            return
         active.add(node_id)
         for child_id in children_by_id.get(node_id, []):
             visit(child_id, depth + 1)

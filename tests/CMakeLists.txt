@@ -65,6 +65,9 @@ target_compile_definitions(a2ui_test_surface_batch_rendering PRIVATE
 target_link_libraries(a2ui_test_surface_batch_rendering
     PRIVATE
         a2ui_app_shell
+        a2ui_feature_calculation
+        a2ui_feature_local_tools
+        a2ui_feature_monitoring
         a2ui_build_contract
         a2ui_composition
         Qt5::Core
@@ -98,7 +101,8 @@ target_link_libraries(a2ui_test_reconciliation_state
     PRIVATE
         a2ui_build_contract
         a2ui_composition
-        a2ui_widgets
+        a2ui_feature_calculation
+        a2ui_feature_local_tools
         Qt5::Core
         Qt5::Test
         Qt5::Widgets
@@ -138,7 +142,8 @@ add_executable(a2ui_test_demo_widgets
 target_link_libraries(a2ui_test_demo_widgets
     PRIVATE
         a2ui_build_contract
-        a2ui_widgets
+        a2ui_feature_calculation
+        a2ui_feature_local_tools
         Qt5::Core
         Qt5::Test
         Qt5::Widgets
@@ -151,7 +156,8 @@ add_executable(a2ui_test_calculator
 target_link_libraries(a2ui_test_calculator
     PRIVATE
         a2ui_build_contract
-        a2ui_widgets
+        a2ui_feature_calculation
+        a2ui_feature_local_tools
         Qt5::Core
         Qt5::Test
         Qt5::Widgets
@@ -164,7 +170,7 @@ add_executable(a2ui_test_calculation_service
 target_link_libraries(a2ui_test_calculation_service
     PRIVATE
         a2ui_build_contract
-        a2ui_services
+        a2ui_feature_calculation
         Qt5::Core
         Qt5::Network
         Qt5::Test
@@ -184,3 +190,12 @@ add_test(
             -s backend/tests/integration -p test_*.py
 )
 set_tests_properties(backend_integration PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+
+set_tests_properties(frontend_host_shell frontend_surface_batch_rendering PROPERTIES
+    ENVIRONMENT "A2UI_DEFAULT_SURFACE_PATH=${CMAKE_SOURCE_DIR}/shared/fixtures/legacy-widget-profile/default-surface.json")
+
+add_executable(a2ui_test_widget_modules frontend/test_widget_modules.cpp)
+target_compile_definitions(a2ui_test_widget_modules PRIVATE A2UI_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+target_link_libraries(a2ui_test_widget_modules PRIVATE a2ui_app_shell
+    a2ui_feature_monitoring a2ui_feature_calculation a2ui_feature_local_tools Qt5::Test)
+add_test(NAME frontend_widget_modules COMMAND a2ui_test_widget_modules)

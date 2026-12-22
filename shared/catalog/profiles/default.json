@@ -1,0 +1,8 @@
+{
+  "modules": [
+    "calculation",
+    "local_tools",
+    "monitoring"
+  ],
+  "defaultPreset": "mixed"
+}

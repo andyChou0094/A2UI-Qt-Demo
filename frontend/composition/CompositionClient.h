@@ -2,6 +2,8 @@
 #define A2UI_COMPOSITION_CLIENT_H
 
 #include <QByteArray>
+#include "WorkspaceController.h"
+#include <memory>
 #include <QObject>
 #include <QUrl>
 
@@ -33,11 +35,17 @@ public:
                       SurfaceRenderer *renderer,
                       QObject *parent = 0);
 
+    CompositionClient(const CompositionClientConfig &config, WorkspaceController &workspace, QObject *parent = 0);
     bool isConfigured() const;
     QString configurationError() const;
     bool compose(const QString &prompt, const QByteArray &currentSurfaceJson);
 
+    void reportCandidateResult(const QByteArray &surface, const QString &notice,
+                               const SurfaceApplyResult &result, qint64 elapsed);
+
 signals:
+    void compositionCandidate(const QByteArray &surface, const QString &notice,
+                              quint64 identity, quint64 revision);
     void compositionApplied(const QByteArray &surfaceJson);
     void surfaceApplyFinished(bool applied, qint64 elapsedMilliseconds);
     void compositionNotice(const QString &code);
@@ -49,7 +57,8 @@ private:
     void fail(const QString &code, const QString &message);
 
     CompositionClientConfig config_;
-    SurfaceRenderer *renderer_;
+    std::unique_ptr<WorkspaceController> ownedWorkspace_;
+    WorkspaceController *workspace_;
     QNetworkAccessManager *network_;
     QString configurationError_;
 };

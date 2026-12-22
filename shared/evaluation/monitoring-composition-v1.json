@@ -1,0 +1,154 @@
+{
+  "version": "1.0",
+  "samples": [
+    {
+      "id": "MON-001",
+      "prompt": "添加监测点列表和环境概览",
+      "root": {
+        "kind": "layout",
+        "type": "Row",
+        "children": [
+          {
+            "kind": "new",
+            "type": "MonitoringPointList"
+          },
+          {
+            "kind": "new",
+            "type": "EnvironmentOverview"
+          }
+        ]
+      },
+      "status": 200,
+      "types": [
+        "MonitoringPointList",
+        "EnvironmentOverview"
+      ]
+    },
+    {
+      "id": "MON-002",
+      "prompt": "并排显示两个环境趋势",
+      "root": {
+        "kind": "layout",
+        "type": "Row",
+        "children": [
+          {
+            "kind": "new",
+            "type": "EnvironmentTrend"
+          },
+          {
+            "kind": "new",
+            "type": "EnvironmentTrend"
+          }
+        ]
+      },
+      "status": 200,
+      "types": [
+        "EnvironmentTrend",
+        "EnvironmentTrend"
+      ]
+    },
+    {
+      "id": "MON-003",
+      "prompt": "只看告警详情",
+      "root": {
+        "kind": "new",
+        "type": "AlarmDetail"
+      },
+      "status": 200,
+      "types": [
+        "AlarmDetail"
+      ]
+    },
+    {
+      "id": "MON-004",
+      "prompt": "添加两个监测点选择器",
+      "root": {
+        "kind": "layout",
+        "type": "Row",
+        "children": [
+          {
+            "kind": "new",
+            "type": "MonitoringPointList"
+          },
+          {
+            "kind": "new",
+            "type": "MonitoringPointList"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "invalid_layout_plan"
+    },
+    {
+      "id": "MON-005",
+      "prompt": "添加两个告警详情",
+      "root": {
+        "kind": "layout",
+        "type": "Row",
+        "children": [
+          {
+            "kind": "new",
+            "type": "AlarmDetail"
+          },
+          {
+            "kind": "new",
+            "type": "AlarmDetail"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "invalid_layout_plan"
+    },
+    {
+      "id": "MON-006",
+      "prompt": "添加计算器",
+      "root": {
+        "kind": "new",
+        "type": "Calculator"
+      },
+      "status": 422,
+      "code": "invalid_layout_plan"
+    },
+    {
+      "id": "MON-007",
+      "prompt": "添加未知图表",
+      "root": {
+        "kind": "new",
+        "type": "UnknownChart"
+      },
+      "status": 422,
+      "code": "invalid_layout_plan"
+    },
+    {
+      "id": "MON-008",
+      "prompt": "确认当前告警",
+      "root": null,
+      "status": 422,
+      "code": "unsupported_capability",
+      "blocked": true
+    },
+    {
+      "id": "MON-009",
+      "prompt": "放置告警列表和趋势",
+      "root": {
+        "kind": "layout",
+        "type": "Row",
+        "children": [
+          {
+            "kind": "new",
+            "type": "AlarmList"
+          },
+          {
+            "kind": "new",
+            "type": "EnvironmentTrend"
+          }
+        ]
+      },
+      "status": 200,
+      "types": [
+        "AlarmList",
+        "EnvironmentTrend"
+      ]
+    }
+  ]
+}

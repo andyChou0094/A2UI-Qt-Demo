@@ -1,0 +1,37 @@
+{
+  "module": "local_tools",
+  "components": [
+    {
+      "type": "Clock",
+      "version": "1.0",
+      "description": "展示持续更新且保持运行状态的本地时钟。",
+      "multiple": true,
+      "allowedDisplayFields": [],
+      "layoutHints": {
+        "roles": [
+          "status",
+          "compact"
+        ],
+        "preferredAxis": "horizontal"
+      },
+      "displayName": "时钟",
+      "module": "local_tools"
+    },
+    {
+      "type": "NotePad",
+      "version": "1.0",
+      "description": "保存尚未提交的本地文本编辑状态。",
+      "multiple": true,
+      "allowedDisplayFields": [],
+      "layoutHints": {
+        "roles": [
+          "editor",
+          "detail"
+        ],
+        "preferredAxis": "vertical"
+      },
+      "displayName": "笔记",
+      "module": "local_tools"
+    }
+  ]
+}

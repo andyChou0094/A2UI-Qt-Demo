@@ -1,3 +1,4 @@
+#include <QCoreApplication>
 #include "SurfaceDocumentClient.h"
 
 #include <QJsonDocument>
@@ -22,9 +23,9 @@ SurfaceDocumentClient::SurfaceDocumentClient(const CompositionClientConfig &conf
 bool SurfaceDocumentClient::isConfigured() const { return configurationError_.isEmpty(); }
 QString SurfaceDocumentClient::configurationError() const { return configurationError_; }
 
-bool SurfaceDocumentClient::importDocument(const QByteArray &document)
+bool SurfaceDocumentClient::importDocument(const QByteArray &document, WorkspaceController::Request token)
 {
-    return send(QStringLiteral("import"), QStringLiteral("/surface/import"), document, false);
+    return send(QStringLiteral("import"), QStringLiteral("/surface/import"), document, false, token);
 }
 
 bool SurfaceDocumentClient::exportDocument(const QByteArray &document)
@@ -32,13 +33,13 @@ bool SurfaceDocumentClient::exportDocument(const QByteArray &document)
     return send(QStringLiteral("export"), QStringLiteral("/surface/export"), document, false);
 }
 
-bool SurfaceDocumentClient::requestDefault()
+bool SurfaceDocumentClient::requestDefault(WorkspaceController::Request token)
 {
-    return send(QStringLiteral("default"), QStringLiteral("/surface/default"), QByteArray(), true);
+    return send(QStringLiteral("default"), QStringLiteral("/surface/default"), QByteArray(), true, token);
 }
 
 bool SurfaceDocumentClient::send(const QString &operation, const QString &path,
-                                 const QByteArray &body, bool useGet)
+                                 const QByteArray &body, bool useGet, WorkspaceController::Request token)
 {
     if (!isConfigured()) {
         fail(operation, QStringLiteral("configuration_error"), configurationError_);
@@ -49,9 +50,15 @@ bool SurfaceDocumentClient::send(const QString &operation, const QString &path,
     url.setQuery(QString());
     url.setFragment(QString());
     QNetworkRequest request(url);
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    const QByteArray digest = QCoreApplication::instance()->property("a2ui.catalogDigest").toByteArray();
+    if (!digest.isEmpty()) request.setRawHeader("X-A2UI-Catalog-Sha256", digest);
     QNetworkReply *reply = useGet ? network_->get(request) : network_->post(request, body);
+    reply->setProperty("a2uiIdentity", QVariant::fromValue(token.identity));
+    reply->setProperty("a2uiRevision", QVariant::fromValue(token.revision));
     reply->setProperty("a2uiOperation", operation);
+    if (operation == QStringLiteral("export")) reply->setProperty("requestedDocument", body);
     reply->setProperty("a2uiTimedOut", false);
     QTimer *timer = new QTimer(reply);
     timer->setSingleShot(true);
@@ -87,6 +94,14 @@ void SurfaceDocumentClient::handleFinished(QNetworkReply *reply)
         return;
     }
     if (operation == QStringLiteral("export")) {
+        QJsonParseError error;
+        const QJsonDocument actual = QJsonDocument::fromJson(bytes, &error);
+        const QJsonDocument expected = QJsonDocument::fromJson(reply->property("requestedDocument").toByteArray());
+        if (bytes.size() > 64 * 1024 || error.error != QJsonParseError::NoError
+            || !actual.isObject() || actual != expected) {
+            fail(operation, QStringLiteral("invalid_response"), QStringLiteral("Export does not match current Surface"));
+            return;
+        }
         QString fileName = QStringLiteral("surface-main.json");
         const QString disposition = QString::fromLatin1(reply->rawHeader("Content-Disposition"));
         const QRegularExpression expression(QStringLiteral("filename=\\\"?([^\\\";]+)"));
@@ -108,6 +123,8 @@ void SurfaceDocumentClient::handleFinished(QNetworkReply *reply)
     }
     const QByteArray surface = QJsonDocument(
         object.value(QStringLiteral("surface")).toObject()).toJson(QJsonDocument::Compact);
+    emit candidateReady(operation, surface, reply->property("a2uiIdentity").toULongLong(),
+                        reply->property("a2uiRevision").toULongLong());
     if (operation == QStringLiteral("import")) {
         emit importValidated(surface);
     } else {

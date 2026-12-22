@@ -108,6 +108,35 @@ def build_constrained_messages(user_instruction, current_surface, effective_cata
         "(the default). Width ratios use sibling weights, e.g. calculator weight 2 and history "
         "weight 1 inside a Row. At most 32 nodes and depth 8."
     )
+    types = [item["type"] for item in effective_catalog.get("components", [])]
+    if not {"Calculator", "CalculationHistory"}.issubset(types):
+        # Keep the historical prompt when those types are enabled. Other profiles
+        # get examples derived from their own enabled types and instance constraints.
+        examples = [item for item in effective_catalog.get("components", []) if item.get("multiple")]
+        children = [{"kind": "new", "type": item["type"]} for item in examples[:1]]
+        if children:
+            children.append(dict(children[0]))
+        example = json.dumps({"decision": "allow", "intentKind": "layout",
+            "capabilities": ["component.add-remove"], "version": "0.1",
+            "root": {"kind": "layout", "type": "Column", "children": children}})
+        start = system.index(" Example, adding two independent")
+        end = system.index("For unclear positions", start)
+        system = system[:start] + ". Example using the enabled Catalog:\n" + example + "\n" + system[end:]
+        start = system.index(" Example with current business")
+        end = system.index("A greeting plus layout request", start)
+        system = system[:start] + "\n" + system[end:]
+        start = system.index("- Existing business leaves")
+        end = system.index("Both business kinds", start)
+        system = (system[:start] + '- Existing leaves use {"kind":"existing"} with id and the exact enabled type from currentSurface. '
+                  'New leaves use {"kind":"new"} and an enabled type; they never carry id. '
+                  "Preserve existing IDs unless removal is requested. Respect effectiveCatalog instance limits. "
+                  + system[end:])
+        system = system.replace("rearrange the calculator", "rearrange a registered component")
+        system = system.replace("只把计算器放左边", "只把现有组件放左边")
+        system = system.replace("历史那个放旁边", "那个组件放旁边")
+        system = system.replace("calculator weight 2 and history", "one component weight 2 and another")
+    if not types:
+        system += " No business types are enabled. Only empty layout containers are available."
     context = {
         "instruction": user_instruction,
         "currentSurface": current_surface,

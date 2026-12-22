@@ -1,0 +1,25 @@
+{
+  "module": "inspection_example",
+  "components": [
+    {
+      "type": "InspectionInput",
+      "version": "1.0",
+      "displayName": "检查记录输入",
+      "module": "inspection_example",
+      "description": "编辑本地检查说明。",
+      "multiple": true,
+      "allowedDisplayFields": [],
+      "layoutHints": {"roles": ["input"], "preferredAxis": "either"}
+    },
+    {
+      "type": "LegacyInspectionPanel",
+      "version": "1.0",
+      "displayName": "遗留检查面板",
+      "module": "inspection_example",
+      "description": "查看遗留检查面板并保留局部输入。",
+      "multiple": false,
+      "allowedDisplayFields": [],
+      "layoutHints": {"roles": ["detail"], "preferredAxis": "vertical"}
+    }
+  ]
+}

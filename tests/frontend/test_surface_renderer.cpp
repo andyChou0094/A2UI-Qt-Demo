@@ -9,6 +9,7 @@
 #include <QPointer>
 #include <QSizePolicy>
 #include <QtTest>
+#include <QThread>
 
 namespace {
 
@@ -195,6 +196,33 @@ private slots:
         QWidget *newWidget = node(renderer.activeSurface(), QStringLiteral("calculator-main"));
         QVERIFY(newWidget);
         QCOMPARE(newWidget->property("a2uiNodeType").toString(), QStringLiteral("Clock"));
+    }
+
+    void handlesDestroyedLegacyLeafAndRejectsWorkerThreadApplication()
+    {
+        QWidget host;
+        a2ui::WidgetRegistry registry = createRegistry();
+        a2ui::SurfaceRenderer renderer(&host, &registry);
+        const QByteArray surface = readFile(fixturePath("valid", "top-bottom.json"));
+        QVERIFY(renderer.apply(surface).applied);
+        QPointer<QWidget> originalHistory(node(renderer.activeSurface(), "history-main"));
+        QPointer<QWidget> originalCalculator(node(renderer.activeSurface(), "calculator-main"));
+        QVERIFY(originalHistory && originalCalculator);
+        delete originalHistory.data();
+        QVERIFY(originalHistory.isNull());
+        a2ui::SurfaceApplyResult workerResult;
+        struct Worker : QThread {
+            std::function<void()> work;
+            void run() override { work(); }
+        } worker;
+        worker.work = [&]() { workerResult = renderer.apply(surface); };
+        worker.start();
+        QVERIFY(worker.wait(3000));
+        QVERIFY(!workerResult.applied);
+        const auto recreated = renderer.apply(surface);
+        QVERIFY(recreated.applied);
+        QCOMPARE(node(renderer.activeSurface(), "calculator-main"), originalCalculator.data());
+        QVERIFY(node(renderer.activeSurface(), "history-main"));
     }
 
     void constructionFailureRollsBackStagedResourcesAndActiveTree()

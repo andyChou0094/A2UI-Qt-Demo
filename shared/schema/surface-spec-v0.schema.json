@@ -3,7 +3,12 @@
   "$id": "https://a2ui.local/schema/surface-spec-v0.schema.json",
   "title": "Qt UI Composition Protocol v0 SurfaceSpec",
   "x-rendererSemantics": {
-    "gapLogicalPixels": {"none": 0, "small": 4, "medium": 8, "large": 16},
+    "gapLogicalPixels": {
+      "none": 0,
+      "small": 4,
+      "medium": 8,
+      "large": 16
+    },
     "containerMargin": 0,
     "stretchPreservesLeafSizePolicy": true
   },
@@ -23,15 +28,28 @@
   },
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "surfaceId", "root", "nodes"],
+  "required": [
+    "version",
+    "surfaceId",
+    "root",
+    "nodes"
+  ],
   "properties": {
-    "version": {"const": "0.1"},
-    "surfaceId": {"const": "main"},
-    "root": {"$ref": "#/$defs/nodeId"},
+    "version": {
+      "const": "0.1"
+    },
+    "surfaceId": {
+      "const": "main"
+    },
+    "root": {
+      "$ref": "#/$defs/nodeId"
+    },
     "nodes": {
       "type": "array",
       "maxItems": 32,
-      "items": {"$ref": "#/$defs/node"}
+      "items": {
+        "$ref": "#/$defs/node"
+      }
     }
   },
   "$defs": {
@@ -48,46 +66,100 @@
     "layoutNode": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "type", "children"],
+      "required": [
+        "id",
+        "type",
+        "children"
+      ],
       "properties": {
-        "id": {"$ref": "#/$defs/nodeId"},
-        "type": {"enum": ["Row", "Column"]},
+        "id": {
+          "$ref": "#/$defs/nodeId"
+        },
+        "type": {
+          "enum": [
+            "Row",
+            "Column"
+          ]
+        },
         "children": {
           "type": "array",
           "maxItems": 32,
-          "items": {"$ref": "#/$defs/nodeId"}
+          "items": {
+            "$ref": "#/$defs/nodeId"
+          }
         },
         "gap": {
-          "enum": ["none", "small", "medium", "large"],
+          "enum": [
+            "none",
+            "small",
+            "medium",
+            "large"
+          ],
           "default": "medium"
         },
         "align": {
-          "enum": ["start", "center", "end", "stretch"],
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
           "default": "stretch"
         },
         "justify": {
-          "enum": ["start", "center", "end", "spaceBetween", "spaceAround", "spaceEvenly"],
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "spaceBetween",
+            "spaceAround",
+            "spaceEvenly"
+          ],
           "default": "start"
         },
-        "weight": {"$ref": "#/$defs/weight"}
+        "weight": {
+          "$ref": "#/$defs/weight"
+        }
       }
     },
     "businessNode": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "type"],
+      "required": [
+        "id",
+        "type"
+      ],
       "properties": {
-        "id": {"$ref": "#/$defs/nodeId"},
-        "type": {
-          "enum": ["Calculator", "CalculationHistory", "CalculationStats", "Clock", "NotePad"]
+        "id": {
+          "$ref": "#/$defs/nodeId"
         },
-        "weight": {"$ref": "#/$defs/weight"}
+        "type": {
+          "enum": [
+            "AlarmDetail",
+            "AlarmList",
+            "CalculationHistory",
+            "CalculationStats",
+            "Calculator",
+            "Clock",
+            "EnvironmentOverview",
+            "EnvironmentTrend",
+            "MonitoringPointList",
+            "NotePad"
+          ]
+        },
+        "weight": {
+          "$ref": "#/$defs/weight"
+        }
       }
     },
     "node": {
       "oneOf": [
-        {"$ref": "#/$defs/layoutNode"},
-        {"$ref": "#/$defs/businessNode"}
+        {
+          "$ref": "#/$defs/layoutNode"
+        },
+        {
+          "$ref": "#/$defs/businessNode"
+        }
       ]
     }
   }

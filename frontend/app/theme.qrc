@@ -2,5 +2,11 @@
   <qresource prefix="/a2ui">
     <file>theme.qss</file>
     <file alias="default-surface.json">../../shared/default-surface.json</file>
+    <file alias="presets/legacy.json">../../shared/layout-presets/legacy.json</file>
+    <file alias="presets/calculation.json">../../shared/layout-presets/calculation.json</file>
+    <file alias="presets/local_tools.json">../../shared/layout-presets/local_tools.json</file>
+    <file alias="presets/monitoring.json">../../shared/layout-presets/monitoring.json</file>
+    <file alias="presets/mixed.json">../../shared/layout-presets/mixed.json</file>
+    <file alias="presets/empty.json">../../shared/layout-presets/empty.json</file>
   </qresource>
 </RCC>

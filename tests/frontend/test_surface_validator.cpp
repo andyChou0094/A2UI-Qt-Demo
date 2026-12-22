@@ -67,7 +67,7 @@ private slots:
 
     void enforcesConfiguredMultiplicity()
     {
-        QMap<QString, bool> catalog = a2ui::SurfaceValidator::demoCatalog();
+        QMap<QString, bool> catalog = a2ui::SurfaceValidator::defaultCatalogMultiplicity();
         catalog[QStringLiteral("Calculator")] = false;
         const a2ui::SurfaceValidator validator(catalog);
         const QString path = a2ui_test::path(

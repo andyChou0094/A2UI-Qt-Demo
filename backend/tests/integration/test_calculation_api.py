@@ -4,7 +4,7 @@ import unittest
 
 try:
     from fastapi.testclient import TestClient
-    from backend.mock_business_api.app import create_business_app
+    from backend.business.calculation.app import create_business_app
 except ImportError:
     TestClient = None
     create_business_app = None

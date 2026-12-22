@@ -92,13 +92,30 @@ CompositionClient::CompositionClient(const CompositionClientConfig &config,
                                      QObject *parent)
     : QObject(parent),
       config_(config),
-      renderer_(renderer),
+      ownedWorkspace_(renderer ? new WorkspaceController(renderer) : nullptr),
+      workspace_(ownedWorkspace_.get()),
       network_(new QNetworkAccessManager(this))
 {
     config_.validate(&configurationError_);
-    if (!renderer_ && configurationError_.isEmpty()) {
+    if (!workspace_ && configurationError_.isEmpty()) {
         configurationError_ = QStringLiteral("Composition renderer is unavailable");
     }
+    connect(this, &CompositionClient::compositionCandidate, this,
+            [this](const QByteArray &surface, const QString &notice, quint64 identity, quint64 revision) {
+        QElapsedTimer timer;
+        timer.start();
+        const auto result = workspace_->submit(surface, QStringLiteral("模型"), {identity, revision});
+        reportCandidateResult(surface, notice, result, timer.elapsed());
+    });
+}
+
+CompositionClient::CompositionClient(const CompositionClientConfig &config,
+                                     WorkspaceController &workspace,
+                                     QObject *parent)
+    : QObject(parent), config_(config), workspace_(&workspace),
+      network_(new QNetworkAccessManager(this))
+{
+    config_.validate(&configurationError_);
 }
 
 bool CompositionClient::isConfigured() const
@@ -133,8 +150,14 @@ bool CompositionClient::compose(const QString &prompt, const QByteArray &current
     body.insert(QStringLiteral("prompt"), prompt);
     body.insert(QStringLiteral("currentSurface"), current.object());
     QNetworkRequest request(endpoint());
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    const QByteArray digest = QCoreApplication::instance()->property("a2ui.catalogDigest").toByteArray();
+    if (!digest.isEmpty()) request.setRawHeader("X-A2UI-Catalog-Sha256", digest);
     QNetworkReply *reply = network_->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact));
+    const WorkspaceController::Request token = workspace_->beginRequest();
+    reply->setProperty("a2uiIdentity", QVariant::fromValue(token.identity));
+    reply->setProperty("a2uiRevision", QVariant::fromValue(token.revision));
     reply->setProperty("a2uiTimedOut", false);
     QTimer *timer = new QTimer(reply);
     timer->setSingleShot(true);
@@ -162,6 +185,12 @@ QUrl CompositionClient::endpoint() const
 
 void CompositionClient::handleFinished(QNetworkReply *reply)
 {
+    const WorkspaceController::Request token = {reply->property("a2uiIdentity").toULongLong(),
+        reply->property("a2uiRevision").toULongLong()};
+    if (!workspace_->isCurrent(token)) {
+        fail(QStringLiteral("stale_layout"), QStringLiteral("布局请求已过期"));
+        return;
+    }
     if (reply->property("a2uiTimedOut").toBool()) {
         fail(QStringLiteral("timeout"), QStringLiteral("Composition request timed out"));
         return;
@@ -203,10 +232,13 @@ void CompositionClient::handleFinished(QNetworkReply *reply)
     }
     const QByteArray surface = QJsonDocument(
         object.value(QStringLiteral("surface")).toObject()).toJson(QJsonDocument::Compact);
-    QElapsedTimer applyTimer;
-    applyTimer.start();
-    const SurfaceApplyResult result = renderer_->apply(surface);
-    emit surfaceApplyFinished(result.applied, applyTimer.elapsed());
+    emit compositionCandidate(surface, noticeCode, token.identity, token.revision);
+}
+
+void CompositionClient::reportCandidateResult(const QByteArray &surface, const QString &noticeCode,
+                                              const SurfaceApplyResult &result, qint64 elapsed)
+{
+    emit surfaceApplyFinished(result.applied, elapsed);
     if (!result.applied) {
         fail(QStringLiteral("invalid_surface"), result.diagnostics.join(QStringLiteral("; ")));
         return;

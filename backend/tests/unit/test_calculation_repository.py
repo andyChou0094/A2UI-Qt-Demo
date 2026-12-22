@@ -2,7 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from backend.mock_business_api.repository import CalculationRepository
+from backend.business.calculation.repository import CalculationRepository
 
 
 class CalculationRepositoryTest(unittest.TestCase):

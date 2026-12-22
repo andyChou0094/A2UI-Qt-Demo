@@ -16,6 +16,7 @@ qt_pid=""
 qt_start=""
 runtime_tmp=""
 venv_tmp=""
+asset_tmp=""
 provider_config="${A2UI_PROVIDER_CONFIG:-${REPO_ROOT}/config/provider.local.env}"
 config_endpoint=""
 config_model=""
@@ -35,6 +36,7 @@ info() { printf '• %s\n' "$*"; }
 cleanup_preflight_temps() {
     [[ -z "$runtime_tmp" || ! -d "$runtime_tmp" ]] || rm -rf -- "$runtime_tmp"
     [[ -z "$venv_tmp" || ! -d "$venv_tmp" ]] || rm -rf -- "$venv_tmp"
+    [[ -z "$asset_tmp" || ! -d "$asset_tmp" ]] || rm -rf -- "$asset_tmp"
 }
 trap cleanup_preflight_temps EXIT
 
@@ -133,11 +135,13 @@ check_build_freshness() {
     local freshness_inputs=(
         "${REPO_ROOT}/frontend/app"
         "${REPO_ROOT}/frontend/composition"
-        "${REPO_ROOT}/frontend/widgets"
+        "${REPO_ROOT}/frontend/component_registry"
+        "${REPO_ROOT}/frontend/features"
+        "${REPO_ROOT}/shared/catalog/component-catalog.json"
+        "${REPO_ROOT}/shared/layout-presets"
         "${REPO_ROOT}/shared/default-surface.json"
         "${REPO_ROOT}/CMakeLists.txt"
         "${REPO_ROOT}/frontend/CMakeLists.txt"
-        "${REPO_ROOT}/frontend/services/CMakeLists.txt"
         "${REPO_ROOT}/cmake/A2uiBuildPolicy.cmake"
     )
     for input in "${freshness_inputs[@]}"; do
@@ -294,6 +298,23 @@ if [[ "${A2UI_PROBE_FONT:-}" != ok ]]; then
 fi
 port_is_free || die "回环端口 127.0.0.1:${port} 已被外部进程占用；不会终止该进程。"
 
+profile="${A2UI_WIDGET_PROFILE:-default}"
+[[ "$profile" =~ ^[a-z][a-z0-9_]*$ ]] || die "组件 profile 名称无效"
+if [[ -z "${A2UI_BACKEND_LAUNCHER:-}" ]]; then
+    if [[ "$profile" == default ]]; then
+        asset_root="${REPO_ROOT}/shared"
+        "$venv_python" "${REPO_ROOT}/scripts/generate_widget_assets.py" --check \
+            || die "默认 Catalog 或 Schema 生成物无效"
+    else
+        asset_tmp="$(mktemp -d "${xdg_state}/widget-assets.XXXXXX")"
+        asset_root="$asset_tmp"
+        "$venv_python" "${REPO_ROOT}/scripts/generate_widget_assets.py" --profile "$profile" --output "$asset_root" \
+            || die "组件 profile 无效"
+    fi
+    export A2UI_CATALOG_PATH="$asset_root/catalog/component-catalog.json"
+    export A2UI_DEFAULT_SURFACE_PATH="$asset_root/default-surface.json"
+fi
+
 export A2UI_RUNTIME_CACHE="$runtime_root"
 info "预检通过：GCC ${compiler_version} / Qt ${QT_VERSION} / ICU ${ICU_VERSION} / xcb / Linux Python"
 if ((preflight_only)); then exit 0; fi
@@ -313,6 +334,7 @@ cleanup() {
     stop_owned "$qt_pid" "$qt_start"
     stop_owned "$backend_pid" "$backend_start"
     [[ -z "$runtime_tmp" || ! -d "$runtime_tmp" ]] || rm -rf -- "$runtime_tmp"
+    [[ -z "$asset_tmp" || ! -d "$asset_tmp" ]] || rm -rf -- "$asset_tmp"
     for _ in {1..30}; do
         port_is_listening || break
         sleep 0.1
@@ -346,10 +368,16 @@ backend_start="$(process_start "$backend_pid")"
 healthy=0
 for _ in {1..100}; do
     if "$venv_python" - "$child_api/health" <<'PY' >/dev/null 2>&1
-import json, sys
+import hashlib, json, os, sys
+from pathlib import Path
 from urllib.request import urlopen
 with urlopen(sys.argv[1], timeout=.3) as response:
-    assert json.load(response)["status"] == "ok"
+    health = json.load(response)
+    assert health["status"] == "ok"
+    if not os.environ.get("A2UI_BACKEND_LAUNCHER"):
+        path = Path(os.environ["A2UI_CATALOG_PATH"])
+        assert health["catalogSha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+        assert health["modules"] == json.loads(path.read_bytes())["modules"]
 PY
     then healthy=1; break; fi
     owned_process "$backend_pid" "$backend_start" || break

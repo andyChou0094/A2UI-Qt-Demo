@@ -1,7 +1,10 @@
 #include "HostShell.h"
 #include "CompositionClient.h"
 #include "DemoWidgetRegistration.h"
-#include "DemoWidgets.h"
+#include "CalculationWidgets.h"
+#include "LocalToolWidgets.h"
+#include "MonitoringRegistration.h"
+#include "MonitoringService.h"
 #include "Theme.h"
 #include "WidgetRegistry.h"
 
@@ -188,8 +191,19 @@ private slots:
             qApp->setProperty("a2ui.compositionApiTimeoutMs", 3000);
             replyToComposition(server, sample.value("httpStatus").toInt(), response);
             a2ui::WidgetRegistry registry;
-            QVERIFY(a2ui::registerDemoWidgetFactories(registry));
-            a2ui::HostShell shell(registry);
+            const bool monitoringProfile = qgetenv("A2UI_REPLAY_PROFILE") == QByteArrayLiteral("monitoring");
+            a2ui::MonitoringService monitoring(QUrl("http://127.0.0.1:1"));
+            QMap<QString, bool> types;
+            if (monitoringProfile) {
+                QVERIFY(a2ui::registerMonitoringWidgets(registry, &monitoring, nullptr));
+                for (const QString &type : registry.types())
+                    types.insert(type, type != QStringLiteral("MonitoringPointList") &&
+                                       type != QStringLiteral("AlarmDetail"));
+            } else {
+                QVERIFY(a2ui::registerDemoWidgetFactories(registry));
+                for (const QString &type : registry.types()) types.insert(type, true);
+            }
+            a2ui::HostShell shell(registry, a2ui::SurfaceValidator(types));
             shell.resize(900, 700);
             shell.show();
             QVERIFY(shell.applySurface(current).applied);
@@ -266,7 +280,7 @@ private slots:
                     QVERIFY(notice.isEmpty());
                     if (code == "invalid_layout_plan") {
                         QVERIFY(shell.statusPanel()->toPlainText().contains(QStringLiteral("本次未生成可用布局")));
-                        QVERIFY(shell.statusPanel()->toPlainText().contains(QStringLiteral("Calculator")));
+                        QVERIFY(shell.statusPanel()->toPlainText().contains(QStringLiteral("已注册组件")));
                     }
                 } else {
                     QCOMPARE(noticeCode, code);

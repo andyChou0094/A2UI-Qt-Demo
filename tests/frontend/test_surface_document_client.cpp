@@ -97,7 +97,7 @@ private slots:
         QTcpServer server;
         QVERIFY(server.listen(QHostAddress::LocalHost));
         QByteArray captured;
-        const QByteArray canonical = QByteArrayLiteral("{\n  \"surfaceId\": \"main\"\n}\n");
+        const QByteArray canonical = QJsonDocument::fromJson(kSurface).toJson(QJsonDocument::Indented);
         replyOnce(&server, canonical, 200,
                   QByteArrayLiteral("Content-Disposition: attachment; filename=\"surface-main.json\"\r\n"),
                   &captured);
@@ -108,6 +108,21 @@ private slots:
         QCOMPARE(ready.at(0).at(0).toByteArray(), canonical);
         QCOMPARE(ready.at(0).at(1).toString(), QStringLiteral("surface-main.json"));
         QVERIFY(captured.startsWith("POST /surface/export HTTP/1.1"));
+    }
+
+    void rejectsAChangedExportEvenWhenHttpSucceeds()
+    {
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        QByteArray captured;
+        replyOnce(&server, QByteArrayLiteral("{}"), 200, QByteArray(), &captured);
+        a2ui::SurfaceDocumentClient client(configFor(server));
+        QSignalSpy ready(&client, SIGNAL(exportReady(QByteArray,QString)));
+        QSignalSpy failed(&client, SIGNAL(documentFailed(QString,QString,QString)));
+        QVERIFY(client.exportDocument(kSurface));
+        QVERIFY(failed.wait(1000));
+        QCOMPARE(ready.count(), 0);
+        QCOMPARE(failed.at(0).at(1).toString(), QStringLiteral("invalid_response"));
     }
 
     void networkFailureIsReportedWithoutAFalseSuccess()

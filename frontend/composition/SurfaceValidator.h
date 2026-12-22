@@ -27,13 +27,13 @@ public:
         int maximumDepth;
     };
 
-    explicit SurfaceValidator(const QMap<QString, bool> &catalogMultiplicity = demoCatalog(),
+    explicit SurfaceValidator(const QMap<QString, bool> &catalogMultiplicity = defaultCatalogMultiplicity(),
                               const Limits &limits = Limits());
 
     SurfaceValidationResult validate(const QByteArray &json) const;
     SurfaceValidationResult validate(const QJsonDocument &document) const;
 
-    static QMap<QString, bool> demoCatalog();
+    static QMap<QString, bool> defaultCatalogMultiplicity();
 
 private:
     QMap<QString, bool> catalogMultiplicity_;

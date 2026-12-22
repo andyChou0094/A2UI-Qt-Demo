@@ -2,6 +2,9 @@
 
 #include <QtTest>
 #include <QLabel>
+#include <QPointer>
+#include <QVBoxLayout>
+#include <QLineEdit>
 #include <QWidget>
 
 class WidgetRegistryTest : public QObject
@@ -53,6 +56,22 @@ private slots:
         QVERIFY(!registry.create(QStringLiteral("WrongParent"), &parent));
     }
 
+    void rejectsBorrowedInstancesWithoutDeletingThem()
+    {
+        QWidget originalParent;
+        QPointer<QWidget> original(new QWidget(&originalParent));
+        QWidget target;
+        a2ui::WidgetRegistry registry;
+        QVERIFY(registry.registerFactory("Borrowed", [&original](QWidget *) { return original.data(); }));
+        QVERIFY(registry.registerFactory("Owner", [](QWidget *parent) { return parent; }));
+        QVERIFY(!registry.create("Borrowed", &target));
+        QVERIFY(original);
+        QCOMPARE(original->parentWidget(), &originalParent);
+        QVERIFY(!registry.create("Owner", &target));
+        QVERIFY(!registry.registerFactory("Row", [](QWidget *parent) { return new QWidget(parent); }));
+        QVERIFY(!registry.registerFactory("Wrong type", [](QWidget *parent) { return new QWidget(parent); }));
+    }
+
     void recordsProjectMaintainedAdapterWithoutInspectingChildren()
     {
         a2ui::WidgetRegistry registry;
@@ -60,7 +79,11 @@ private slots:
             QStringLiteral("LegacyReport"),
             [](QWidget *parent) {
                 QWidget *adapter = new QWidget(parent);
-                new QLabel(QStringLiteral("legacy internals"), adapter);
+                auto *layout = new QVBoxLayout(adapter);
+                auto *legacy = new QLineEdit(QStringLiteral("legacy internals"), adapter);
+                legacy->setObjectName(QStringLiteral("legacyInput"));
+                layout->addWidget(legacy);
+                adapter->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
                 return adapter;
             }));
 
@@ -79,6 +102,12 @@ private slots:
         QCOMPARE(adapter->size(), QSize(320, 180));
         adapter->setParent(&secondParent);
         QCOMPARE(adapter->parentWidget(), &secondParent);
+        QCOMPARE(adapter->sizePolicy().verticalPolicy(), QSizePolicy::Fixed);
+        QCOMPARE(adapter->findChild<QLineEdit *>(QStringLiteral("legacyInput"))->text(),
+                 QStringLiteral("legacy internals"));
+        QPointer<QWidget> lifetime(adapter);
+        delete adapter;
+        QVERIFY(lifetime.isNull());
     }
 };
 

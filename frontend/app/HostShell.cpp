@@ -5,6 +5,8 @@
 #include "SurfaceRenderer.h"
 
 #include <QFile>
+#include <QApplication>
+#include <QElapsedTimer>
 #include <QFileDialog>
 #include <QHBoxLayout>
 #include <QJsonArray>
@@ -41,13 +43,19 @@ QString chineseDiagnostic(const QString &code, const QString &message)
             .arg(capability);
     }
     if (message.startsWith(QStringLiteral("No usable layout was generated"))) {
-        return QStringLiteral("本次未生成可用布局，当前页面已保留；请指定 Calculator（计算器）、CalculationHistory（计算历史）等已注册组件及具体布局方向后重试。");
+        return QStringLiteral("本次未生成可用布局，当前页面已保留；请指定已注册组件及具体布局方向后重试。");
+    }
+    if (code == QStringLiteral("catalog_mismatch")) {
+        return QStringLiteral("前后端组件 Catalog 不一致，请重新检查启用配置。");
+    }
+    if (code == QStringLiteral("stale_layout")) {
+        return QStringLiteral("布局请求已过期，当前有效页面已保留。");
     }
     if (code == QStringLiteral("unsupported_layout")) {
         return QStringLiteral("当前宿主只支持 Row 与 Column 以及受控的间距、对齐和宽度比例；Grid、Dock、Splitter、Wrap、Overlay 与响应式布局暂不支持，已保留最后有效界面。");
     }
     if (code == QStringLiteral("unknown_component")) {
-        return QStringLiteral("请求包含未注册组件，请选择计算器、计算历史、统计、时钟或笔记。当前页面已保留。");
+        return QStringLiteral("请求包含未注册组件，请选择当前已注册组件。当前页面已保留。");
     }
     if (code == QStringLiteral("non_layout_request")) {
         return QStringLiteral("当前入口用于排列和增删业务组件，请描述想调整的组件及位置。");
@@ -85,7 +93,11 @@ QString chineseDiagnostic(const QString &code, const QString &message)
 
 QByteArray defaultSurfaceResource()
 {
-    QFile file(QStringLiteral(":/a2ui/default-surface.json"));
+    const QString configured = qEnvironmentVariable("A2UI_DEFAULT_SURFACE_PATH");
+    const QString preset = qApp->property("a2ui.defaultPreset").toString();
+    const QString resource = preset.isEmpty() ? QStringLiteral(":/a2ui/default-surface.json")
+        : QStringLiteral(":/a2ui/presets/%1.json").arg(preset);
+    QFile file(configured.isEmpty() ? resource : configured);
     return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
 }
 
@@ -94,6 +106,10 @@ QByteArray defaultSurfaceResource()
 namespace a2ui {
 
 HostShell::HostShell(const WidgetRegistry &registry, QWidget *parent)
+    : HostShell(registry, SurfaceValidator(), parent)
+{}
+
+HostShell::HostShell(const WidgetRegistry &registry, const SurfaceValidator &validator, QWidget *parent)
     : QWidget(parent),
       statusSummary_(new QLabel(QStringLiteral("等待首次有效 Surface"), this)),
       diagnosticsToggle_(new QPushButton(QStringLiteral("展开诊断详情"), this)),
@@ -113,8 +129,8 @@ HostShell::HostShell(const WidgetRegistry &registry, QWidget *parent)
       surfaceDocumentClient_(0)
 {
     setObjectName(QStringLiteral("hostShell"));
-    setWindowTitle(QStringLiteral("受控界面工作台"));
-    promptInput_->setPlaceholderText(QStringLiteral("例如：将计算器和历史记录左右排列"));
+    setWindowTitle(QStringLiteral("A2UI 动态工作台"));
+    promptInput_->setPlaceholderText(QStringLiteral("描述组件的增删与排列"));
     promptInput_->setObjectName(QStringLiteral("promptInput"));
     composeButton_->setObjectName(QStringLiteral("composeButton"));
     importButton_->setObjectName(QStringLiteral("importSurfaceButton"));
@@ -141,7 +157,7 @@ HostShell::HostShell(const WidgetRegistry &registry, QWidget *parent)
 
     QWidget *control = new QWidget(workspaceSplitter_);
     control->setObjectName(QStringLiteral("workspaceControlPane"));
-    QLabel *title = new QLabel(QStringLiteral("受控界面工作台"), control);
+    QLabel *title = new QLabel(QStringLiteral("A2UI 动态工作台"), control);
     title->setObjectName(QStringLiteral("workspaceTitle"));
     QLabel *description = new QLabel(
         QStringLiteral("编排、校验与管理当前 SurfaceSpec"), control);
@@ -180,10 +196,11 @@ HostShell::HostShell(const WidgetRegistry &registry, QWidget *parent)
     outer->setContentsMargins(0, 0, 0, 0);
     outer->addWidget(workspaceSplitter_);
 
-    renderer_ = new SurfaceRenderer(surfaceHost_, &registry);
+    renderer_ = new SurfaceRenderer(surfaceHost_, &registry, validator);
+    workspace_ = new WorkspaceController(renderer_);
     surfaceHost_->layout()->setSizeConstraint(QLayout::SetMinAndMaxSize);
     const CompositionClientConfig config = CompositionClientConfig::fromApplication();
-    compositionClient_ = new CompositionClient(config, renderer_, this);
+    compositionClient_ = new CompositionClient(config, *workspace_, this);
     surfaceDocumentClient_ = new SurfaceDocumentClient(config, this);
 
     connect(diagnosticsToggle_, &QPushButton::toggled, this, [this](bool expanded) {
@@ -192,7 +209,8 @@ HostShell::HostShell(const WidgetRegistry &registry, QWidget *parent)
             ? QStringLiteral("折叠诊断详情") : QStringLiteral("展开诊断详情"));
     });
     connect(composeButton_, &QPushButton::clicked, this, [this]() {
-        if (currentSurfaceJson_.isEmpty()) {
+        if (operationPending_) return;
+        if (workspace_->currentSurface().isEmpty()) {
             setConsoleState(QStringLiteral("error"), QStringLiteral("无法请求"));
             appendDiagnostic(QStringLiteral("请先应用一个初始界面。"),
                              QStringLiteral("missing_initial_surface"),
@@ -201,19 +219,24 @@ HostShell::HostShell(const WidgetRegistry &registry, QWidget *parent)
         }
         setConsoleState(QStringLiteral("busy"), QStringLiteral("请求中…"));
         setDocumentButtonsEnabled(false);
-        composeButton_->setEnabled(false);
-        if (!compositionClient_->compose(promptInput_->text(), currentSurfaceJson_)) {
+        if (!compositionClient_->compose(promptInput_->text(), workspace_->currentSurface())) {
             setDocumentButtonsEnabled(true);
-            composeButton_->setEnabled(true);
         }
+    });
+    connect(compositionClient_, &CompositionClient::compositionCandidate, this,
+            [this](const QByteArray &surface, const QString &notice, quint64 identity, quint64 revision) {
+        QElapsedTimer timer;
+        timer.start();
+        const SurfaceApplyResult result = workspace_->submit(surface, QStringLiteral("模型"),
+                                                              {identity, revision});
+        compositionClient_->reportCandidateResult(surface, notice, result, timer.elapsed());
     });
     connect(compositionClient_, &CompositionClient::compositionApplied,
             this, [this](const QByteArray &surfaceJson) {
-        currentSurfaceJson_ = surfaceJson;
+
         updateSurfaceMetadata(surfaceJson, QStringLiteral("模型"), QStringLiteral("已应用"));
         setConsoleState(QStringLiteral("success"), QStringLiteral("编排成功"));
         setDocumentButtonsEnabled(true);
-        composeButton_->setEnabled(true);
         appendDiagnostic(QStringLiteral("编排目标已校验并应用。"), QString(), QString());
     });
     connect(compositionClient_, &CompositionClient::compositionNotice,
@@ -225,18 +248,33 @@ HostShell::HostShell(const WidgetRegistry &registry, QWidget *parent)
     });
     connect(compositionClient_, &CompositionClient::compositionFailed,
             this, [this](const QString &code, const QString &message) {
-        setConsoleState(QStringLiteral("error"), QStringLiteral("编排失败"));
         setDocumentButtonsEnabled(true);
-        composeButton_->setEnabled(true);
+        if (code == QStringLiteral("stale_layout")) {
+            appendDiagnostic(chineseDiagnostic(code, message), code, message, false);
+            return;
+        }
+        setConsoleState(QStringLiteral("error"), QStringLiteral("编排失败"));
         appendDiagnostic(chineseDiagnostic(code, message), code, message);
     });
-    connect(surfaceDocumentClient_, &SurfaceDocumentClient::importValidated,
-            this, [this](const QByteArray &surfaceJson) {
-        applySurfaceWithSource(surfaceJson, QStringLiteral("导入"), QStringLiteral("导入成功"));
+    connect(surfaceDocumentClient_, &SurfaceDocumentClient::candidateReady, this,
+            [this](const QString &operation, const QByteArray &surfaceJson, quint64 identity, quint64 revision) {
+        if (workspace_->isCurrent({identity, revision})) {
+            const bool importing = operation == QStringLiteral("import");
+            applySurfaceWithSource(surfaceJson, importing ? QStringLiteral("导入") : QStringLiteral("默认"),
+                                   importing ? QStringLiteral("导入成功") : QStringLiteral("已恢复默认"));
+        } else {
+            appendDiagnostic(QStringLiteral("文档请求已过期"), QStringLiteral("stale_layout"), QString(), false);
+        }
         setDocumentButtonsEnabled(true);
     });
     connect(surfaceDocumentClient_, &SurfaceDocumentClient::exportReady,
             this, [this](const QByteArray &bytes, const QString &) {
+        if (documentRevision_ != workspace_->revision()) {
+            pendingExportPath_.clear();
+            setDocumentButtonsEnabled(true);
+            appendDiagnostic(QStringLiteral("导出请求已过期"), QStringLiteral("stale_layout"), QString(), false);
+            return;
+        }
         QSaveFile file(pendingExportPath_);
         const bool opened = !pendingExportPath_.isEmpty() && file.open(QIODevice::WriteOnly);
         const bool written = opened && file.write(bytes) == bytes.size();
@@ -255,14 +293,14 @@ HostShell::HostShell(const WidgetRegistry &registry, QWidget *parent)
         }
         pendingExportPath_.clear();
     });
-    connect(surfaceDocumentClient_, &SurfaceDocumentClient::defaultReady,
-            this, [this](const QByteArray &surfaceJson) {
-        applySurfaceWithSource(surfaceJson, QStringLiteral("默认"), QStringLiteral("已恢复默认"));
-        setDocumentButtonsEnabled(true);
-    });
     connect(surfaceDocumentClient_, &SurfaceDocumentClient::documentFailed,
             this, [this](const QString &operation, const QString &code, const QString &message) {
         setDocumentButtonsEnabled(true);
+        if (documentRevision_ != workspace_->revision()) {
+            pendingExportPath_.clear();
+            appendDiagnostic(QStringLiteral("文档请求已过期"), QStringLiteral("stale_layout"), message, false);
+            return;
+        }
         setConsoleState(QStringLiteral("error"), operation == QStringLiteral("export")
                         ? QStringLiteral("导出失败") : QStringLiteral("文档操作失败"));
         appendDiagnostic(chineseDiagnostic(code, message), code, message);
@@ -299,7 +337,13 @@ HostShell::HostShell(const WidgetRegistry &registry, QWidget *parent)
     setTabOrder(restoreDefaultButton_, diagnosticsToggle_);
 }
 
-HostShell::~HostShell() { delete renderer_; }
+HostShell::~HostShell()
+{
+    delete compositionClient_;
+    delete surfaceDocumentClient_;
+    delete workspace_;
+    delete renderer_;
+}
 
 SurfaceApplyResult HostShell::applySurface(const QByteArray &surfaceJson)
 {
@@ -310,12 +354,12 @@ SurfaceApplyResult HostShell::applySurfaceWithSource(const QByteArray &surfaceJs
                                                      const QString &source,
                                                      const QString &successText)
 {
-    const SurfaceApplyResult result = renderer_->apply(surfaceJson);
+    const SurfaceApplyResult result = workspace_->apply(surfaceJson, source);
     if (result.applied) {
-        currentSurfaceJson_ = QJsonDocument::fromJson(surfaceJson).toJson(QJsonDocument::Compact);
-        updateSurfaceMetadata(currentSurfaceJson_, source, QStringLiteral("已应用"));
+
+        updateSurfaceMetadata(workspace_->currentSurface(), source, QStringLiteral("已应用"));
         setConsoleState(QStringLiteral("success"), successText);
-        exportButton_->setEnabled(true);
+        exportButton_->setEnabled(!operationPending_);
         appendDiagnostic(QStringLiteral("界面已成功应用。"), QString(), QString());
     } else {
         setConsoleState(QStringLiteral("error"), QStringLiteral("界面无效"));
@@ -328,20 +372,23 @@ SurfaceApplyResult HostShell::applySurfaceWithSource(const QByteArray &surfaceJs
 
 bool HostShell::importSurfaceDocument(const QByteArray &document)
 {
+    if (operationPending_ || !importButton_->isEnabled()) return false;
+    documentRevision_ = workspace_->revision();
     setConsoleState(QStringLiteral("busy"), QStringLiteral("正在校验导入…"));
     setDocumentButtonsEnabled(false);
-    return surfaceDocumentClient_->importDocument(document);
+    return surfaceDocumentClient_->importDocument(document, workspace_->beginRequest());
 }
 
 bool HostShell::exportCurrentSurface(const QString &targetPath)
 {
-    if (targetPath.isEmpty() || currentSurfaceJson_.isEmpty()) {
+    if (operationPending_ || !exportButton_->isEnabled() || targetPath.isEmpty() || workspace_->currentSurface().isEmpty()) {
         return false;
     }
     pendingExportPath_ = targetPath;
+    documentRevision_ = workspace_->revision();
     setConsoleState(QStringLiteral("busy"), QStringLiteral("正在复核导出…"));
     setDocumentButtonsEnabled(false);
-    return surfaceDocumentClient_->exportDocument(currentSurfaceJson_);
+    return surfaceDocumentClient_->exportDocument(workspace_->currentSurface());
 }
 
 bool HostShell::restoreDefaultSurface()
@@ -360,17 +407,19 @@ void HostShell::updateSurfaceMetadata(const QByteArray &surfaceJson,
                                       const QString &source, const QString &state)
 {
     const QJsonObject document = QJsonDocument::fromJson(surfaceJson).object();
-    surfaceMetadata_->setText(QStringLiteral("DYNAMIC SURFACE · %1 · %2 nodes · 来源：%3 · %4")
+    surfaceMetadata_->setText(QStringLiteral("布局 %1 · %2 个节点 · 来源：%3 · %4 · v%5")
         .arg(document.value(QStringLiteral("surfaceId")).toString())
         .arg(document.value(QStringLiteral("nodes")).toArray().size())
-        .arg(source, state));
+        .arg(source, state).arg(workspace_->revision()));
 }
 
 void HostShell::setDocumentButtonsEnabled(bool enabled)
 {
+    operationPending_ = !enabled;
+    composeButton_->setEnabled(enabled);
     importButton_->setEnabled(enabled);
     restoreDefaultButton_->setEnabled(enabled);
-    exportButton_->setEnabled(enabled && !currentSurfaceJson_.isEmpty());
+    exportButton_->setEnabled(enabled && !workspace_->currentSurface().isEmpty());
 }
 
 QLineEdit *HostShell::promptInput() const { return promptInput_; }
@@ -386,7 +435,7 @@ QPushButton *HostShell::exportButton() const { return exportButton_; }
 QPushButton *HostShell::restoreDefaultButton() const { return restoreDefaultButton_; }
 QSplitter *HostShell::workspaceSplitter() const { return workspaceSplitter_; }
 QLabel *HostShell::surfaceMetadata() const { return surfaceMetadata_; }
-QByteArray HostShell::currentSurfaceJson() const { return currentSurfaceJson_; }
+QByteArray HostShell::currentSurfaceJson() const { return workspace_->currentSurface(); }
 
 void HostShell::setConsoleState(const QString &kind, const QString &text)
 {
@@ -397,9 +446,9 @@ void HostShell::setConsoleState(const QString &kind, const QString &text)
 }
 
 void HostShell::appendDiagnostic(const QString &summary, const QString &code,
-                                 const QString &rawDiagnostic)
+                                 const QString &rawDiagnostic, bool updateSummary)
 {
-    statusSummary_->setText(summary);
+    if (updateSummary) statusSummary_->setText(summary);
     QStringList details;
     details << summary;
     if (!code.isEmpty()) {

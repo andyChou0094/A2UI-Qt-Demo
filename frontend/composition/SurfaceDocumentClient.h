@@ -20,11 +20,12 @@ public:
 
     bool isConfigured() const;
     QString configurationError() const;
-    bool importDocument(const QByteArray &document);
+    bool importDocument(const QByteArray &document, WorkspaceController::Request token = {0, 0});
     bool exportDocument(const QByteArray &document);
-    bool requestDefault();
+    bool requestDefault(WorkspaceController::Request token = {0, 0});
 
 signals:
+    void candidateReady(const QString &operation, const QByteArray &surface, quint64 identity, quint64 revision);
     void importValidated(const QByteArray &surfaceJson);
     void exportReady(const QByteArray &canonicalJson, const QString &suggestedFileName);
     void defaultReady(const QByteArray &surfaceJson);
@@ -33,7 +34,7 @@ signals:
 
 private:
     bool send(const QString &operation, const QString &path,
-              const QByteArray &body, bool useGet);
+              const QByteArray &body, bool useGet, WorkspaceController::Request token = {0, 0});
     void handleFinished(QNetworkReply *reply);
     void fail(const QString &operation, const QString &code,
               const QString &message);

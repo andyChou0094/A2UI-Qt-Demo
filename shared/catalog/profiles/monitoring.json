@@ -1,0 +1,6 @@
+{
+  "modules": [
+    "monitoring"
+  ],
+  "defaultPreset": "monitoring"
+}

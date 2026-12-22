@@ -1,4 +1,5 @@
-#include "DemoWidgets.h"
+#include "CalculationWidgets.h"
+#include "LocalToolWidgets.h"
 
 #include <QtTest>
 

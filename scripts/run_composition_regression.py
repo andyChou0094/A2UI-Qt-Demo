@@ -109,11 +109,10 @@ def _compose_http(case, config, offline, current):
     from backend.agent_service.app import create_agent_app
 
     adapter = ChatCompletionsLlmAdapter(config)
-    application = create_agent_app(adapter)
-    if "catalogFixture" in case:
-        application.state.effective_catalog = intent.effective_catalog(case)
-    elif "catalogAlias" in case:
-        application.state.effective_catalog["components"][0]["description"] = case["catalogAlias"]
+    catalog = intent.effective_catalog(case) if "catalogFixture" in case else intent.read_json(intent.CATALOG_PATH)
+    if "catalogAlias" in case:
+        catalog["components"][0]["description"] = case["catalogAlias"]
+    application = create_agent_app(adapter, effective_catalog=catalog)
     with TestClient(application) as client:
         started = time.monotonic()
         if offline:
@@ -129,7 +128,7 @@ def _compose_http(case, config, offline, current):
 def _run_case(case, config, offline):
     current = json.loads((FIXTURE_ROOT / case["fixture"]).read_text(encoding="utf-8"))
     expected = case["expected"]
-    target = SurfaceCompiler().compile(case["targetPlan"], current) if "targetPlan" in case else None
+    target = SurfaceCompiler(catalog=intent.read_json(intent.CATALOG_PATH)).compile(case["targetPlan"], current) if "targetPlan" in case else None
     response, metrics, elapsed, _, _ = _compose_http(case, config, offline, current)
     body = response.json()
     surface = body.get("surface")
@@ -220,7 +219,7 @@ def real_gate_reason(cases, confirmed, max_requests, config):
         return "request budget must cover the fixed real denominator"
     if config is None:
         return "Provider configuration is missing or invalid"
-    catalog = json.loads((ROOT / "shared/catalog/component-catalog.json").read_text(encoding="utf-8"))
+    catalog = json.loads(intent.CATALOG_PATH.read_text(encoding="utf-8"))
     fixture_inputs = [json.loads((FIXTURE_ROOT / case["fixture"]).read_text(encoding="utf-8")) for case in cases]
     if sensitive_report_reason([cases, catalog, fixture_inputs], config.api_key):
         return "replay inputs contain sensitive material"
@@ -447,6 +446,29 @@ def offline_intent_cases(corpus):
             if sample["id"] in responses]
 
 
+def full_offline_intent_cases(corpus, align_fixture_categories=False):
+    """Replay the 140 historic envelopes on the frozen Catalog with no Provider call."""
+    from copy import deepcopy
+    report_path = ROOT / "docs/provider-output-reliability-real-results.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    observations = {row["id"]: row for row in report["realProvider"]["observations"]}
+    cases = []
+    for sample in corpus["samples"]:
+        row = observations[sample["id"]]
+        if (row["httpReplay"]["prompt"] != sample["prompt"]
+                or row["httpReplay"]["currentSurface"] != intent.current_surface(sample)):
+            raise ValueError("historical envelope inputs differ from frozen corpus")
+        envelope = deepcopy(row["modelEnvelope"])
+        if align_fixture_categories and sample["id"] in {"PIC-057", "PIC-080"}:
+            # The old model supplied a semantically valid plan with ambiguous metadata.
+            # A controlled fake response exercises the original precise-layout oracle.
+            if not row["semanticMatch"] or envelope["intentKind"] != "ambiguous_layout":
+                raise ValueError("unexpected historical category-boundary sample")
+            envelope["intentKind"] = "layout"
+        cases.append(dict(sample, fakeResponse=envelope))
+    return cases
+
+
 def historical_fault_cases(corpus):
     baseline = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
     if baseline["runId"] != "intent-real-20261218T144230Z":
@@ -589,6 +611,7 @@ def main(argv=None):
     parser.add_argument("--source-sample", help="replay one historical PB sample")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--run-id", default=None)
+    parser.add_argument("--full-offline", action="store_true", help="replay all 140 historical and controlled fixture envelopes")
     parser.add_argument("--real", action="store_true")
     parser.add_argument("--confirm-real-provider", action="store_true")
     parser.add_argument("--max-real-requests", type=int, default=0)
@@ -600,13 +623,24 @@ def main(argv=None):
     if args.corpus.name == intent.CORPUS_PATH.name:
         corpus = intent.load_intent_corpus(args.corpus)
         offline = None
+        full_replay = None
         if args.qt_replay_command:
-            cases = offline_intent_cases(corpus)
+            cases = full_offline_intent_cases(corpus, True) if args.full_offline else offline_intent_cases(corpus)
             offline_corpus = dict(corpus, samples=cases)
             offline = execute_intent_coverage(offline_corpus, qt_command=args.qt_replay_command,
                                               offline_cases=cases)
+            if args.full_offline:
+                original = full_offline_intent_cases(corpus)
+                full_replay = execute_intent_coverage(dict(corpus, samples=original),
+                    qt_command=args.qt_replay_command, offline_cases=original)
+                full_replay["expectedHistoricalFailures"] = ["PIC-057", "PIC-080"]
+                full_replay["historicalReproductionPassed"] = (
+                    full_replay["status"] == "complete" and
+                    full_replay["groups"]["all"]["failedIds"] == full_replay["expectedHistoricalFailures"])
         historical = historical_fault_regression(corpus, args.qt_replay_command) if offline is not None else None
         offline_ok = offline is not None and offline["gatePassed"] and historical["gatePassed"]
+        if full_replay is not None:
+            offline_ok = offline_ok and full_replay["historicalReproductionPassed"]
         real = execute_intent_coverage(corpus, args.real and args.confirm_real_provider and offline_ok,
                                        args.max_real_requests, args.qt_replay_command)
         if not args.real:
@@ -617,6 +651,9 @@ def main(argv=None):
         if offline is not None:
             report["offline"] = offline
             report["historicalFaultRegression"] = historical
+        if full_replay is not None:
+            report["historicalFullReplay"] = full_replay
+            report["offlineFixtureAdjustment"] = ["PIC-057", "PIC-080"]
         report["enablementGatePassed"] = offline_ok and real["gatePassed"]
         config = config_from_environment()
         reason = sensitive_report_reason(report, config.api_key if config else "")

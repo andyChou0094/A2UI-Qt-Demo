@@ -17,7 +17,7 @@ DENOMINATORS = {"layout": 60, "unsupported_capability": 25, "unknown_component":
                 "ambiguous_layout": 25, "non_layout": 15}
 LAYOUT_TYPES = {"Row", "Column"}
 NOTICE_CODES = ["ambiguous_layout", "ambiguous_layout_fallback", None]
-CATALOG_PATH = ROOT / "shared" / "catalog" / "component-catalog.json"
+CATALOG_PATH = ROOT / "shared" / "fixtures" / "legacy-widget-profile" / "component-catalog.json"
 CATALOG_TYPES = {item["type"] for item in json.loads(CATALOG_PATH.read_text(encoding="utf-8"))["components"]}
 NON_IDEAL = {"colloquial", "terse", "typo", "punctuation", "reference", "code-switch",
              "negation", "correction", "contradiction", "long", "mixed", "multiline",

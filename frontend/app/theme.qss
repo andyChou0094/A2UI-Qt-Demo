@@ -1,20 +1,20 @@
 QWidget {
-    background: #E9EDF2;
-    color: #17202A;
-    selection-background-color: #2D6CDF;
+    background: #EDF2F5;
+    color: #192E3B;
+    selection-background-color: #276C8A;
     selection-color: #FFFFFF;
     font-family: "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
     font-size: 14px;
 }
-QWidget#hostShell { background: #E9EDF2; }
+QWidget#hostShell { background: #EDF2F5; }
 QWidget#workspaceControlPane {
-    background: #17202A;
+    background: #192E3B;
     color: #F5F7FA;
     border: 0;
 }
 QWidget#surfaceStage {
     background: #F9FBFD;
-    border: 1px solid #CBD3DD;
+    border: 1px solid #C2CFD7;
 }
 QLabel#workspaceTitle {
     background: transparent;
@@ -30,19 +30,19 @@ QLabel#consoleDescription, QLabel#diagnosticSummary {
 QLabel#surfaceMetadata {
     background: #F9FBFD;
     color: #44515E;
-    border-bottom: 1px solid #CBD3DD;
+    border-bottom: 1px solid #C2CFD7;
     padding: 8px 10px;
     font-family: "Noto Sans Mono CJK SC", "Noto Sans Mono", monospace;
 }
 QWidget#businessCard {
     background: #FFFFFF;
-    color: #17202A;
-    border: 1px solid #CBD3DD;
+    color: #192E3B;
+    border: 1px solid #C2CFD7;
     border-radius: 6px;
 }
 QLabel#businessCardTitle {
     background: transparent;
-    color: #17202A;
+    color: #192E3B;
     font-weight: 600;
     font-size: 15px;
 }
@@ -53,12 +53,12 @@ QLabel#compositionProgress {
     border-radius: 4px;
     padding: 6px 8px;
 }
-QLabel#compositionProgress[statusKind="busy"] { border: 2px solid #2D6CDF; }
-QLabel#compositionProgress[statusKind="success"] { border: 2px solid #16866B; }
-QLabel#compositionProgress[statusKind="error"] { border: 2px solid #C64B40; }
+QLabel#compositionProgress[statusKind="busy"] { border: 2px solid #276C8A; }
+QLabel#compositionProgress[statusKind="success"] { border: 2px solid #16765B; }
+QLabel#compositionProgress[statusKind="error"] { border: 2px solid #B44048; }
 QLineEdit, QTextEdit, QPlainTextEdit, QListWidget, QScrollArea {
     background: #FFFFFF;
-    color: #17202A;
+    color: #192E3B;
     border: 1px solid #9CA8B5;
     border-radius: 4px;
     padding: 6px;
@@ -71,18 +71,18 @@ QWidget#workspaceControlPane QPlainTextEdit {
 }
 QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus,
 QListWidget:focus, QPushButton:focus {
-    border: 2px solid #4F8CFF;
+    border: 2px solid #4A95B1;
 }
 QPushButton {
     min-height: 28px;
-    background: #2D6CDF;
+    background: #276C8A;
     color: #FFFFFF;
-    border: 1px solid #2459B8;
+    border: 1px solid #215B75;
     border-radius: 4px;
     padding: 6px 10px;
 }
-QPushButton:hover { background: #245FC8; }
-QPushButton:pressed { background: #1D4FAE; }
+QPushButton:hover { background: #215B75; }
+QPushButton:pressed { background: #18485D; }
 QPushButton:disabled {
     background: #D7DDE4;
     color: #687482;
@@ -95,7 +95,15 @@ QWidget#workspaceControlPane QPushButton#restoreDefaultButton {
     background: #263441;
     border-color: #667483;
 }
-QWidget#workspaceControlPane QPushButton:hover { border-color: #4F8CFF; }
+QWidget#workspaceControlPane QPushButton:hover { border-color: #4A95B1; }
 QSplitter::handle { background: #B7C0CA; width: 5px; }
-QSplitter::handle:hover { background: #2D6CDF; }
+QSplitter::handle:hover { background: #276C8A; }
 QScrollBar:vertical, QScrollBar:horizontal { background: #E1E6EC; }
+
+QWidget#businessCard QLabel { background: transparent; }
+QWidget#businessCard QPushButton { background: #EDF2F5; color: #192E3B; border-color: #C2CFD7; }
+QWidget#businessCard QPushButton:hover { background: #DDE8EF; }
+QWidget#businessCard QPushButton:disabled { color: #687482; background: #EDF2F5; }
+QWidget#businessCard QPushButton[primary="true"] { background: #276C8A; color: white; }
+QWidget#businessCard QPushButton[primary="true"]:disabled { background: #D7DDE4; color: #687482; }
+QListWidget::item:selected { background: #276C8A; color: white; }

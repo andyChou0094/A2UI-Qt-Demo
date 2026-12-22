@@ -1,6 +1,6 @@
 # 当前开发任务清单
 
-更新日期：2026-12-21
+更新日期：2026-12-22
 
 ## 开发目标与优先级
 
@@ -10,7 +10,7 @@
 
 | 优先级 | OpenSpec Change | 开发任务 | 当前安排 |
 |---|---|---|---|
-| P1 | [`standardize-widget-integration`](../openspec/changes/standardize-widget-integration/proposal.md) | 前后端业务模块化、统一组件接入合同、工作台控制器与 Demo 扩展 | 已立项，优先实施 |
+| P1 | [`standardize-widget-integration`](../openspec/changes/standardize-widget-integration/proposal.md) | 前后端业务模块化、统一组件接入合同、工作台控制器与 Demo 扩展 | 已实施，待用户验收/归档 |
 
 当前仅实施 P1。用户可见组件市场、手动拖拽布局编辑和原生异步编排任务的需求及实现方案见[下一步工作清单](next-development-tasks.md)，待本轮架构验收后分别立项。原异步 Change 的已确认技术方案、任务合同及评测计划已合并到该清单中；独立 MQ 继续保留在[后续扩展方向](evolution-and-scaling-plan.md#并发与一致性治理)。
 

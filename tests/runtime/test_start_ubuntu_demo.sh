@@ -24,6 +24,12 @@ mkdir -p "$TMP/home"
 
 "${common[@]}" "$ROOT/scripts/start_ubuntu_demo.sh" --preflight-only --build-dir "$fake_build"
 
+if "${common[@]}" A2UI_WIDGET_PROFILE=unknown_profile "$ROOT/scripts/start_ubuntu_demo.sh" \
+    --preflight-only --build-dir "$fake_build" >"$TMP/profile.log" 2>&1; then
+    printf '未知组件 profile 用例本应失败\n' >&2; exit 1
+fi
+grep -q '组件 profile 无效' "$TMP/profile.log"
+
 touch -d '2000-01-01 00:00:00 UTC' "$fake_build/frontend/app/a2ui_qt_demo"
 if "${common[@]}" "$ROOT/scripts/start_ubuntu_demo.sh" --preflight-only --build-dir "$fake_build" \
     >"$TMP/stale-elf.log" 2>&1; then

@@ -1,4 +1,6 @@
-add_subdirectory(services)
-add_subdirectory(widgets)
+add_subdirectory(component_registry)
+add_subdirectory(features/calculation)
+add_subdirectory(features/local_tools)
+add_subdirectory(features/monitoring)
 add_subdirectory(composition)
 add_subdirectory(app)

@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 from backend.agent_service.surface_validator import ROOT, validate_surface_spec
+from backend.agent_service.component_catalog import catalog_types, load_catalog
 
 
 NODE_ID = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")
@@ -38,16 +39,10 @@ def parse_layout_plan(payload):
     return document
 
 
-def _load_catalog(catalog_path=None):
-    path = Path(catalog_path) if catalog_path else ROOT / "shared" / "catalog" / "component-catalog.json"
-    catalog = json.loads(path.read_text(encoding="utf-8"))
-    return {item["type"]: bool(item["multiple"]) for item in catalog["components"]}
-
-
-def _current_business_nodes(current_surface):
+def _current_business_nodes(current_surface, catalog=None):
     if current_surface is None:
         return {}
-    errors = validate_surface_spec(current_surface)
+    errors = validate_surface_spec(current_surface, catalog=catalog)
     if errors:
         raise CompositionError("invalid_current_surface", errors)
     return {
@@ -58,7 +53,7 @@ def _current_business_nodes(current_surface):
 
 
 def validate_layout_plan(plan, current_surface=None, catalog_path=None,
-                         max_nodes=32, max_depth=8):
+                         max_nodes=32, max_depth=8, catalog=None):
     errors = []
     if not isinstance(plan, dict):
         return ["LayoutPlan must be an object"]
@@ -66,8 +61,9 @@ def validate_layout_plan(plan, current_surface=None, catalog_path=None,
         errors.append("LayoutPlan fields must be exactly version and root")
     if plan.get("version") != "0.1":
         errors.append("LayoutPlan version must be 0.1")
-    catalog = _load_catalog(catalog_path)
-    current = _current_business_nodes(current_surface)
+    effective = load_catalog(catalog_path) if catalog is None else catalog
+    catalog = catalog_types(effective)
+    current = _current_business_nodes(current_surface, effective)
     node_count = [0]
     existing_ids = set()
     type_counts = {}
@@ -76,6 +72,9 @@ def validate_layout_plan(plan, current_surface=None, catalog_path=None,
         node_count[0] += 1
         if depth > max_depth:
             errors.append("LayoutPlan depth limit exceeded")
+            return
+        if node_count[0] > max_nodes:
+            return
         if not isinstance(node, dict):
             errors.append("plan node must be an object")
             return
@@ -145,7 +144,7 @@ def validate_layout_plan(plan, current_surface=None, catalog_path=None,
         type_counts[node_type] = type_counts.get(node_type, 0) + 1
         if kind == "existing":
             component_id = node.get("id")
-            if not isinstance(component_id, str) or not NODE_ID.match(component_id):
+            if not isinstance(component_id, str) or not NODE_ID.fullmatch(component_id):
                 errors.append("existing node has an invalid id")
             elif component_id in existing_ids:
                 errors.append("existing component is referenced more than once: " + component_id)
@@ -166,9 +165,9 @@ def validate_layout_plan(plan, current_surface=None, catalog_path=None,
     return errors
 
 
-def layout_plan_from_surface(surface):
+def layout_plan_from_surface(surface, catalog=None):
     """Recreate a validated current layout without creating business instances."""
-    errors = validate_surface_spec(surface)
+    errors = validate_surface_spec(surface, catalog=catalog)
     if errors:
         raise CompositionError("invalid_current_surface", errors)
     nodes = {node["id"]: node for node in surface["nodes"]}
@@ -195,8 +194,8 @@ def _id_base(component_type):
 
 
 class SurfaceCompiler(object):
-    def __init__(self, catalog_path=None, max_nodes=32, max_depth=8):
-        self.catalog_path = catalog_path
+    def __init__(self, catalog_path=None, max_nodes=32, max_depth=8, catalog=None):
+        self.catalog = load_catalog(catalog_path) if catalog is None else catalog
         self.max_nodes = max_nodes
         self.max_depth = max_depth
 
@@ -209,14 +208,14 @@ class SurfaceCompiler(object):
         errors = validate_layout_plan(
             plan,
             current_surface=current_surface,
-            catalog_path=self.catalog_path,
+            catalog=self.catalog,
             max_nodes=self.max_nodes,
             max_depth=self.max_depth,
         )
         if errors:
             raise CompositionError("invalid_layout_plan", errors)
 
-        current = _current_business_nodes(current_surface)
+        current = _current_business_nodes(current_surface, self.catalog)
         used_ids = set(current)
         counters = {}
         nodes = []
@@ -225,7 +224,8 @@ class SurfaceCompiler(object):
             counter = counters.get(prefix, 0)
             while True:
                 counter += 1
-                candidate = "{}-{}".format(prefix, counter)
+                suffix = "-{}".format(counter)
+                candidate = prefix[:64 - len(suffix)] + suffix
                 if candidate not in used_ids:
                     counters[prefix] = counter
                     used_ids.add(candidate)
@@ -261,7 +261,7 @@ class SurfaceCompiler(object):
             surface,
             max_nodes=self.max_nodes,
             max_depth=self.max_depth,
-            catalog_path=self.catalog_path,
+            catalog=self.catalog,
         )
         if surface_errors:
             raise CompositionError("invalid_compiled_surface", surface_errors)

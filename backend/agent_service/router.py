@@ -76,6 +76,7 @@ def compose(payload: ComposeRequest, request: Request):
     request.state.composition_metrics = metrics
     request.app.state.composition_metrics = metrics
 
+    catalog = request.app.state.effective_catalog
     # The adapter owns the only provider call. It returns an untrusted envelope;
     # no rule-based classifier or second model is consulted.
     try:
@@ -83,7 +84,7 @@ def compose(payload: ComposeRequest, request: Request):
             envelope = request.app.state.llm_adapter.generate_layout_plan(
                 payload.prompt,
                 payload.currentSurface,
-                request.app.state.effective_catalog,
+                catalog,
             )
     except Exception:
         return _intent_uncertain(metrics)
@@ -101,7 +102,7 @@ def compose(payload: ComposeRequest, request: Request):
     if kind in {"unknown_component", "non_layout"}:
         code, reason, message = {
             "unknown_component": ("unknown_component", "component.unregistered",
-                                  "Choose a registered component: Calculator, CalculationHistory, CalculationStats, Clock or NotePad"),
+                                  "Choose a registered component: " + (", ".join(item["type"] for item in catalog["components"]) or "(none enabled)")),
             "non_layout": ("non_layout_request", "intent.non_layout",
                            "Describe the arrangement or addition/removal of registered components"),
         }[kind]
@@ -119,7 +120,7 @@ def compose(payload: ComposeRequest, request: Request):
         metrics.fallback_attempted = True
         try:
             try:
-                fallback = layout_plan_from_surface(payload.currentSurface)
+                fallback = layout_plan_from_surface(payload.currentSurface, catalog)
             except Exception:
                 metrics.fail("fallback-current-surface")
                 raise
@@ -155,7 +156,7 @@ def _compile_checked(request, metrics, raw_plan, current, model_plan=False):
     try:
         with metrics.measure("layout-plan-parser"):
             plan = parse_layout_plan(raw_plan)
-            errors = validate_layout_plan(plan, current)
+            errors = validate_layout_plan(plan, current, catalog=request.app.state.effective_catalog)
             if errors:
                 raise CompositionError("invalid_layout_plan", errors)
         if model_plan:
@@ -163,7 +164,7 @@ def _compile_checked(request, metrics, raw_plan, current, model_plan=False):
         with metrics.measure("compiler"):
             surface = request.app.state.surface_compiler.compile(plan, current)
         with metrics.measure("validator"):
-            errors = validate_surface_spec(surface)
+            errors = validate_surface_spec(surface, catalog=request.app.state.effective_catalog)
             if errors:
                 raise CompositionError("invalid_compiled_surface", errors)
         return surface

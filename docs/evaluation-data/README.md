@@ -2,6 +2,9 @@
 
 更新日期：2026-12-21
 
+
+组件模块化验收数据（2026-12-22）保存在 [widget-integration](widget-integration/) 下，其中 `legacy-intent-offline.json` 包含 140 条受控假回包与原真实 envelope 离线重放、`legacy-unified-offline.json` 保留 24 条统一合同结果、`monitoring-offline.json` 记录独立监测语料九条 HTTP/Qt 结果。判分与结果见[验证与评测报告](../verification-and-evaluation.md#组件模块化离线验收2026-12-22)。
+
 ## 当前语料与报告
 
 | 资产 | 作用 |

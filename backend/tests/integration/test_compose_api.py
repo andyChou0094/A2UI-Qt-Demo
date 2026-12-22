@@ -296,7 +296,7 @@ class ComposeApiTest(unittest.TestCase):
         instruction, passed_surface, catalog = adapter.calls[0]
         self.assertEqual(instruction, "上下排列")
         self.assertEqual(passed_surface, current)
-        self.assertEqual(catalog["catalogVersion"], "0.1")
+        self.assertEqual(catalog["catalogVersion"], "0.2")
 
     def test_unsupported_layout_and_invalid_plan_are_structured_errors(self):
         current = load_surface("empty-surface.json")

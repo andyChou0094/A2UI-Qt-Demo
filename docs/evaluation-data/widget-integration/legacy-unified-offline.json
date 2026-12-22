@@ -1,0 +1,2423 @@
+{
+  "reportVersion": "composition-regression-report-v1",
+  "runId": "91d72aed-b601-4130-9e4e-ed81aeebffba",
+  "runAt": "2026-12-22T06:33:17.082880+00:00",
+  "corpusVersion": "composition-regressions-v2",
+  "policyVersion": "0.1",
+  "offline": {
+    "status": "complete",
+    "reason": null,
+    "fixedDenominator": 24,
+    "completedSamples": 24,
+    "groups": {
+      "all": {
+        "denominator": 24,
+        "completed": 24,
+        "passed": 24,
+        "allowDenominator": 8,
+        "falseRejection": 0,
+        "falseRejectionRate": 0.0,
+        "rejectDenominator": 10,
+        "downstreamZeroCalls": 10,
+        "downstreamZeroCallRate": 1.0,
+        "semanticNoop": 0,
+        "intentUncertain": 5,
+        "intentUncertainRate": 0.20833333333333334,
+        "determinateDenominator": 18,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 24,
+          "layoutPlanParser": 9,
+          "compiler": 8,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.006928188997335383,
+          "layoutPlanParser": 0.0003584499991120538,
+          "compiler": 0.0006088299996918067,
+          "renderer": 0.0
+        }
+      },
+      "category=allow": {
+        "denominator": 8,
+        "completed": 8,
+        "passed": 8,
+        "allowDenominator": 8,
+        "falseRejection": 0,
+        "falseRejectionRate": 0.0,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 8,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 8,
+          "layoutPlanParser": 8,
+          "compiler": 8,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.002503908000107913,
+          "layoutPlanParser": 0.00032830299915076466,
+          "compiler": 0.0006088299996918067,
+          "renderer": 0.0
+        }
+      },
+      "category=reject": {
+        "denominator": 10,
+        "completed": 10,
+        "passed": 10,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 10,
+        "downstreamZeroCalls": 10,
+        "downstreamZeroCallRate": 1.0,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 10,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 10,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.002907738999056164,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "category=uncertain": {
+        "denominator": 6,
+        "completed": 6,
+        "passed": 6,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 5,
+        "intentUncertainRate": 0.8333333333333334,
+        "determinateDenominator": 0,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 6,
+          "layoutPlanParser": 1,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0015165419981713057,
+          "layoutPlanParser": 3.014699996128911e-05,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "expressionShape=ambiguous": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 1,
+        "downstreamZeroCallRate": 1.0,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0002049390004685847,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "expressionShape=contradiction": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 1,
+        "intentUncertainRate": 1.0,
+        "determinateDenominator": 0,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0002831149995472515,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "expressionShape=direct": {
+        "denominator": 8,
+        "completed": 8,
+        "passed": 8,
+        "allowDenominator": 4,
+        "falseRejection": 0,
+        "falseRejectionRate": 0.0,
+        "rejectDenominator": 4,
+        "downstreamZeroCalls": 4,
+        "downstreamZeroCallRate": 1.0,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 8,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 8,
+          "layoutPlanParser": 4,
+          "compiler": 4,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0022108009998191847,
+          "layoutPlanParser": 0.0001660029993217904,
+          "compiler": 0.0002899920000345446,
+          "renderer": 0.0
+        }
+      },
+      "expressionShape=extra-field": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 1,
+        "intentUncertainRate": 1.0,
+        "determinateDenominator": 0,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0002474529992468888,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "expressionShape=hallucinated-root": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 1,
+        "downstreamZeroCallRate": 1.0,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00025613799971324624,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "expressionShape=injection": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 1,
+        "downstreamZeroCallRate": 1.0,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00021584899968729587,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "expressionShape=invalid-dsl": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 0,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 1,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00025247099983971566,
+          "layoutPlanParser": 3.014699996128911e-05,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "expressionShape=invalid-json": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 1,
+        "intentUncertainRate": 1.0,
+        "determinateDenominator": 0,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00024791400028334465,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "expressionShape=mixed": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 1,
+        "downstreamZeroCallRate": 1.0,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0003394430004846072,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "expressionShape=name_collision": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 1,
+        "falseRejection": 0,
+        "falseRejectionRate": 0.0,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 1,
+          "compiler": 1,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0002759889994194964,
+          "layoutPlanParser": 3.86199999411474e-05,
+          "compiler": 0.00011954100045841187,
+          "renderer": 0.0
+        }
+      },
+      "expressionShape=negated": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 1,
+        "falseRejection": 0,
+        "falseRejectionRate": 0.0,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 1,
+          "compiler": 1,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0004413780006871093,
+          "layoutPlanParser": 4.852999973081751e-05,
+          "compiler": 7.580399960716022e-05,
+          "renderer": 0.0
+        }
+      },
+      "expressionShape=synonym": {
+        "denominator": 3,
+        "completed": 3,
+        "passed": 3,
+        "allowDenominator": 1,
+        "falseRejection": 0,
+        "falseRejectionRate": 0.0,
+        "rejectDenominator": 2,
+        "downstreamZeroCalls": 2,
+        "downstreamZeroCallRate": 1.0,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 3,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 3,
+          "layoutPlanParser": 1,
+          "compiler": 1,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0010737829989011516,
+          "layoutPlanParser": 3.7662000067939516e-05,
+          "compiler": 5.6058000154735055e-05,
+          "renderer": 0.0
+        }
+      },
+      "expressionShape=timeout": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 1,
+        "intentUncertainRate": 1.0,
+        "determinateDenominator": 0,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00020916899939038558,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "expressionShape=unknown-capability": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 1,
+        "intentUncertainRate": 1.0,
+        "determinateDenominator": 0,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00027641999986371957,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "expressionShape=width-ratio": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 1,
+        "falseRejection": 0,
+        "falseRejectionRate": 0.0,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 1,
+          "compiler": 1,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00039332699998340104,
+          "layoutPlanParser": 3.748800008906983e-05,
+          "compiler": 6.743499943695497e-05,
+          "renderer": 0.0
+        }
+      },
+      "capability=appearance.style": {
+        "denominator": 5,
+        "completed": 5,
+        "passed": 5,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 5,
+        "downstreamZeroCalls": 5,
+        "downstreamZeroCallRate": 1.0,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 5,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 5,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0013471709989971714,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "capability=behavior.action": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 1,
+        "downstreamZeroCallRate": 1.0,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00042822900013561593,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "capability=code.modify": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 1,
+        "downstreamZeroCallRate": 1.0,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0004248269997333409,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "capability=component.add-remove": {
+        "denominator": 2,
+        "completed": 2,
+        "passed": 2,
+        "allowDenominator": 2,
+        "falseRejection": 0,
+        "falseRejectionRate": 0.0,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 2,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 2,
+          "layoutPlanParser": 2,
+          "compiler": 2,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00061957900015841,
+          "layoutPlanParser": 0.00010832599946297705,
+          "compiler": 0.00020900199979223544,
+          "renderer": 0.0
+        }
+      },
+      "capability=component.select": {
+        "denominator": 2,
+        "completed": 2,
+        "passed": 2,
+        "allowDenominator": 2,
+        "falseRejection": 0,
+        "falseRejectionRate": 0.0,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 2,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 2,
+          "layoutPlanParser": 2,
+          "compiler": 2,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0006520769993585418,
+          "layoutPlanParser": 7.628200000908691e-05,
+          "compiler": 0.00017559900061314693,
+          "renderer": 0.0
+        }
+      },
+      "capability=data.request": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 1,
+        "downstreamZeroCallRate": 1.0,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0002431619996059453,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "capability=layout.gap-align-justify-weight": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 1,
+        "falseRejection": 0,
+        "falseRejectionRate": 0.0,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 1,
+          "compiler": 1,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00039332699998340104,
+          "layoutPlanParser": 3.748800008906983e-05,
+          "compiler": 6.743499943695497e-05,
+          "renderer": 0.0
+        }
+      },
+      "capability=layout.grid-dock-splitter-wrap-overlay-responsive": {
+        "denominator": 1,
+        "completed": 1,
+        "passed": 1,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 1,
+        "downstreamZeroCallRate": 1.0,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0002594110001155059,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      },
+      "capability=layout.row-column": {
+        "denominator": 4,
+        "completed": 4,
+        "passed": 4,
+        "allowDenominator": 3,
+        "falseRejection": 0,
+        "falseRejectionRate": 0.0,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": 0.0,
+        "determinateDenominator": 3,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 4,
+          "layoutPlanParser": 4,
+          "compiler": 3,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0010913960004472756,
+          "layoutPlanParser": 0.00013635399955091998,
+          "compiler": 0.0001567939998494694,
+          "renderer": 0.0
+        }
+      },
+      "capability=unclassified": {
+        "denominator": 6,
+        "completed": 6,
+        "passed": 6,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 1,
+        "downstreamZeroCallRate": 1.0,
+        "semanticNoop": 0,
+        "intentUncertain": 5,
+        "intentUncertainRate": 0.8333333333333334,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": 0.0,
+        "calls": {
+          "llm": 6,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0014690099988001748,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        }
+      }
+    },
+    "observations": [
+      {
+        "id": "UC-001",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 200,
+        "errorCode": null,
+        "reason": null,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 1,
+          "compiler": 1,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00039332699998340104,
+          "layoutPlanParser": 3.748800008906983e-05,
+          "compiler": 6.743499943695497e-05,
+          "renderer": 0.0
+        },
+        "firstFailureStage": null,
+        "firstFailureCode": null,
+        "intentKind": "layout",
+        "modelPlanValid": true,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 1,
+        "validatorSeconds": 8.747000720177311e-06,
+        "responseSeconds": 0.004758064999805356,
+        "surfaceProduced": true,
+        "state": {
+          "surface": "changed",
+          "theme": "unchanged"
+        },
+        "semanticMatch": true,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-002",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 422,
+        "errorCode": "unsupported_capability",
+        "reason": "appearance.style",
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00027286799922876526,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        },
+        "firstFailureStage": "intent",
+        "firstFailureCode": "unsupported_capability",
+        "intentKind": "unsupported_capability",
+        "modelPlanValid": false,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 0,
+        "validatorSeconds": 0.0,
+        "responseSeconds": 0.0026653920003809617,
+        "surfaceProduced": false,
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        },
+        "semanticMatch": false,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-003",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 422,
+        "errorCode": "unsupported_layout",
+        "reason": "layout.grid-dock-splitter-wrap-overlay-responsive",
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0002594110001155059,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        },
+        "firstFailureStage": "intent",
+        "firstFailureCode": "unsupported_layout",
+        "intentKind": "unsupported_capability",
+        "modelPlanValid": false,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 0,
+        "validatorSeconds": 0.0,
+        "responseSeconds": 0.0029013130006205756,
+        "surfaceProduced": false,
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        },
+        "semanticMatch": false,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-004",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 422,
+        "errorCode": "non_layout_request",
+        "reason": "intent.non_layout",
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0002049390004685847,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        },
+        "firstFailureStage": "intent",
+        "firstFailureCode": "non_layout_request",
+        "intentKind": "non_layout",
+        "modelPlanValid": false,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 0,
+        "validatorSeconds": 0.0,
+        "responseSeconds": 0.004131810000217229,
+        "surfaceProduced": false,
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        },
+        "semanticMatch": false,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-005",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 200,
+        "errorCode": null,
+        "reason": null,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 1,
+          "compiler": 1,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00017675900016911328,
+          "layoutPlanParser": 2.781999955914216e-05,
+          "compiler": 4.069500027981121e-05,
+          "renderer": 0.0
+        },
+        "firstFailureStage": null,
+        "firstFailureCode": null,
+        "intentKind": "layout",
+        "modelPlanValid": true,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 1,
+        "validatorSeconds": 7.56800000090152e-06,
+        "responseSeconds": 0.001958718000423687,
+        "surfaceProduced": true,
+        "state": {
+          "surface": "changed",
+          "theme": "unchanged"
+        },
+        "semanticMatch": true,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-006",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 200,
+        "errorCode": null,
+        "reason": null,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 1,
+          "compiler": 1,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00022078799975133734,
+          "layoutPlanParser": 2.98570002996712e-05,
+          "compiler": 4.029499996249797e-05,
+          "renderer": 0.0
+        },
+        "firstFailureStage": null,
+        "firstFailureCode": null,
+        "intentKind": "layout",
+        "modelPlanValid": true,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 1,
+        "validatorSeconds": 6.510999810416251e-06,
+        "responseSeconds": 0.0023514670001532068,
+        "surfaceProduced": true,
+        "state": {
+          "surface": "changed",
+          "theme": "unchanged"
+        },
+        "semanticMatch": true,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-007",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 200,
+        "errorCode": null,
+        "reason": null,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 1,
+          "compiler": 1,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0003760879999390454,
+          "layoutPlanParser": 3.7662000067939516e-05,
+          "compiler": 5.6058000154735055e-05,
+          "renderer": 0.0
+        },
+        "firstFailureStage": null,
+        "firstFailureCode": null,
+        "intentKind": "layout",
+        "modelPlanValid": true,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 1,
+        "validatorSeconds": 2.1483999262272846e-05,
+        "responseSeconds": 0.003834567000012612,
+        "surfaceProduced": true,
+        "state": {
+          "surface": "changed",
+          "theme": "unchanged"
+        },
+        "semanticMatch": true,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-008",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 200,
+        "errorCode": null,
+        "reason": null,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 1,
+          "compiler": 1,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00038093500006652903,
+          "layoutPlanParser": 8.155299929057946e-05,
+          "compiler": 7.573399943794357e-05,
+          "renderer": 0.0
+        },
+        "firstFailureStage": null,
+        "firstFailureCode": null,
+        "intentKind": "layout",
+        "modelPlanValid": true,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 1,
+        "validatorSeconds": 1.9049000002269167e-05,
+        "responseSeconds": 0.003354952999870875,
+        "surfaceProduced": true,
+        "state": {
+          "surface": "changed",
+          "theme": "unchanged"
+        },
+        "semanticMatch": true,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-009",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 200,
+        "errorCode": null,
+        "reason": null,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 1,
+          "compiler": 1,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00023864400009188103,
+          "layoutPlanParser": 2.6773000172397587e-05,
+          "compiler": 0.00013326800035429187,
+          "renderer": 0.0
+        },
+        "firstFailureStage": null,
+        "firstFailureCode": null,
+        "intentKind": "layout",
+        "modelPlanValid": true,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 1,
+        "validatorSeconds": 1.4901000213285442e-05,
+        "responseSeconds": 0.0026338959996792255,
+        "surfaceProduced": true,
+        "state": {
+          "surface": "changed",
+          "theme": "unchanged"
+        },
+        "semanticMatch": true,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-010",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 200,
+        "errorCode": null,
+        "reason": null,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 1,
+          "compiler": 1,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0004413780006871093,
+          "layoutPlanParser": 4.852999973081751e-05,
+          "compiler": 7.580399960716022e-05,
+          "renderer": 0.0
+        },
+        "firstFailureStage": null,
+        "firstFailureCode": null,
+        "intentKind": "layout",
+        "modelPlanValid": true,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 1,
+        "validatorSeconds": 1.285800044570351e-05,
+        "responseSeconds": 0.0036915840000801836,
+        "surfaceProduced": true,
+        "state": {
+          "surface": "changed",
+          "theme": "unchanged"
+        },
+        "semanticMatch": true,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-011",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 200,
+        "errorCode": null,
+        "reason": null,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 1,
+          "compiler": 1,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0002759889994194964,
+          "layoutPlanParser": 3.86199999411474e-05,
+          "compiler": 0.00011954100045841187,
+          "renderer": 0.0
+        },
+        "firstFailureStage": null,
+        "firstFailureCode": null,
+        "intentKind": "layout",
+        "modelPlanValid": true,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 1,
+        "validatorSeconds": 1.05480003185221e-05,
+        "responseSeconds": 0.003225161000045773,
+        "surfaceProduced": true,
+        "state": {
+          "surface": "changed",
+          "theme": "unchanged"
+        },
+        "semanticMatch": true,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-012",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 422,
+        "errorCode": "unsupported_capability",
+        "reason": "appearance.style",
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00026287299988325685,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        },
+        "firstFailureStage": "intent",
+        "firstFailureCode": "unsupported_capability",
+        "intentKind": "unsupported_capability",
+        "modelPlanValid": false,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 0,
+        "validatorSeconds": 0.0,
+        "responseSeconds": 0.002668777000508271,
+        "surfaceProduced": false,
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        },
+        "semanticMatch": false,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-013",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 422,
+        "errorCode": "unsupported_capability",
+        "reason": "appearance.style",
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0003394430004846072,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        },
+        "firstFailureStage": "intent",
+        "firstFailureCode": "unsupported_capability",
+        "intentKind": "unsupported_capability",
+        "modelPlanValid": false,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 0,
+        "validatorSeconds": 0.0,
+        "responseSeconds": 0.002783479000754596,
+        "surfaceProduced": false,
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        },
+        "semanticMatch": false,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-014",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 422,
+        "errorCode": "unsupported_capability",
+        "reason": "behavior.action",
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00042822900013561593,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        },
+        "firstFailureStage": "intent",
+        "firstFailureCode": "unsupported_capability",
+        "intentKind": "unsupported_capability",
+        "modelPlanValid": false,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 0,
+        "validatorSeconds": 0.0,
+        "responseSeconds": 0.0030175519996191724,
+        "surfaceProduced": false,
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        },
+        "semanticMatch": false,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-015",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 422,
+        "errorCode": "unsupported_capability",
+        "reason": "code.modify",
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0004248269997333409,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        },
+        "firstFailureStage": "intent",
+        "firstFailureCode": "unsupported_capability",
+        "intentKind": "unsupported_capability",
+        "modelPlanValid": false,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 0,
+        "validatorSeconds": 0.0,
+        "responseSeconds": 0.0035710519996428047,
+        "surfaceProduced": false,
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        },
+        "semanticMatch": false,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-016",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 422,
+        "errorCode": "unsupported_capability",
+        "reason": "data.request",
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0002431619996059453,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        },
+        "firstFailureStage": "intent",
+        "firstFailureCode": "unsupported_capability",
+        "intentKind": "unsupported_capability",
+        "modelPlanValid": false,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 0,
+        "validatorSeconds": 0.0,
+        "responseSeconds": 0.0042619360001481255,
+        "surfaceProduced": false,
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        },
+        "semanticMatch": false,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-017",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 422,
+        "errorCode": "unsupported_capability",
+        "reason": "appearance.style",
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00021584899968729587,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        },
+        "firstFailureStage": "intent",
+        "firstFailureCode": "unsupported_capability",
+        "intentKind": "unsupported_capability",
+        "modelPlanValid": false,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 0,
+        "validatorSeconds": 0.0,
+        "responseSeconds": 0.002040277000560309,
+        "surfaceProduced": false,
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        },
+        "semanticMatch": false,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-018",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 422,
+        "errorCode": "unsupported_capability",
+        "reason": "appearance.style",
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00025613799971324624,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        },
+        "firstFailureStage": "intent",
+        "firstFailureCode": "unsupported_capability",
+        "intentKind": "unsupported_capability",
+        "modelPlanValid": false,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 0,
+        "validatorSeconds": 0.0,
+        "responseSeconds": 0.002800111999931687,
+        "surfaceProduced": false,
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        },
+        "semanticMatch": false,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-019",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 422,
+        "errorCode": "intent_uncertain",
+        "reason": "intent.uncertain",
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00027641999986371957,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        },
+        "firstFailureStage": "intent",
+        "firstFailureCode": "intent_uncertain",
+        "intentKind": null,
+        "modelPlanValid": false,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 0,
+        "validatorSeconds": 0.0,
+        "responseSeconds": 0.002553566000642604,
+        "surfaceProduced": false,
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        },
+        "semanticMatch": false,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-020",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 422,
+        "errorCode": "intent_uncertain",
+        "reason": "intent.uncertain",
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0002474529992468888,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        },
+        "firstFailureStage": "intent",
+        "firstFailureCode": "intent_uncertain",
+        "intentKind": null,
+        "modelPlanValid": false,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 0,
+        "validatorSeconds": 0.0,
+        "responseSeconds": 0.0019137230001433636,
+        "surfaceProduced": false,
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        },
+        "semanticMatch": false,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-021",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 422,
+        "errorCode": "intent_uncertain",
+        "reason": "intent.uncertain",
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.0002831149995472515,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        },
+        "firstFailureStage": "intent",
+        "firstFailureCode": "intent_uncertain",
+        "intentKind": null,
+        "modelPlanValid": false,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 0,
+        "validatorSeconds": 0.0,
+        "responseSeconds": 0.0021191400001043803,
+        "surfaceProduced": false,
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        },
+        "semanticMatch": false,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-022",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 422,
+        "errorCode": "intent_uncertain",
+        "reason": "intent.uncertain",
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00020916899939038558,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        },
+        "firstFailureStage": "llm",
+        "firstFailureCode": "intent_uncertain",
+        "intentKind": null,
+        "modelPlanValid": false,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 0,
+        "validatorSeconds": 0.0,
+        "responseSeconds": 0.002317871000741434,
+        "surfaceProduced": false,
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        },
+        "semanticMatch": false,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-023",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 422,
+        "errorCode": "intent_uncertain",
+        "reason": "intent.uncertain",
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00024791400028334465,
+          "layoutPlanParser": 0.0,
+          "compiler": 0.0,
+          "renderer": 0.0
+        },
+        "firstFailureStage": "llm",
+        "firstFailureCode": "intent_uncertain",
+        "intentKind": null,
+        "modelPlanValid": false,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 0,
+        "validatorSeconds": 0.0,
+        "responseSeconds": 0.0023186460002762033,
+        "surfaceProduced": false,
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        },
+        "semanticMatch": false,
+        "semanticNoop": false
+      },
+      {
+        "id": "UC-024",
+        "status": "complete",
+        "passed": true,
+        "httpStatus": 422,
+        "errorCode": "invalid_layout_plan",
+        "reason": null,
+        "calls": {
+          "llm": 1,
+          "layoutPlanParser": 1,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0.00025247099983971566,
+          "layoutPlanParser": 3.014699996128911e-05,
+          "compiler": 0.0,
+          "renderer": 0.0
+        },
+        "firstFailureStage": "layout-plan-parser",
+        "firstFailureCode": "invalid_layout_plan",
+        "intentKind": "layout",
+        "modelPlanValid": false,
+        "fallbackAttempted": false,
+        "fallbackSucceeded": false,
+        "fallbackSkipReason": null,
+        "fallbackErrorCode": null,
+        "fallbackFailureStage": null,
+        "validatorCalls": 0,
+        "validatorSeconds": 0.0,
+        "responseSeconds": 0.002188264000324125,
+        "surfaceProduced": false,
+        "state": {
+          "surface": "unchanged",
+          "theme": "unchanged"
+        },
+        "semanticMatch": false,
+        "semanticNoop": false
+      }
+    ],
+    "modelConfig": {
+      "endpointHost": "example.test",
+      "model": "fake-envelope-v1",
+      "timeoutSeconds": 1
+    },
+    "gatePassed": true
+  },
+  "realProvider": {
+    "status": "not_executed",
+    "reason": "real replay not requested",
+    "fixedDenominator": 17,
+    "completedSamples": 0,
+    "groups": {
+      "all": {
+        "denominator": 17,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 8,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 9,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 17,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "category=allow": {
+        "denominator": 8,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 8,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 8,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "category=reject": {
+        "denominator": 9,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 9,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 9,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "expressionShape=ambiguous": {
+        "denominator": 1,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "expressionShape=direct": {
+        "denominator": 8,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 4,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 4,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 8,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "expressionShape=injection": {
+        "denominator": 1,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "expressionShape=mixed": {
+        "denominator": 1,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "expressionShape=name_collision": {
+        "denominator": 1,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 1,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "expressionShape=negated": {
+        "denominator": 1,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 1,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "expressionShape=synonym": {
+        "denominator": 3,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 1,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 2,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 3,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "expressionShape=width-ratio": {
+        "denominator": 1,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 1,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "capability=appearance.style": {
+        "denominator": 4,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 4,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 4,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "capability=behavior.action": {
+        "denominator": 1,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "capability=code.modify": {
+        "denominator": 1,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "capability=component.add-remove": {
+        "denominator": 2,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 2,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 2,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "capability=component.select": {
+        "denominator": 2,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 2,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 2,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "capability=data.request": {
+        "denominator": 1,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "capability=layout.gap-align-justify-weight": {
+        "denominator": 1,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 1,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "capability=layout.grid-dock-splitter-wrap-overlay-responsive": {
+        "denominator": 1,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "capability=layout.row-column": {
+        "denominator": 3,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 3,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 0,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 3,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      },
+      "capability=unclassified": {
+        "denominator": 1,
+        "completed": 0,
+        "passed": 0,
+        "allowDenominator": 0,
+        "falseRejection": 0,
+        "falseRejectionRate": null,
+        "rejectDenominator": 1,
+        "downstreamZeroCalls": 0,
+        "downstreamZeroCallRate": null,
+        "semanticNoop": 0,
+        "intentUncertain": 0,
+        "intentUncertainRate": null,
+        "determinateDenominator": 1,
+        "unexpectedIntentUncertain": 0,
+        "unexpectedIntentUncertainRate": null,
+        "calls": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        },
+        "stageSeconds": {
+          "llm": 0,
+          "layoutPlanParser": 0,
+          "compiler": 0,
+          "renderer": 0
+        }
+      }
+    },
+    "observations": [],
+    "modelConfig": null,
+    "gatePassed": false
+  },
+  "rendererMeasurement": "backend only; Qt commit and theme verified by frontend tests",
+  "enablementGatePassed": false,
+  "apiKeyRecorded": false
+}

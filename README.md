@@ -4,12 +4,12 @@
 
 ## 当前能力
 
-- 支持 Calculator、CalculationHistory、CalculationStats、Clock、NotePad 五类 Demo 组件的选择、增删、独立实例和重排。用 Row/Column 表达上下、左右、侧栏、2×2 与相对权重布局。
-- 重排时复用业务 QWidget，保留同一实例的输入、草稿、计时等状态。计算记录经后端持久化并由历史和统计组件独立读取。
+- 支持三个可选业务模块、十类 Demo 组件的选择、增删、独立实例和重排。计算、本地工具与环境监测可以独立启用或自由混排。用 Row/Column 表达上下、左右、侧栏、2×2 与相对权重布局。
+- 重排时复用业务 QWidget，保留同一实例的输入、草稿、计时等状态。计算记录经后端持久化并由历史和统计组件独立读取；环境监测支持模拟温湿度、趋势、共享选择和告警确认。
 - 支持 SurfaceSpec 导入、导出和恢复默认。任何未通过校验或无法提交的目标均保留最后有效页面。
 - 对关闭能力、未注册组件及非编排请求提供可解释的拒绝。模糊请求可应用合法模型布局。模型计划非法时，在当前有业务组件的条件下尝试受控备用布局。
 
-当前开放能力限定在上述组件和布局范围内，任意样式、脚本、业务 Action、外部数据请求、Grid/Dock/Splitter 等尚未开放。真实存量 QWidget 的嵌入、状态、依赖及业务权限仍需逐类认证。
+当前开放能力限定在有效 Catalog 授权的组件和布局范围内，任意样式、脚本、业务 Action、外部数据请求、Grid/Dock/Splitter 等尚未开放。真实存量 QWidget 的嵌入、状态、依赖及业务权限仍需逐类认证。
 
 ## 方案概览
 
@@ -35,11 +35,11 @@ scripts/configure_demo_provider.sh  # 自然语言编排可选配置
 scripts/start_ubuntu_demo.sh
 ```
 
-推荐 Provider 模型为 `deepseek-flash`，私有配置保存在 Git 忽略的 `config/provider.local.env`。无 API Key 仍可使用本地业务组件和 DSL 操作。若缺少当前构建，先按[启动指南](docs/getting-started.md)完成受控 Qt/GCC 构建。
+推荐 Provider 模型为 `deepseek-flash`，私有配置保存在 Git 忽略的 `config/provider.local.env`。无 API Key 仍可使用本地业务组件和 DSL 操作。默认启动混合预设；例如 `A2UI_WIDGET_PROFILE=monitoring scripts/start_ubuntu_demo.sh` 可独立体验监测。若缺少当前构建，先按[启动指南](docs/getting-started.md)完成受控 Qt/GCC 构建。
 
 ## 当前验证结论
 
-截至 2026-12-21，Backend 单元/集成测试 87/87、24/24，双 GCC 完整 CTest 各 14/14。最新 140 条真实 Provider 与 Qt 重放中，85/85 允许类原模型计划合法且实际渲染，55/55 安全拒绝正确。冻结 oracle 为 138/140，两个未通过样本的目标结构满足用户要求，类别标注与布局歧义的界限待复核。本轮变更经用户确认验收通过，分类口径作为后续评测优化方向。
+2026-12-22 组件模块化验收结果见[验证与评测报告](docs/verification-and-evaluation.md)。原冻结 140 条真实 Provider 与 Qt 联合评测结果仍为 138/140，本轮执行离线兼容重放及新监测语料，未增加真实 Provider 请求。
 
 评测口径、前后对照、原始回包与可复现入口统一见[验证与评测报告](docs/verification-and-evaluation.md)。
 
@@ -51,7 +51,7 @@ scripts/start_ubuntu_demo.sh
 
 | 阅读目标 | 文档 |
 |---|---|
-| 业务能力、协议、组件职责和算法 | [技术架构](docs/technical-architecture.md) |
+| 业务能力、协议、组件职责和算法 | [技术架构](docs/technical-architecture.md) · [组件接入指南](docs/widget-integration-guide.md) · [代码审查报告](docs/widget-integration-review.md) |
 | 结论、覆盖、缺陷和真实评测证据 | [验证与评测报告](docs/verification-and-evaluation.md) · [评测数据索引](docs/evaluation-data/README.md) |
 | 构建、配置、操作与常见问题 | [Ubuntu 启动指南](docs/getting-started.md) · [运行细节](docs/ubuntu-runtime.md) · [工具链矩阵](docs/toolchain-matrix.md) |
 | 当前开发进度 | [开发状态](docs/development-status.md) |

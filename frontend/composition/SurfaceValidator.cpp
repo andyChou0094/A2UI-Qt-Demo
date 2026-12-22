@@ -1,3 +1,4 @@
+#include "ComponentCatalog.h"
 #include "SurfaceValidator.h"
 
 #include <QJsonArray>
@@ -59,7 +60,7 @@ bool hasRequiredKeys(const QJsonObject &object, const QSet<QString> &required)
 
 bool isNodeId(const QJsonValue &value)
 {
-    static const QRegularExpression expression(QStringLiteral("^[A-Za-z][A-Za-z0-9_-]{0,63}$"));
+    static const QRegularExpression expression(QStringLiteral("\\A[A-Za-z][A-Za-z0-9_-]{0,63}\\z"));
     return value.isString() && expression.match(value.toString()).hasMatch();
 }
 
@@ -99,15 +100,14 @@ SurfaceValidator::SurfaceValidator(const QMap<QString, bool> &catalogMultiplicit
 {
 }
 
-QMap<QString, bool> SurfaceValidator::demoCatalog()
+QMap<QString, bool> SurfaceValidator::defaultCatalogMultiplicity()
 {
-    QMap<QString, bool> catalog;
-    catalog.insert(QStringLiteral("Calculator"), true);
-    catalog.insert(QStringLiteral("CalculationHistory"), true);
-    catalog.insert(QStringLiteral("CalculationStats"), true);
-    catalog.insert(QStringLiteral("Clock"), true);
-    catalog.insert(QStringLiteral("NotePad"), true);
-    return catalog;
+    ComponentCatalog catalog;
+    QString error;
+    if (!ComponentCatalog::load(&catalog, &error)) {
+        qWarning("%s", qPrintable(error));
+    }
+    return catalog.multiplicity;
 }
 
 SurfaceValidationResult SurfaceValidator::validate(const QByteArray &json) const
@@ -154,6 +154,7 @@ SurfaceValidationResult SurfaceValidator::validate(const QJsonDocument &document
     const QJsonArray nodes = rootObject.value(QStringLiteral("nodes")).toArray();
     if (nodes.size() > limits_.maximumNodes) {
         addError(&result, QStringLiteral("node limit exceeded"));
+        return result;
     }
 
     QMap<QString, QJsonObject> byId;
@@ -295,6 +296,7 @@ SurfaceValidationResult SurfaceValidator::validate(const QJsonDocument &document
         }
         if (depth > limits_.maximumDepth) {
             addError(&result, QStringLiteral("depth limit exceeded at ") + id);
+            return;
         }
         active.insert(id);
         const QStringList childIds = childrenById.value(id);

@@ -1,0 +1,59 @@
+{
+  "version": "0.1",
+  "surfaceId": "main",
+  "root": "root",
+  "nodes": [
+    {
+      "id": "root",
+      "type": "Column",
+      "children": [
+        "row-1",
+        "trend",
+        "row-3"
+      ],
+      "gap": "medium"
+    },
+    {
+      "id": "row-1",
+      "type": "Row",
+      "children": [
+        "point-list",
+        "overview"
+      ],
+      "gap": "medium"
+    },
+    {
+      "id": "point-list",
+      "type": "MonitoringPointList",
+      "weight": 1
+    },
+    {
+      "id": "overview",
+      "type": "EnvironmentOverview",
+      "weight": 1
+    },
+    {
+      "id": "trend",
+      "type": "EnvironmentTrend"
+    },
+    {
+      "id": "row-3",
+      "type": "Row",
+      "children": [
+        "alarm-list",
+        "alarm-detail"
+      ],
+      "gap": "medium"
+    },
+    {
+      "id": "alarm-list",
+      "type": "AlarmList",
+      "weight": 1
+    },
+    {
+      "id": "alarm-detail",
+      "type": "AlarmDetail",
+      "weight": 1
+    }
+  ]
+}

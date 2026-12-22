@@ -10,8 +10,6 @@ target_link_libraries(a2ui_app_shell
     PUBLIC
         a2ui_build_contract
         a2ui_composition
-        a2ui_services
-        a2ui_widgets
         Qt5::Core
         Qt5::Widgets
         Qt5::Network
@@ -21,7 +19,7 @@ add_executable(a2ui_qt_demo
     main.cpp
 )
 
-target_link_libraries(a2ui_qt_demo PRIVATE a2ui_app_shell)
+target_link_libraries(a2ui_qt_demo PRIVATE a2ui_app_shell a2ui_feature_calculation a2ui_feature_local_tools a2ui_feature_monitoring)
 
 set_target_properties(a2ui_qt_demo PROPERTIES
     CXX_STANDARD 14

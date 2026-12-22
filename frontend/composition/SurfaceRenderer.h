@@ -6,6 +6,7 @@
 #include <QByteArray>
 #include <QMap>
 #include <QSet>
+#include <QPointer>
 #include <QStringList>
 
 class QJsonObject;
@@ -56,8 +57,9 @@ private:
     QWidget *host_;
     const WidgetRegistry *registry_;
     SurfaceValidator validator_;
-    QWidget *activeSurface_;
-    QMap<QString, QWidget *> activeLeaves_;
+    QPointer<QWidget> activeSurface_;
+    QMap<QString, QPointer<QWidget>> activeLeaves_;
+    bool applying_ = false;
     QMap<QString, QString> activeTypes_;
     QMap<QString, QWidget *> buildLeaves_;
     QMap<QString, QWidget *> buildPlaceholders_;

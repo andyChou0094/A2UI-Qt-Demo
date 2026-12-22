@@ -1,5 +1,7 @@
-#include "DemoWidgets.h"
+#include "CalculationWidgets.h"
+#include "LocalToolWidgets.h"
 #include "CalculationService.h"
+#include "ControlledHttpServer.h"
 
 #include <QtTest>
 
@@ -90,6 +92,9 @@ private slots:
     void instancesKeepIndependentState();
     void serviceFailuresPreserveLastValidWidgetState();
     void backendPollingMakesCalculationVisibleWithinFourSeconds();
+    void concurrentCalculatorWritesKeepTheirOwnResults();
+    void historyKeepsDraftAndSelectionAcrossRefresh();
+    void historyMutationFailureIsInstanceScoped();
 };
 
 void DemoWidgetsTest::widgetsAreEmbeddableAndStateful()
@@ -200,6 +205,81 @@ void DemoWidgetsTest::backendPollingMakesCalculationVisibleWithinFourSeconds()
     QCOMPARE(stats.count(), 1);
     QVERIFY(elapsed.elapsed() < 4000);
     QCOMPARE(calculator.statusText(), QStringLiteral("已持久化"));
+}
+
+void DemoWidgetsTest::concurrentCalculatorWritesKeepTheirOwnResults()
+{
+    ControlledHttpServer server;
+    QVERIFY(server.listen());
+    a2ui::CalculationService service(a2ui::CalculationServiceConfig(server.baseUrl(), 2000));
+    a2ui::Calculator first(&service, nullptr), second(&service, nullptr);
+    first.setInputText("1+2");
+    second.setInputText("4+5");
+    first.pressButton("=");
+    second.pressButton("=");
+    QTRY_COMPARE(server.count("POST "), 2);
+    const int firstIndex = server.index("POST ", "1+2");
+    const int secondIndex = server.index("POST ", "4+5");
+    QVERIFY(server.reply(secondIndex, "{}",
+                         "500 Internal Server Error"));
+    QTRY_COMPARE(second.statusText(), QStringLiteral("保存失败"));
+    QCOMPARE(first.statusText(), QStringLiteral("正在保存"));
+    QVERIFY(server.reply(firstIndex, QByteArrayLiteral(
+        R"({"id":"one","expression":"1+2","result":3,"note":"","createdAt":"2026-01-01","updatedAt":"2026-01-01"})")));
+    QTRY_COMPARE(first.statusText(), QStringLiteral("已持久化"));
+    QCOMPARE(second.statusText(), QStringLiteral("保存失败"));
+    QCOMPARE(first.inputText(), QStringLiteral("3"));
+    QCOMPARE(second.inputText(), QStringLiteral("9"));
+}
+
+void DemoWidgetsTest::historyKeepsDraftAndSelectionAcrossRefresh()
+{
+    a2ui::CalculationService service(a2ui::CalculationServiceConfig(QUrl("https://example.com"), 100));
+    a2ui::CalculationHistory history(&service, nullptr);
+    a2ui::CalculationRecord one, two;
+    one.id = "one"; one.expression = "1+1"; one.note = "old";
+    two.id = "two"; two.expression = "2+2";
+    emit service.recordsFetched({one});
+    history.selectRow(0);
+    history.setNoteText(QStringLiteral("草稿"));
+    emit service.recordsFetched({two, one});
+    QCOMPARE(history.selectedRow(), 1);
+    QCOMPARE(history.noteText(), QStringLiteral("草稿"));
+    emit service.recordsFetched({two});
+    QCOMPARE(history.selectedRow(), -1);
+    QVERIFY(history.statusText().contains(QStringLiteral("不可用")));
+    history.saveSelectedNote();
+    history.selectRow(0);
+    QCOMPARE(history.noteText(), QString());
+}
+
+void DemoWidgetsTest::historyMutationFailureIsInstanceScoped()
+{
+    ControlledHttpServer server;
+    QVERIFY(server.listen());
+    a2ui::CalculationService service(a2ui::CalculationServiceConfig(server.baseUrl(), 2500));
+    a2ui::CalculationHistory first(&service, nullptr), second(&service, nullptr);
+    a2ui::CalculationRecord one, two;
+    one.id = "one"; one.note = "old";
+    two.id = "two"; two.note = "old";
+    emit service.recordsFetched({one, two});
+    first.selectRow(0);
+    second.selectRow(1);
+    first.setNoteText("first draft");
+    second.setNoteText("second draft");
+    first.saveSelectedNote();
+    second.saveSelectedNote();
+    QTRY_COMPARE(server.count("PATCH "), 2);
+    first.deleteSelectedRecord(); // same instance cannot queue a competing write
+    QCOMPARE(server.count("DELETE "), 0);
+    QVERIFY(server.reply(server.index("PATCH /api/calculations/one"), "{}", "500 Internal Server Error"));
+    QTRY_VERIFY(first.statusText().contains(QStringLiteral("写入失败")));
+    QCOMPARE(first.noteText(), QStringLiteral("first draft"));
+    QCOMPARE(second.statusText(), QStringLiteral("正在保存备注"));
+    QVERIFY(server.reply(server.index("PATCH /api/calculations/two"), QByteArrayLiteral(
+        R"({"id":"two","expression":"2+2","result":4,"note":"second draft","createdAt":"2026-01-01","updatedAt":"2026-01-01"})")));
+    QTRY_VERIFY(second.statusText().contains(QStringLiteral("操作已完成")));
+    QVERIFY(first.statusText().contains(QStringLiteral("写入失败")));
 }
 
 QTEST_MAIN(DemoWidgetsTest)

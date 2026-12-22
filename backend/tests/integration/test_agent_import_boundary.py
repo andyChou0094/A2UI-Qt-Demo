@@ -6,7 +6,7 @@ import unittest
 class AgentImportBoundaryTest(unittest.TestCase):
     def test_agent_service_does_not_import_business_persistence(self):
         agent_root = Path(__file__).resolve().parents[2] / "agent_service"
-        forbidden = "backend.mock_business_api"
+        forbidden = "backend.business"
         for source_path in agent_root.rglob("*.py"):
             tree = ast.parse(source_path.read_text(encoding="utf-8"))
             imported = []

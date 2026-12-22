@@ -160,7 +160,8 @@ def run(output_path, incomplete_output_path=None):
     config = validate_acceptance_config(config_from_environment())
     corpus = load_corpus()
     timed_adapter = TimedAdapter(ChatCompletionsLlmAdapter(config))
-    application = create_agent_app(timed_adapter)
+    catalog = json.loads((ROOT / "shared/fixtures/legacy-widget-profile/component-catalog.json").read_text(encoding="utf-8"))
+    application = create_agent_app(timed_adapter, effective_catalog=catalog)
     results = []
     interruption = None
     try:

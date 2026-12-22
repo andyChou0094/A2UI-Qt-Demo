@@ -1,14 +1,34 @@
 # 验证与评测报告
 
-更新日期：2026-12-21（Asia/Shanghai）
+更新日期：2026-12-22（Asia/Shanghai）
 
 ## 当前结论
 
 项目验证存量 Qt 组件在自然语言驱动下的受控编排能力。当前方案由单次模型生成、能力门控、确定性编译、两侧校验和 Qt 原子提交构成，核心业务目标是让有效布局实际应用，保护既有组件状态，并对无法安全执行的请求给出明确反馈。
 
-最新真实复验完成全部 140 条请求和 Qt 重放。85 条允许类均生成合法原模型计划并实际渲染，其中 60 条明确布局的目标全部满足其结构或增删约束。55 条拒绝准确且下游零调用。冻结 oracle 总通过 138/140（98.57%），两个未通过样本的业务目标正确，明确/模糊类别标注存在待评审的边界问题。本轮经用户评审确认验收通过，保留可靠性修正。
+改造前真实复验完成全部 140 条请求和 Qt 重放。85 条允许类均生成合法原模型计划并实际渲染，其中 60 条明确布局的目标全部满足其结构或增删约束。55 条拒绝准确且下游零调用。冻结 oracle 总通过 138/140（98.57%），两个未通过样本的业务目标正确，明确/模糊类别标注存在待评审的边界问题。该轮经用户评审确认验收通过，保留可靠性修正。
 
-## 当前验证覆盖
+## 组件模块化离线验收（2026-12-22）
+
+回滚点为 `255f1f0cb340de2434ed5778f6e79734588b1ba8`，改造前源码、原 Catalog、语料摘要和布局 Fixture 保存在 [Git 回滚分支](https://github.com/andyChou0094/A2UI-Qt-Demo/tree/codex/widget-integration-baseline)。改造前依赖环境复验 Backend 87/87、24/24，GCC 9.3.0 前端从源码重建后 12/12。
+
+| 验证目标 | 结果 |
+|---|---|
+| Linux Backend 单元 / 集成 | 93/93、29/29（代码审查后复验） |
+| Qt 5.12.8 双 GCC CTest | GCC 7.3.0、9.3.0 各 15/15，frontend 各 13/13 |
+| 原五组件冻结统一合同与 140 条受控假回包 | 24/24、140/140 |
+| 原真实回包完整离线重放 | 138/140，复现 PIC-057 与 PIC-080 类别差异；三条历史故障 3/3 |
+| 新监测类型 HTTP 与真实 Qt 编排 | 9/9，含单实例、禁用计算组件、未知类型和告警 Action 拒绝 |
+| 模块装配、真实本地 HTTP、预设与缩放 | 22/22 截图冒烟；100/125/150% 分别通过卡片及内部控件不重叠、可滚动可达检查 |
+| Ubuntu 标准 GCC 9.3.0 预检、启动探针及生命周期、源码策略、生成物检查、OpenSpec strict | 均通过 |
+
+原冻结 oracle、历史语料和真实 Provider 结果保留。140 条受控假回包使用历史已保存的模型 envelope，PIC-057 与 PIC-080 的元数据按原明确布局 oracle 构造为 `layout`，完整计划和判分不变；另行重放所有 140 条原真实 envelope 得到历史结果 138/140。未调用真实 Provider，新增监测语料为独立离线合同证据。
+
+本轮完整代码审查发现并修复了工厂误销毁、非 GUI 线程/重入应用、过期候选、监测重启、计算写入归属、畸形文档校验及可扩展组件 ID 等问题。新增的检查记录直接工厂及遗留 Adapter 通过独立接入认证，详见[代码审查报告](widget-integration-review.md)。
+
+评测数据位于 [widget-integration](evaluation-data/widget-integration/)，截图与运行摘要位于 [artifacts/widget-integration](../artifacts/widget-integration/)。已有 Qt 工具链容器 Python 缺少 FastAPI 的依赖用例仍按原约定跳过，完整 Backend 测试使用独立 Linux Python 环境。
+
+## 改造前验证覆盖
 
 | 业务验证目标 | 验证方式 | 结果 |
 |---|---|---|
@@ -142,6 +162,8 @@ python3 scripts/run_composition_regression.py \
   --corpus shared/evaluation/provider-intent-coverage-v1.json \
   --qt-replay-command "$qt_replay_command" --output /tmp/intent-offline.json
 ```
+
+组件模块化的完整离线重放在上述命令增加 `--full-offline`；新监测语料使用 `python3 scripts/run_monitoring_composition.py --qt-replay-command "$qt_replay_command" --output /tmp/monitoring-offline.json`。真实本地模块装配与截图使用 `scripts/run_widget_profile_smoke.py --qt <ELF> --runtime <Qt运行目录> --output <证据目录>`。
 
 真实 runner 使用同一入口和本地 Provider 配置，额外要求 `--real --confirm-real-provider --max-real-requests 140`、独立 `--run-id` 和新输出文件。此次数据集重新评审及新增真实请求暂缓。命令用于记录实验方法。
 

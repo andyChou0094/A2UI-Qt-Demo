@@ -1,4 +1,10 @@
-#include "DemoWidgetRegistration.h"
+#include "CalculationRegistration.h"
+#include "ComponentCatalog.h"
+#include "MonitoringRegistration.h"
+#include "MonitoringService.h"
+#include "CompositionClient.h"
+#include <memory>
+#include "LocalToolsRegistration.h"
 #include "CalculationService.h"
 #include "HostShell.h"
 #include "Theme.h"
@@ -48,22 +54,55 @@ int main(int argc, char *argv[])
         qWarning("%s", qPrintable(theme.diagnostic));
     }
 
-    a2ui::WidgetRegistry registry;
-    a2ui::CalculationService calculationService(
-        a2ui::CalculationServiceConfig::fromApplication(), &application);
+    a2ui::ComponentCatalog catalog;
     QString error;
-    if (!a2ui::registerDemoWidgetFactories(registry, &calculationService, &error)) {
-        QMessageBox::critical(0, QStringLiteral("初始化失败"), error);
+    if (!a2ui::ComponentCatalog::load(&catalog, &error)) {
+        qCritical("%s", qPrintable(error));
         return 1;
     }
-
-    a2ui::HostShell dynamicWindow(registry);
+    application.setProperty("a2ui.catalogDigest", catalog.digest);
+    application.setProperty("a2ui.defaultPreset", catalog.defaultPreset);
+    a2ui::WidgetRegistry registry;
+    std::unique_ptr<a2ui::CalculationService> calculationService;
+    std::unique_ptr<a2ui::MonitoringService> monitoringService;
+    const QMap<QString, std::function<bool()>> modules = {
+        {QStringLiteral("calculation"), [&]() {
+            calculationService.reset(new a2ui::CalculationService(a2ui::CalculationServiceConfig::fromApplication()));
+            return a2ui::registerCalculationWidgets(registry, calculationService.get(), &error);
+        }},
+        {QStringLiteral("local_tools"), [&]() {
+            return a2ui::registerLocalToolWidgets(registry, &error);
+        }},
+        {QStringLiteral("monitoring"), [&]() {
+            monitoringService.reset(new a2ui::MonitoringService(a2ui::CompositionClientConfig::fromApplication().baseUrl));
+            return a2ui::registerMonitoringWidgets(registry, monitoringService.get(), &error);
+        }}
+    };
+    for (const QString &module : catalog.modules) {
+        const auto registration = modules.constFind(module);
+        if (registration == modules.constEnd()) {
+            qCritical("Unknown enabled module: %s", qPrintable(module));
+            return 1;
+        }
+        if (!registration.value()()) {
+            qCritical("%s", qPrintable(error));
+            return 1;
+        }
+    }
+    if (!catalog.matches(registry, &error)) {
+        qCritical("%s", qPrintable(error));
+        return 1;
+    }
+    a2ui::HostShell dynamicWindow(registry, a2ui::SurfaceValidator(catalog.multiplicity));
     if (!dynamicWindow.restoreDefaultSurface()) {
         QMessageBox::critical(0, QStringLiteral("初始化失败"),
                               QStringLiteral("初始动态 Surface 无法应用"));
         return 1;
     }
-    dynamicWindow.resize(900, 700);
+    bool widthOk = false, heightOk = false;
+    const int width = qEnvironmentVariableIntValue("A2UI_DEMO_SCREENSHOT_WIDTH", &widthOk);
+    const int height = qEnvironmentVariableIntValue("A2UI_DEMO_SCREENSHOT_HEIGHT", &heightOk);
+    dynamicWindow.resize(widthOk && width > 0 ? width : 900, heightOk && height > 0 ? height : 700);
     dynamicWindow.show();
 
     const QByteArray screenshotDirectory = qgetenv("A2UI_DEMO_SCREENSHOT_DIR");
