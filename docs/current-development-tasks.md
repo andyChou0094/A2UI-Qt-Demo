@@ -4,31 +4,47 @@
 
 ## 开发目标与优先级
 
-在受控布局编排 Demo 已通过本轮验收的基础上，当前着重建设通用 Qt 低代码工作台的组件模块化接入架构、统一布局提交与丰富的演示组件，优先验证存量 Qt 业务组件的低成本接入价值。
+受控布局编排 Demo 已完成组件模块化接入、统一布局提交及演示组件扩展。后续工作在该通用工作台基础上开展，继续以存量 Qt 业务组件的低成本接入与可靠运行作为核心目标。
 
 当前方案与量化证据分别见[技术架构](technical-architecture.md)和[验证与评测报告](verification-and-evaluation.md)。此前讨论的其他可扩展能力保留在[后续扩展方向](evolution-and-scaling-plan.md)，现阶段暂缓安排。
 
 | 优先级 | OpenSpec Change | 开发任务 | 当前安排 |
 |---|---|---|---|
-| P1 | [`standardize-widget-integration`](../openspec/changes/standardize-widget-integration/proposal.md) | 前后端业务模块化、统一组件接入合同、工作台控制器与 Demo 扩展 | 已实施，待用户验收/归档 |
+| P1 | [`standardize-widget-integration`](../openspec/changes/standardize-widget-integration/proposal.md) | 前后端业务模块化、统一组件接入合同、工作台控制器与 Demo 扩展 | 30/30 完成，代码审查及回归通过，已推送，暂不归档 |
 
-当前仅实施 P1。用户可见组件市场、手动拖拽布局编辑和原生异步编排任务的需求及实现方案见[下一步工作清单](next-development-tasks.md)，待本轮架构验收后分别立项。原异步 Change 的已确认技术方案、任务合同及评测计划已合并到该清单中；独立 MQ 继续保留在[后续扩展方向](evolution-and-scaling-plan.md#并发与一致性治理)。
+P1 实施工作已完成。用户可见组件市场、手动拖拽布局编辑和原生异步编排任务的需求及实施方案见[下一步工作清单](next-development-tasks.md)，各自独立立项。原异步 Change 的已确认技术方案、任务合同及评测计划已合并到该清单中；独立 MQ 继续保留在[后续扩展方向](evolution-and-scaling-plan.md#并发与一致性治理)。
 
 ## P1 组件模块化接入与通用工作台架构改造
 
 ### 必要性
 
-项目的核心业务价值是通过统一编排能力以较低成本接入已有 QWidget。当前 Registry 已具备工厂和 Adapter 注册能力，Renderer 也已支持不透明业务叶子，但通用编排 target 依赖具体 Demo 组件，Catalog、Qt Validator、JSON Schema、Registry 等存在重复类型定义，布局提交则分散在客户端与 HostShell 中。需要为用户直接组合、模板和 AI 编排建立共同的通用工作台基础。
+项目的核心业务价值是通过统一编排能力以较低成本接入已有 QWidget。改造前，通用编排 target 依赖具体 Demo 组件，组件类型存在重复定义，布局提交分散在客户端与 HostShell 中。本轮为组件组合、模板和 AI 编排建立共同的通用工作台基础。
 
 ### 实施与验收
 
-按业务模块独立装配 QWidget、Service、Backend Router 及资源生命周期，以统一模块元数据和 Effective Catalog 为类型校验依据，完善工厂、Adapter 与生命周期认证。由 WorkspaceController 集中管理有效布局、版本和所有提交入口。迁移已有计算、工具组件，增加可选环境监测业务模块及可信布局预设，改善通用宿主和 Demo 样式。验证零业务模块、单模块、跨域混排与故障情况下的独立运行、状态保护及接入成本。
+已实现本地工具、计算、环境监测三个可选业务模块及十类 Demo QWidget。统一模块元数据和 Effective Catalog、工厂和 Adapter、模块资源生命周期及 WorkspaceController 布局提交机制已实现。空工作台、单模块、跨模块混排及故障情况下的独立运行和状态保护均已通过验证。
+
+- 实施与审查提交 `e6506ab` 已推送至 `main`，改造前回滚提交为 `255f1f0`。
+- Backend 单元/集成 93/93、29/29，双 GCC CTest 各 15/15。原冻结语料受控离线验收 140/140，原真实回包重放复现历史 138/140，新监测语料 9/9，实际装配与截图验证 22/22。详见[验收报告](verification-and-evaluation.md#组件模块化离线验收2026-12-22)。
+- 代码审查已补强错误工厂的对象所有权、GUI 线程及重入提交保护、过期请求处理、监测重启识别、业务写入结果归属和畸形协议字段校验。详见[代码审查报告](widget-integration-review.md)。
 
 完整设计、行为合同、开发任务及验收方法由 [`standardize-widget-integration`](../openspec/changes/standardize-widget-integration/) 维护，实施进度以其 [tasks.md](../openspec/changes/standardize-widget-integration/tasks.md) 为准。
 
+### 已验收基础与后续依赖
+
+| 后续任务 | 应继承的实现及约束 |
+|---|---|
+| 组件市场 | 使用有效 Catalog 的组件名称、模块、描述、实例限制及布局提示。组件类型、工厂和业务依赖来自可信静态装配。新增组件使用统一注册与认证流程。 |
+| 手动布局编辑 | 复用现有确定性 Compiler 和完整 Surface 校验，所有候选经 WorkspaceController 提交。保持相同 `id/type` 的 QWidget 身份及局部状态，失败保留当前有效布局。 |
+| 异步编排任务 | 当前 `/compose` 仍由同步线程池执行单次 LLM 调用，Qt 异步等待 HTTP 回包。后续任务 API 在控制上下文中管理任务身份、基准布局版本、状态与取消，结果仍交付完整候选 Surface，经 GUI 线程的 WorkspaceController 进行身份和版本检查及原子提交。LayoutPlan、SurfaceSpec v0.1 继续承载布局合同。 |
+
+组件接入能力已通过独立的 `inspection_example` 测试认证，其中两个全新组件分别采用直接工厂和遗留 QWidget 薄 Adapter。测试覆盖元数据生成和编译、双端类型校验、实例创建、重排、草稿保留、单实例拒绝及销毁。后续实际接入存量组件时，遵循[组件接入与改造指南](widget-integration-guide.md#3-存量-qwidget-改造及接入案例)，按对象逐类验证嵌入、native 控件、业务依赖和资源生命周期。
+
+本轮未增加真实 Provider 请求。异步任务的 S0 基线、并发容量、取消及交叉操作评测随独立 Change 立项，技术衔接见[异步编排合同](widget-integration-guide.md#41-后续异步编排的协议衔接)，详细任务安排见[下一步工作清单](next-development-tasks.md)。
+
 ## 后续工作
 
-待 P1 验收通过后优先推进[下一步工作清单](next-development-tasks.md)中的三项能力，实施时分别创建 Change。原规划的对话连续性与记忆需求保留于以下条目，待工作台基础和交互能力成熟后再安排实施顺序。
+优先推进[下一步工作清单](next-development-tasks.md)中的三项能力，实施时分别创建 Change。原规划的对话连续性与记忆需求保留于以下条目，待工作台交互能力成熟后再安排实施顺序。
 
 ### 会话管理、对话与布局持久化（后续）
 
