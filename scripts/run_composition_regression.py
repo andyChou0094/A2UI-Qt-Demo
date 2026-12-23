@@ -14,7 +14,6 @@ import time
 from datetime import datetime, timezone
 from collections import Counter
 from pathlib import Path
-from unittest.mock import patch
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -95,34 +94,35 @@ def _surface_signature(surface):
 
 
 def _fake_http_response(case):
+    import httpx2
     fake = case["fakeResponse"]
     if fake.get("fault") == "timeout":
-        raise TimeoutError("injected timeout")
+        raise httpx2.ReadTimeout("injected timeout")
     content = "{invalid JSON" if fake.get("fault") == "invalid-json" else json.dumps(fake)
     payload = json.dumps({"choices": [{"message": {"content": content}}]}).encode("utf-8")
-    from io import BytesIO
-    return BytesIO(payload)
+    return httpx2.Response(200, content=payload)
 
 
 def _compose_http(case, config, offline, current):
+    import httpx2
     from fastapi.testclient import TestClient
     from backend.agent_service.app import create_agent_app
 
-    adapter = ChatCompletionsLlmAdapter(config)
+    transport = httpx2.MockTransport(lambda request: _fake_http_response(case)) if offline else None
+    adapter = ChatCompletionsLlmAdapter(config, transport=transport)
+    observed = []
     catalog = intent.effective_catalog(case) if "catalogFixture" in case else intent.read_json(intent.CATALOG_PATH)
     if "catalogAlias" in case:
         catalog["components"][0]["description"] = case["catalogAlias"]
-    application = create_agent_app(adapter, effective_catalog=catalog)
+    application = create_agent_app(adapter, effective_catalog=catalog,
+                                   composition_observer=lambda p, m, o: observed.append((m, o)))
     with TestClient(application) as client:
         started = time.monotonic()
-        if offline:
-            with patch("backend.agent_service.llm_adapter.urlopen", side_effect=lambda *a, **k: _fake_http_response(case)):
-                response = client.post("/compose", json={"prompt": case["prompt"], "currentSurface": current})
-        else:
-            response = client.post("/compose", json={"prompt": case["prompt"], "currentSurface": current})
+        response = client.post("/compose", json={"prompt": case["prompt"], "currentSurface": current})
         elapsed = time.monotonic() - started
-    audit = {"requestSettings": adapter.last_request_settings, "responseModel": adapter.last_response_model}
-    return response, application.state.composition_metrics.snapshot(), elapsed, adapter.last_response_content, audit
+    metrics, observation = observed[0]
+    audit = {"requestSettings": observation.request_settings, "responseModel": observation.response_model}
+    return response, metrics.snapshot(), elapsed, observation.response_content, audit
 
 
 def _run_case(case, config, offline):

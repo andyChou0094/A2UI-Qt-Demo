@@ -156,6 +156,55 @@ private slots:
         QCOMPARE(shell.progressLabel()->text(), QStringLiteral("界面已就绪"));
     }
 
+    void timeoutAndClosedWorkspaceCannotApplyLateCandidates()
+    {
+        ControlledHttpServer server;
+        QVERIFY(server.listen());
+        const QVariant previousUrl = qApp->property("a2ui.compositionApiBaseUrl");
+        const QVariant previousTimeout = qApp->property("a2ui.compositionApiTimeoutMs");
+        qApp->setProperty("a2ui.compositionApiBaseUrl", server.baseUrl());
+        qApp->setProperty("a2ui.compositionApiTimeoutMs", 600);
+        a2ui::WidgetRegistry registry;
+        QVERIFY(registry.registerFactory("Clock", [](QWidget *parent) { return new QWidget(parent); }));
+        QVERIFY(registry.registerFactory("Calculator", [](QWidget *) -> QWidget * { return nullptr; }));
+        auto *shell = new a2ui::HostShell(registry);
+        const QByteArray first = R"({"version":"0.1","surfaceId":"main","root":"r","nodes":[{"id":"r","type":"Column","children":["clock"]},{"id":"clock","type":"Clock"}]})";
+        const QByteArray target = R"({"version":"0.1","surfaceId":"main","root":"r","nodes":[{"id":"r","type":"Row","children":["clock"]},{"id":"clock","type":"Clock"}]})";
+        const QByteArray failedFactory = R"({"version":"0.1","surfaceId":"main","root":"r","nodes":[{"id":"r","type":"Column","children":["clock","calc"]},{"id":"clock","type":"Clock"},{"id":"calc","type":"Calculator"}]})";
+        QVERIFY(shell->applySurface(first).applied);
+        const QByteArray before = shell->currentSurfaceJson();
+        shell->promptInput()->setText("timeout");
+        shell->composeButton()->click();
+        QTRY_COMPARE(server.count("POST /compose "), 1);
+        QTRY_VERIFY(shell->composeButton()->isEnabled());
+        QVERIFY(shell->statusSummary()->text().contains(QStringLiteral("超时")));
+        QCOMPARE(shell->currentSurfaceJson(), before);
+        QVERIFY(shell->layoutEditButton()->isEnabled() && shell->exportButton()->isEnabled());
+        shell->promptInput()->setText("retry");
+        shell->composeButton()->click();
+        QTRY_COMPARE(server.count("POST /compose "), 2);
+        QVERIFY(server.reply(1, "{\"surface\":" + target + "}"));
+        QTRY_COMPARE(shell->progressLabel()->text(), QStringLiteral("编排成功"));
+        const QByteArray latest = shell->currentSurfaceJson();
+        server.reply(0, "{\"surface\":" + first + "}");
+        QTest::qWait(50);
+        QCOMPARE(shell->currentSurfaceJson(), latest);
+        shell->promptInput()->setText("factory failure");
+        shell->composeButton()->click();
+        QTRY_COMPARE(server.count("POST /compose "), 3);
+        QVERIFY(server.reply(2, "{\"surface\":" + failedFactory + "}"));
+        QTRY_VERIFY(shell->composeButton()->isEnabled());
+        QCOMPARE(shell->currentSurfaceJson(), latest);
+        shell->promptInput()->setText("close");
+        shell->composeButton()->click();
+        QTRY_COMPARE(server.count("POST /compose "), 4);
+        delete shell;
+        server.reply(3, "{\"surface\":" + first + "}");
+        QTest::qWait(50);
+        qApp->setProperty("a2ui.compositionApiBaseUrl", previousUrl);
+        qApp->setProperty("a2ui.compositionApiTimeoutMs", previousTimeout);
+    }
+
     void reportsInvalidSurfaceWithoutReplacingTheValidContent()
     {
         a2ui::WidgetRegistry registry;

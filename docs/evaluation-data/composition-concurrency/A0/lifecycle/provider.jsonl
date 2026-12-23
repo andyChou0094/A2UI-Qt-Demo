@@ -1,0 +1,8 @@
+{"id": "calc-0-warmup-0", "event": "start", "at": 7487.739852488, "active": 1}
+{"id": "calc-0-warmup-0", "event": "finish", "at": 7487.840620032, "active": 0}
+{"id": "calc-1-client-disconnect-0", "event": "start", "at": 7487.847839081, "active": 1}
+{"id": "calc-1-disconnect-recovery-0", "event": "start", "at": 7491.168849148, "active": 2}
+{"id": "calc-1-disconnect-recovery-0", "event": "finish", "at": 7491.270347799, "active": 1}
+{"id": "calc-1-shutdown-0", "event": "start", "at": 7491.276903538, "active": 2}
+{"id": "calc-1-client-disconnect-0", "event": "finish", "at": 7491.949346518, "active": 1}
+{"id": "calc-1-shutdown-0", "event": "finish", "at": 7493.477384481, "active": 0}

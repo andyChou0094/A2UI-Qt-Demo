@@ -16,7 +16,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen, ProxyHandler, build_opener
+from urllib.request import Request, ProxyHandler, build_opener
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -131,7 +131,10 @@ def provider(port, plan_path, event_path):
                     log_event(event_path, {"id": identity, "event": "finish", "at": time.monotonic(),
                                            "active": active})
 
-    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    class SimulationServer(ThreadingHTTPServer):
+        request_queue_size = int(os.environ.get("A2UI_SIMULATION_BACKLOG", "5"))
+
+    SimulationServer(("127.0.0.1", port), Handler).serve_forever()
 
 
 def backend(port, lag_path):
@@ -148,7 +151,15 @@ def backend(port, lag_path):
         return original(self, expression, result)
 
     CalculationRepository.create = delayed_create
-    app = create_demo_app()
+    if os.environ.get("A2UI_SIMULATION_STAGE") == "S0":
+        app = create_demo_app()
+    else:
+        def observe(payload, metrics, provider_record):
+            log_event(lag_path.with_name("request-metrics.jsonl"), {
+                "prompt": payload.prompt, "surface": payload.currentSurface,
+                "metrics": metrics.snapshot(), "provider": vars(provider_record),
+            })
+        app = create_demo_app(composition_observer=observe)
     previous = app.router.lifespan_context
 
     async def probe():
@@ -156,7 +167,8 @@ def backend(port, lag_path):
             before = time.monotonic()
             await asyncio.sleep(.05)
             log_event(lag_path, {"at": time.monotonic(),
-                                 "lagMs": max(0, (time.monotonic() - before - .05) * 1000)})
+                                 "lagMs": max(0, (time.monotonic() - before - .05) * 1000),
+                                 "localInFlight": getattr(app.state, "composition_in_flight", None)})
 
     @contextlib.asynccontextmanager
     async def measured(application):
@@ -274,14 +286,25 @@ def run(args):
     batches = []
     for round_id in range(1, args.rounds + 1):
         for scenario, count, mode in SCENARIOS:
+            if args.scenario and scenario != args.scenario:
+                continue
             entries = [planned_request(round_id, scenario, mode, index) for index in range(count)]
             recovery = planned_request(round_id, scenario + "-recovery", "normal", 0)
             plan.extend(entries + [recovery])
             batches.append((round_id, scenario, entries, recovery))
+    if args.lifecycle_only:
+        if args.stage != "A0" or args.capacity != 1:
+            raise ValueError("lifecycle experiment requires A0 and capacity 1")
+        dropped = planned_request(1, "client-disconnect", "deadline", 0)
+        recovery = planned_request(1, "disconnect-recovery", "normal", 0)
+        closing = planned_request(1, "shutdown", "slow", 0)
+        plan = [warmup, dropped, recovery, closing]
+        batches = []
     write_json(output / "load.json", plan)
     provider_port, service_port = free_port(), free_port()
     env = dict(os.environ)
-    env.update(A2UI_PROVIDER_CONFIG="/nonexistent-local-simulation", A2UI_LLM_API_KEY="simulation-only",
+    env.update(A2UI_SIMULATION_STAGE=args.stage, A2UI_SIMULATION_BACKLOG=str(args.provider_backlog),
+               A2UI_PROVIDER_CONFIG="/nonexistent-local-simulation", A2UI_LLM_API_KEY="simulation-only",
                A2UI_LLM_ENDPOINT=f"http://127.0.0.1:{provider_port}/chat/completions",
                A2UI_LLM_MODEL="local-simulated", A2UI_LLM_TIMEOUT_SECONDS=str(TIMEOUT),
                A2UI_COMPOSITION_TIMEOUT_MS="25000", A2UI_COMPOSITION_MAX_IN_FLIGHT=str(args.capacity),
@@ -292,9 +315,9 @@ def run(args):
     write_json(output / "environment.json", {"stage": args.stage, "loadVersion": LOAD_VERSION,
                "loadSha256": hashlib.sha256((output / "load.json").read_bytes()).hexdigest(),
                "python": sys.version, "host": platform.platform(), "cpuCount": os.cpu_count(),
-               "configuration": config, "rounds": args.rounds,
+               "configuration": config, "rounds": args.rounds, "providerBacklog": args.provider_backlog,
                "command": [sys.executable, *sys.argv], "realProviderRequests": 0,
-               "internalMetrics": "unavailable in S0; use external observations"})
+               "internalMetrics": "unavailable" if args.stage == "S0" else "request-metrics.jsonl"})
     with tempfile.TemporaryDirectory() as directory, contextlib.ExitStack() as stack:
         env["A2UI_CALCULATION_DB_PATH"] = str(Path(directory) / "test.sqlite3")
         processes = []
@@ -319,6 +342,43 @@ def run(args):
             else:
                 raise RuntimeError("backend did not start")
             assert compose(base, warmup, args.stage)["correct"]
+            if args.lifecycle_only:
+                body = json.dumps({"prompt": dropped["prompt"], "currentSurface": dropped["surface"]}).encode()
+                sock = socket.create_connection(("127.0.0.1", service_port))
+                with sock:
+                    sock.sendall(b"POST /compose HTTP/1.1\r\nHost: 127.0.0.1\r\n"
+                                 b"Content-Type: application/json\r\nContent-Length: " +
+                                 str(len(body)).encode() + b"\r\n\r\n" + body)
+                    for _ in range(100):
+                        time.sleep(.02)
+                        if dropped["id"] in (output / "provider.jsonl").read_text():
+                            break
+                    else:
+                        raise RuntimeError("disconnected request did not reach Provider")
+                disconnected_at = time.monotonic()
+                # The normal ASGI path may finish the abandoned request by cancellation
+                # or by its finite provider deadline. Recover after that budget.
+                time.sleep(TIMEOUT + .3)
+                recovered = compose(base, recovery, args.stage)
+                assert recovered["correct"] and recovered["actual"] == "ok"
+                with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                    pending = pool.submit(compose, base, closing, args.stage)
+                    for _ in range(100):
+                        time.sleep(.02)
+                        if closing["id"] in (output / "provider.jsonl").read_text():
+                            break
+                    else:
+                        raise RuntimeError("shutdown request did not reach Provider")
+                    shutdown_at = time.monotonic()
+                    processes[-1].terminate()
+                    completed = pending.result()
+                    processes[-1].wait(timeout=10)
+                assert completed["correct"] and completed["actual"] == "ok"
+                write_json(output / "lifecycle.json", {
+                    "clientDisconnectedAt": disconnected_at, "recovery": recovered,
+                    "shutdownStartedAt": shutdown_at, "shutdownResult": completed,
+                    "backendReturnCode": processes[-1].returncode,
+                })
             for round_id, scenario, entries, recovery in batches:
                 start = time.monotonic()
                 with concurrent.futures.ThreadPoolExecutor(max_workers=60) as pool:
@@ -341,8 +401,9 @@ def run(args):
             stop.set()
             probe.join()
             for proc in reversed(processes):
-                proc.terminate()
-                proc.wait(timeout=30)
+                if proc.poll() is None:
+                    proc.terminate()
+                    proc.wait(timeout=30)
 
 
 def main():
@@ -357,6 +418,9 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--rounds", type=int, default=3)
     parser.add_argument("--capacity", type=int, default=4)
+    parser.add_argument("--lifecycle-only", action="store_true")
+    parser.add_argument("--scenario", choices=[item[0] for item in SCENARIOS])
+    parser.add_argument("--provider-backlog", type=int, default=5)
     run(parser.parse_args())
 
 

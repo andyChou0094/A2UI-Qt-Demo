@@ -36,7 +36,7 @@ class ExplodingAdapter(object):
     def __init__(self):
         self.calls = []
 
-    def generate_layout_plan(self, instruction, current_surface, effective_catalog):
+    async def generate_layout_plan(self, instruction, current_surface, effective_catalog, **kwargs):
         self.calls.append((instruction, current_surface, effective_catalog))
         raise AssertionError("deterministic compilation must not call the LLM adapter")
 

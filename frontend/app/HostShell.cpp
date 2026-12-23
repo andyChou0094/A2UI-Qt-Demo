@@ -85,8 +85,11 @@ QString chineseDiagnostic(const QString &code, const QString &message)
     if (code == QStringLiteral("intent_uncertain")) {
         return QStringLiteral("当前请求无法可靠转换为受控布局，未自动修改页面；请改写为已注册组件的增删、排列、Row/Column、间距、对齐或宽度比例请求。");
     }
+    if (code == QStringLiteral("composition_overloaded")) {
+        return QStringLiteral("编排服务繁忙，请稍后重试；当前页面和业务状态已保留。");
+    }
     if (code == QStringLiteral("timeout")) {
-        return QStringLiteral("本地服务响应超时，已保留最后有效界面。");
+        return QStringLiteral("本地服务响应超时，请稍后重试；已保留最后有效界面。");
     }
     if (code == QStringLiteral("invalid_surface_document")) {
         return QStringLiteral("DSL 文档未通过校验，已保留最后有效界面。");

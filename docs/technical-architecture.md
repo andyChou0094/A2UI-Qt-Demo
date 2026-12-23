@@ -64,6 +64,8 @@ LLM Adapter 将 Prompt、当前 Surface、Effective Catalog 和能力策略交�
 
 Provider 复用本地配置，当前 DeepSeek 示例模型名为 `deepseek-flash`，Chat Completions 请求使用 JSON object。实际请求参数与响应模型身份的审计口径见[评测报告](verification-and-evaluation.md#provider-输出可靠性真实复验)。
 
+`/compose` 使用 FastAPI 协程端点和应用生命周期内复用的 `httpx2.AsyncClient`。每进程默认最多 4 个实际在途编排，连接池与容量一致；准入在事件循环内无挂起地判断并计数。容量用满返回 HTTP 429 `composition_overloaded`，零 Provider 及编译调用。网络请求由既有 Provider 超时配置约束总期限，即使持续收到分段数据也会结束等待。模型调用及下游处理清理完成后释放容量。计算、监测、确定性编译和文档操作使用各自现有机制。CompositionMetrics 和 Provider 回包记录由本次请求独立持有，测试通过注入观察回调获取。配置与实验依据见[运行细节](ubuntu-runtime.md#provider-本地配置)和[并发评测](verification-and-evaluation.md#异步编排与并发模拟验收2026-12-23)。
+
 ### LayoutPlan：受限意图计划
 
 允许响应中的 `version/root` 组成 LayoutPlan，版本固定为 `0.1`。它是递归节点树，由以下三类节点构成。
@@ -157,7 +159,7 @@ HTTP、模型、校验或暂存失败时活动 Surface 保持不变，HostShell 
 
 ### 工作台提交与文档
 
-WorkspaceController 在 GUI 线程维护有效 Surface、来源和递增版本。编排目前在 Backend 同步线程池调用 LLM，Qt 非阻塞等待 HTTP；请求身份与基准版本属于控制上下文，后续异步任务接口继续交付同一候选并复用提交检查。参见[异步编排协议衔接](widget-integration-guide.md#41-后续异步编排的协议衔接)。编排、手动编辑、组件添加及文档客户端交付完整候选与 `Request{identity, revision}`；Controller 检查请求身份、基准版本及 GUI 线程提交资格后调用 Renderer。只有实际应用成功才更新有效 JSON、来源及版本。导出使用当前有效 JSON。默认恢复采用 profile 对应的可信预设资源。组件市场点击添加、可信预设和手动编辑都必须经该入口更新有效 JSON；AI 编排请求始终读取该 JSON 作为 `currentSurface`，前端不维护另一份布局 DSL。模型编排、确定性编译和文档请求执行期间布局操作互斥，禁用 AI 编排、市场添加、拖拽、预设、导入、导出及默认恢复；业务组件内部交互与独立 API 继续运行。成功、失败或过期后恢复操作入口。
+WorkspaceController 在 GUI 线程维护有效 Surface、来源和递增版本。Backend 异步等待 LLM，Qt 继续非阻塞等待完整 HTTP 响应；请求身份与基准版本属于工作台控制上下文。参见[异步编排协议衔接](widget-integration-guide.md#41-异步编排的协议衔接)。编排、手动编辑、组件添加及文档客户端交付完整候选与 `Request{identity, revision}`；Controller 检查请求身份、基准版本及 GUI 线程提交资格后调用 Renderer。只有实际应用成功才更新有效 JSON、来源及版本。导出使用当前有效 JSON。默认恢复采用 profile 对应的可信预设资源。组件市场点击添加、可信预设和手动编辑都必须经该入口更新有效 JSON；AI 编排请求始终读取该 JSON 作为 `currentSurface`，前端不维护另一份布局 DSL。模型编排、确定性编译和文档请求执行期间布局操作互斥，禁用 AI 编排、市场添加、拖拽、预设、导入、导出及默认恢复；业务组件内部交互与独立 API 继续运行。成功、失败或过期后恢复操作入口。
 
 ### 文档与业务服务
 

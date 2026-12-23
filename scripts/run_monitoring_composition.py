@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 import sys
-from unittest.mock import patch
+import httpx2
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -32,11 +32,10 @@ def main():
                     "intentKind": "unsupported_capability" if rejected else "layout",
                     "version": "0.1", "root": sample["root"] or {},
                     "capabilities": ["behavior.action" if rejected else "component.add-remove"]}
-        from io import BytesIO
         provider_body = json.dumps({"choices": [{"message": {"content": json.dumps(envelope)}}]}).encode()
-        app = create_agent_app(ChatCompletionsLlmAdapter(FAKE_CONFIG), effective_catalog=catalog)
-        with TestClient(app) as client, patch("backend.agent_service.llm_adapter.urlopen",
-                                                side_effect=lambda *a, **k: BytesIO(provider_body)):
+        transport = httpx2.MockTransport(lambda request: httpx2.Response(200, content=provider_body))
+        app = create_agent_app(ChatCompletionsLlmAdapter(FAKE_CONFIG, transport=transport), effective_catalog=catalog)
+        with TestClient(app) as client:
             response = client.post("/compose", json={"prompt": sample["prompt"], "currentSurface": current})
         response_body = response.json()
         passed = response.status_code == sample["status"]

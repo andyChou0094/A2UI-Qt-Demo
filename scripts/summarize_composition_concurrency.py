@@ -30,15 +30,22 @@ def summarize(path):
         business = [row for batch in rounds for row in batch["business"]]
         def during(event):
             return any(batch["started"] <= event["at"] <= batch["finished"] for batch in rounds)
+        def api(row):
+            path = row["path"]
+            if path.startswith("/api/calculations/") and path != "/api/calculations/summary":
+                path = "/api/calculations/:id"
+            elif path.endswith("/acknowledge"):
+                path = "/api/monitoring/alarms/:id/acknowledge"
+            return row["method"] + " " + path
+
         def by_api():
-            paths = sorted({row["path"] for row in business})
-            normalized = {path: ("PATCH /api/calculations/:id" if path.startswith("/api/calculations/")
-                          and path != "/api/calculations/summary" else
-                          "/api/monitoring/alarms/:id/acknowledge" if path.endswith("/acknowledge")
-                          else path) for path in paths}
-            return {path: distribution([row["seconds"] for row in business
-                                        if normalized[row["path"]] == path])
-                    for path in sorted(set(normalized.values()))}
+            return {path: distribution([row["seconds"] for row in business if api(row) == path])
+                    for path in sorted({api(row) for row in business})}
+
+        def cpu_ticks(batch):
+            samples = [e["cpuTicks"] for e in resources if batch["started"] <= e["at"] <= batch["finished"]]
+            return max(samples) - min(samples) if samples else 0
+
         groups[scenario] = {
             "requests": len(compose), "outcomes": dict(Counter(row["actual"] for row in compose)),
             "correct": sum(row["correct"] for row in compose),
@@ -55,6 +62,9 @@ def summarize(path):
             "businessByApiSeconds": by_api(),
             "acceptedThroughput": sum(row["actual"] != "composition_overloaded" for row in compose) /
                  sum(max(row["finished"] for row in b["compose"]) - b["started"] for b in rounds),
+            "cpuTicks": sum(cpu_ticks(batch) for batch in rounds),
+            "peakLocalInFlight": max((e["localInFlight"] for e in loop if during(e)
+                                      and e.get("localInFlight") is not None), default=None),
             "peakProvider": max((e["active"] for e in provider if during(e)), default=0),
             "peakThreads": max((e["threads"] for e in resources if during(e)), default=0),
             "peakSockets": max((e["sockets"] for e in resources if during(e)), default=0),

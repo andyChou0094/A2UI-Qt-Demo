@@ -1,14 +1,18 @@
 import json
 import os
 import unittest
-from io import BytesIO
+import asyncio
+try:
+    import httpx2
+except ImportError:
+    httpx2 = None
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from backend.agent_service.llm_adapter import (
     ChatCompletionsLlmAdapter,
-    LlmConfig,
+    LlmConfig, ProviderObservation,
     UnavailableLlmAdapter,
     build_constrained_messages,
     config_from_environment,
@@ -83,41 +87,57 @@ class LlmAdapterTest(unittest.TestCase):
                 os.environ, {"A2UI_PROVIDER_CONFIG": str(Path(directory) / "missing.env")}, clear=True):
             self.assertIsNone(config_from_environment())
 
-    def test_adapter_exposes_raw_provider_content_for_acceptance_audit(self):
-        config = LlmConfig(
-            endpoint="https://provider.example/v1/chat/completions",
-            model="layout-model",
-            api_key="secret",
-            timeout_seconds=1,
-        )
-        adapter = ChatCompletionsLlmAdapter(config)
-        self.assertIsNone(adapter.last_response_content)
-
+    @unittest.skipUnless(httpx2, "HTTP async runtime unavailable")
     def test_request_audit_tracks_actual_payload_and_response_model(self):
+        asyncio.run(self._test_request_audit())
+
+    async def _test_request_audit(self):
         config = LlmConfig("https://provider.example/v1/chat/completions", "deepseek-flash", "secret", 1)
-        adapter = ChatCompletionsLlmAdapter(config)
         for model in ("deepseek-flash", None):
             body = {"choices": [{"message": {"content": "{}"}}]}
             if model is not None:
                 body["model"] = model
-            with patch("backend.agent_service.llm_adapter.urlopen",
-                       return_value=BytesIO(json.dumps(body).encode())) as urlopen:
-                adapter.generate_layout_plan("x", {}, {})
-                request = urlopen.call_args[0][0]
-                sent = json.loads(request.data.decode("utf-8"))
-                self.assertEqual(sent["model"], config.model)
-                self.assertEqual(sent["temperature"], 0)
-                self.assertEqual(sent["response_format"], {"type": "json_object"})
-                self.assertNotIn("thinking", sent)
-                self.assertNotIn("reasoning_effort", sent)
-                self.assertEqual(adapter.last_request_settings, {key: sent.get(key) for key in
-                    ("model", "temperature", "thinking", "reasoning_effort", "response_format")})
-                self.assertEqual(adapter.last_response_model, model)
-                self.assertNotIn(config.api_key, json.dumps(adapter.last_request_settings))
+            sent = []
+
+            def handler(request):
+                sent.append(json.loads(request.content))
+                self.assertEqual(request.headers["Authorization"], "Bearer secret")
+                return httpx2.Response(200, json=body)
+
+            observation = ProviderObservation()
+            async with ChatCompletionsLlmAdapter(config, httpx2.MockTransport(handler)) as adapter:
+                await adapter.generate_layout_plan("x", {}, {}, observation=observation)
+            self.assertEqual(len(sent), 1)
+            self.assertEqual(sent[0]["model"], config.model)
+            self.assertEqual(sent[0]["temperature"], 0)
+            self.assertEqual(sent[0]["response_format"], {"type": "json_object"})
+            self.assertNotIn("thinking", sent[0])
+            self.assertNotIn("reasoning_effort", sent[0])
+            self.assertEqual(observation.request_settings, {key: sent[0].get(key) for key in
+                ("model", "temperature", "thinking", "reasoning_effort", "response_format")})
+            self.assertEqual(observation.response_model, model)
+            self.assertEqual(observation.response_content, "{}")
+            self.assertNotIn(config.api_key, json.dumps(observation.request_settings))
+
+    @unittest.skipUnless(httpx2, "HTTP async runtime unavailable")
+    def test_provider_echo_does_not_leak_credentials_in_audit(self):
+        async def check():
+            config = LlmConfig("https://provider.example/v1/chat/completions", "model", "secret", 1)
+            body = {"model": "secret", "choices": [{"message": {"content": {"secret": ["secret"]}}}]}
+            transport = httpx2.MockTransport(lambda _: httpx2.Response(200, json=body))
+            observation = ProviderObservation()
+            async with ChatCompletionsLlmAdapter(config, transport) as adapter:
+                await adapter.generate_layout_plan("x", {}, {}, observation=observation)
+            self.assertNotIn(config.api_key, json.dumps(vars(observation)))
+        asyncio.run(check())
 
     def test_missing_configuration_fails_closed_as_intent_uncertain(self):
-        with self.assertRaises(CompositionError) as caught:
-            UnavailableLlmAdapter().generate_layout_plan("x", {}, {})
+        loop = asyncio.new_event_loop()
+        try:
+            with self.assertRaises(CompositionError) as caught:
+                loop.run_until_complete(UnavailableLlmAdapter().generate_layout_plan("x", {}, {}))
+        finally:
+            loop.close()
         self.assertEqual(caught.exception.code, "intent_uncertain")
         self.assertIn("LLM provider is not configured", caught.exception.diagnostics)
 

@@ -97,6 +97,10 @@ provider_model="${A2UI_LLM_MODEL:-${config_model}}"
 provider_key="${A2UI_LLM_API_KEY:-${deepseek_api:-${config_key}}}"
 provider_timeout="${A2UI_LLM_TIMEOUT_SECONDS:-${config_llm_timeout:-90}}"
 composition_timeout_ms="${A2UI_COMPOSITION_TIMEOUT_MS:-${config_composition_timeout:-120000}}"
+composition_capacity="${A2UI_COMPOSITION_MAX_IN_FLIGHT-4}"
+[[ "$composition_capacity" =~ ^[0-9]+$ && "$composition_capacity" =~ [1-9] ]] \
+    || die "A2UI_COMPOSITION_MAX_IN_FLIGHT 必须是正整数"
+
 [[ "$provider_timeout" =~ ^[0-9]+$ ]] && ((provider_timeout > 0)) \
     || die "A2UI_LLM_TIMEOUT_SECONDS 必须是正整数"
 [[ "$composition_timeout_ms" =~ ^[0-9]+$ ]] && ((composition_timeout_ms > 0)) \
@@ -351,6 +355,7 @@ if [[ -n "${A2UI_BACKEND_LAUNCHER:-}" ]]; then
     env A2UI_LLM_ENDPOINT="$provider_endpoint" \
         A2UI_LLM_MODEL="$provider_model" \
         A2UI_LLM_API_KEY="$provider_key" \
+        A2UI_COMPOSITION_MAX_IN_FLIGHT="$composition_capacity" \
         A2UI_LLM_TIMEOUT_SECONDS="$provider_timeout" \
         "$A2UI_BACKEND_LAUNCHER" "$port" "$database" >>"$backend_log" 2>&1 &
 else
@@ -358,6 +363,7 @@ else
         A2UI_LLM_ENDPOINT="$provider_endpoint" \
         A2UI_LLM_MODEL="$provider_model" \
         A2UI_LLM_API_KEY="$provider_key" \
+        A2UI_COMPOSITION_MAX_IN_FLIGHT="$composition_capacity" \
         A2UI_LLM_TIMEOUT_SECONDS="$provider_timeout" \
         "$venv_python" -m uvicorn backend.demo_app:app --host 127.0.0.1 --port "$port" \
         >>"$backend_log" 2>&1 &

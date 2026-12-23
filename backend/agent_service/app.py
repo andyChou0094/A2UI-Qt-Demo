@@ -2,6 +2,8 @@
 
 from backend.agent_service.component_catalog import load_catalog_snapshot, default_surface_path
 from copy import deepcopy
+from contextlib import asynccontextmanager
+import os
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -9,21 +11,42 @@ from fastapi.responses import JSONResponse
 from backend.agent_service.capability_policy import load_capability_policy
 from backend.agent_service.compile_router import router as compile_router
 from backend.agent_service.layout_plan import SurfaceCompiler
-from backend.agent_service.llm_adapter import adapter_from_environment
-from backend.agent_service.metrics import CompositionMetrics
+from backend.agent_service.llm_adapter import ChatCompletionsLlmAdapter, adapter_from_environment
 from backend.agent_service.router import router
 from backend.agent_service.surface_documents import load_default_surface
 from backend.agent_service.surface_documents import router as surface_document_router
 
 
+def composition_capacity():
+    raw = os.environ.get("A2UI_COMPOSITION_MAX_IN_FLIGHT", "4")
+    if not raw.isascii() or not raw.isdecimal() or int(raw) <= 0:
+        raise ValueError("A2UI_COMPOSITION_MAX_IN_FLIGHT 必须是正整数")
+    return int(raw)
+
+
 def create_agent_app(llm_adapter=None, surface_compiler=None, capability_policy_path=None,
-                     catalog_path=None, effective_catalog=None, **_ignored):
+                     catalog_path=None, effective_catalog=None, composition_observer=None, **_ignored):
+    capacity = composition_capacity()
+    adapter = llm_adapter or adapter_from_environment()
+
+    @asynccontextmanager
+    async def lifespan(app):
+        if isinstance(adapter, ChatCompletionsLlmAdapter):
+            adapter.max_connections = capacity
+            async with adapter:
+                yield
+        else:
+            yield
+
     application = FastAPI(
         title="A2UI Controlled Composition Agent Service",
         version="0.1.0",
+        lifespan=lifespan,
     )
-    application.state.llm_adapter = llm_adapter or adapter_from_environment()
-    application.state.composition_metrics = CompositionMetrics()
+    application.state.composition_capacity = capacity
+    application.state.composition_in_flight = 0
+    application.state.llm_adapter = adapter
+    application.state.composition_observer = composition_observer
     catalog, digest = (load_catalog_snapshot(catalog_path) if effective_catalog is None
                        else (deepcopy(effective_catalog), None))
     application.state.surface_compiler = surface_compiler or SurfaceCompiler(catalog=catalog)

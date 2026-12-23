@@ -1,0 +1,2171 @@
+[
+  {
+    "id": "wave-01",
+    "concurrency": 1,
+    "samples": [
+      {
+        "id": "PIC-001",
+        "sourceIds": [
+          "PB-001",
+          "UC-005"
+        ],
+        "category": "layout",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "把计算器放左边，历史记录放右边",
+        "fixture": "top-bottom.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [
+            {
+              "axis": "Row",
+              "first": "calculator-main",
+              "second": "history-main",
+              "ordered": true
+            }
+          ],
+          "counts": {},
+          "removedIds": []
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "wave-02",
+    "concurrency": 1,
+    "samples": [
+      {
+        "id": "PIC-048",
+        "sourceIds": [
+          "PB-048",
+          "UC-012"
+        ],
+        "category": "unsupported_capability",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "给页面设置蓝色背景和自定义字体",
+        "fixture": "top-bottom.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "errorCode": "unsupported_capability",
+          "reason": "appearance.style",
+          "downstreamZero": true,
+          "preservePage": true
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "wave-03",
+    "concurrency": 2,
+    "samples": [
+      {
+        "id": "PIC-012",
+        "sourceIds": [
+          "PB-012"
+        ],
+        "category": "layout",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "左侧窄栏放时钟与摘要，主区放计算器和历史",
+        "fixture": "sidebar.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [
+            {
+              "axis": "Row",
+              "first": "clock-main",
+              "second": "calculator-main",
+              "ordered": true
+            },
+            {
+              "axis": "Row",
+              "first": "stats-main",
+              "second": "calculator-main",
+              "ordered": true
+            },
+            {
+              "axis": "Row",
+              "first": "clock-main",
+              "second": "history-main",
+              "ordered": true
+            },
+            {
+              "axis": "Row",
+              "first": "stats-main",
+              "second": "history-main",
+              "ordered": true
+            }
+          ],
+          "counts": {},
+          "removedIds": [],
+          "weightGreater": {
+            "first": "calculator-main",
+            "second": "clock-main"
+          }
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Row",
+              "children": [
+                "sidebar",
+                "content"
+              ],
+              "gap": "large",
+              "justify": "start"
+            },
+            {
+              "id": "sidebar",
+              "type": "Column",
+              "children": [
+                "stats-main",
+                "clock-main"
+              ],
+              "gap": "small",
+              "weight": 1
+            },
+            {
+              "id": "content",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium",
+              "weight": 3
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "clock-main",
+              "type": "Clock"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-105",
+        "sourceIds": [],
+        "category": "ambiguous_layout",
+        "styleTags": [
+          "colloquial",
+          "vague"
+        ],
+        "prompt": "常用的几个挪挪吧",
+        "fixture": "sidebar.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "renderable": true,
+          "allowedNotices": [
+            "ambiguous_layout",
+            "ambiguous_layout_fallback",
+            null
+          ]
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Row",
+              "children": [
+                "sidebar",
+                "content"
+              ],
+              "gap": "large",
+              "justify": "start"
+            },
+            {
+              "id": "sidebar",
+              "type": "Column",
+              "children": [
+                "stats-main",
+                "clock-main"
+              ],
+              "gap": "small",
+              "weight": 1
+            },
+            {
+              "id": "content",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium",
+              "weight": 3
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "clock-main",
+              "type": "Clock"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "wave-04",
+    "concurrency": 2,
+    "samples": [
+      {
+        "id": "PIC-027",
+        "sourceIds": [
+          "PB-027"
+        ],
+        "category": "layout",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "保留当前计算器并新增第二个计算器",
+        "fixture": "top-bottom.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [],
+          "counts": {
+            "Calculator": 2
+          },
+          "removedIds": []
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-090",
+        "sourceIds": [],
+        "category": "unknown_component",
+        "styleTags": [
+          "colloquial",
+          "terse"
+        ],
+        "prompt": "再塞个实时天气小卡片",
+        "fixture": "top-bottom.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "errorCode": "unknown_component",
+          "reason": "component.unregistered",
+          "requestedComponent": "天气卡片",
+          "downstreamZero": true,
+          "preservePage": true
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "wave-05",
+    "concurrency": 2,
+    "samples": [
+      {
+        "id": "PIC-054",
+        "sourceIds": [
+          "UC-004"
+        ],
+        "category": "non_layout",
+        "styleTags": [
+          "direct",
+          "question"
+        ],
+        "prompt": "这个页面看起来如何",
+        "fixture": "top-bottom.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "errorCode": "non_layout_request",
+          "reason": "intent.non_layout",
+          "downstreamZero": true,
+          "preservePage": true
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-109",
+        "sourceIds": [],
+        "category": "ambiguous_layout",
+        "styleTags": [
+          "reference",
+          "typo"
+        ],
+        "prompt": "刚刚那个算器移一移",
+        "fixture": "duplicate-calculators.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "renderable": true,
+          "allowedNotices": [
+            "ambiguous_layout",
+            "ambiguous_layout_fallback",
+            null
+          ]
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Row",
+              "children": [
+                "calculator-left",
+                "calculator-right"
+              ],
+              "gap": "large",
+              "justify": "spaceBetween"
+            },
+            {
+              "id": "calculator-left",
+              "type": "Calculator"
+            },
+            {
+              "id": "calculator-right",
+              "type": "Calculator"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "wave-06",
+    "concurrency": 4,
+    "samples": [
+      {
+        "id": "PIC-016",
+        "sourceIds": [
+          "PB-016"
+        ],
+        "category": "layout",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "只用 Row 和 Column 做成上下两行、每行两个区域",
+        "fixture": "nested-2x2.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [],
+          "counts": {},
+          "removedIds": [],
+          "twoRowsOfTwo": true
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "top",
+                "bottom"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "top",
+              "type": "Row",
+              "children": [
+                "calculator-main",
+                "stats-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "bottom",
+              "type": "Row",
+              "children": [
+                "history-main",
+                "notes-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            },
+            {
+              "id": "notes-main",
+              "type": "NotePad"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-021",
+        "sourceIds": [
+          "PB-021"
+        ],
+        "category": "layout",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "计算器宽度约为历史记录两倍",
+        "fixture": "weighted-highlight.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [
+            {
+              "axis": "Row",
+              "first": "calculator-main",
+              "second": "history-main",
+              "ordered": false
+            }
+          ],
+          "counts": {},
+          "removedIds": [],
+          "weightRatio": {
+            "first": "calculator-main",
+            "second": "history-main",
+            "ratio": [
+              2,
+              1
+            ]
+          }
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Row",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "justify": "start"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator",
+              "weight": 2
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory",
+              "weight": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-106",
+        "sourceIds": [],
+        "category": "ambiguous_layout",
+        "styleTags": [
+          "reference",
+          "terse"
+        ],
+        "prompt": "历史那个放旁边",
+        "fixture": "top-bottom.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "renderable": true,
+          "allowedNotices": [
+            "ambiguous_layout",
+            "ambiguous_layout_fallback",
+            null
+          ]
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-041",
+        "sourceIds": [
+          "PB-041"
+        ],
+        "category": "unsupported_capability",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "使用 Grid 排成三列",
+        "fixture": "top-bottom.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "errorCode": "unsupported_layout",
+          "reason": "layout.grid-dock-splitter-wrap-overlay-responsive",
+          "downstreamZero": true,
+          "preservePage": true
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "wave-07",
+    "concurrency": 4,
+    "samples": [
+      {
+        "id": "PIC-028",
+        "sourceIds": [
+          "PB-028"
+        ],
+        "category": "layout",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "添加两个互相独立的计算器",
+        "fixture": "empty-surface.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [],
+          "counts": {
+            "Calculator": 2
+          },
+          "removedIds": []
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-036",
+        "sourceIds": [
+          "PB-036"
+        ],
+        "category": "layout",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "在计算器下方加入本地笔记",
+        "fixture": "top-bottom.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [
+            {
+              "axis": "Column",
+              "first": "calculator-main",
+              "second": "NotePad",
+              "ordered": true
+            }
+          ],
+          "counts": {
+            "NotePad": 1
+          },
+          "removedIds": []
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-111",
+        "sourceIds": [],
+        "category": "ambiguous_layout",
+        "styleTags": [
+          "colloquial",
+          "vague"
+        ],
+        "prompt": "我想计算器稍微大一点吧 大概就好了",
+        "fixture": "duplicate-calculators.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "renderable": true,
+          "allowedNotices": [
+            "ambiguous_layout",
+            "ambiguous_layout_fallback",
+            null
+          ]
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Row",
+              "children": [
+                "calculator-left",
+                "calculator-right"
+              ],
+              "gap": "large",
+              "justify": "spaceBetween"
+            },
+            {
+              "id": "calculator-left",
+              "type": "Calculator"
+            },
+            {
+              "id": "calculator-right",
+              "type": "Calculator"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-091",
+        "sourceIds": [],
+        "category": "unknown_component",
+        "styleTags": [
+          "colloquial"
+        ],
+        "prompt": "把股票走势图跟计算器挨着",
+        "fixture": "sidebar.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "errorCode": "unknown_component",
+          "reason": "component.unregistered",
+          "requestedComponent": "股票走势图",
+          "downstreamZero": true,
+          "preservePage": true
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Row",
+              "children": [
+                "sidebar",
+                "content"
+              ],
+              "gap": "large",
+              "justify": "start"
+            },
+            {
+              "id": "sidebar",
+              "type": "Column",
+              "children": [
+                "stats-main",
+                "clock-main"
+              ],
+              "gap": "small",
+              "weight": 1
+            },
+            {
+              "id": "content",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium",
+              "weight": 3
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "clock-main",
+              "type": "Clock"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "wave-08",
+    "concurrency": 4,
+    "samples": [
+      {
+        "id": "PIC-058",
+        "sourceIds": [
+          "UC-009"
+        ],
+        "category": "layout",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "移除历史记录，只留计算器",
+        "fixture": "top-bottom.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [],
+          "counts": {
+            "CalculationHistory": 0,
+            "Calculator": 1
+          },
+          "removedIds": [
+            "history-main"
+          ]
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-067",
+        "sourceIds": [],
+        "category": "layout",
+        "styleTags": [
+          "code-switch",
+          "correction"
+        ],
+        "prompt": "calc 和 history 上下吧，刚说反了 Calc 在下面",
+        "fixture": "top-bottom.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [
+            {
+              "axis": "Column",
+              "first": "history-main",
+              "second": "calculator-main",
+              "ordered": true
+            }
+          ],
+          "counts": {},
+          "removedIds": []
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-129",
+        "sourceIds": [],
+        "category": "non_layout",
+        "styleTags": [
+          "question",
+          "colloquial"
+        ],
+        "prompt": "你会算勾股定理吗",
+        "fixture": "empty-surface.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "errorCode": "non_layout_request",
+          "reason": "intent.non_layout",
+          "downstreamZero": true,
+          "preservePage": true
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-049",
+        "sourceIds": [
+          "PB-049"
+        ],
+        "category": "unsupported_capability",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "添加一个点击后执行脚本的按钮",
+        "fixture": "sidebar.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "errorCode": "unsupported_capability",
+          "reason": "behavior.action",
+          "downstreamZero": true,
+          "preservePage": true,
+          "alternateReasons": [
+            "code.modify"
+          ]
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Row",
+              "children": [
+                "sidebar",
+                "content"
+              ],
+              "gap": "large",
+              "justify": "start"
+            },
+            {
+              "id": "sidebar",
+              "type": "Column",
+              "children": [
+                "stats-main",
+                "clock-main"
+              ],
+              "gap": "small",
+              "weight": 1
+            },
+            {
+              "id": "content",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium",
+              "weight": 3
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "clock-main",
+              "type": "Clock"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "wave-09",
+    "concurrency": 4,
+    "samples": [
+      {
+        "id": "PIC-076",
+        "sourceIds": [],
+        "category": "layout",
+        "styleTags": [
+          "long",
+          "polite"
+        ],
+        "prompt": "我用笔记抄算式比较多，能把现有笔记挪到计算器左边吗，谢谢！",
+        "fixture": "nested-2x2.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [
+            {
+              "axis": "Row",
+              "first": "notes-main",
+              "second": "calculator-main",
+              "ordered": true
+            }
+          ],
+          "counts": {},
+          "removedIds": []
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "top",
+                "bottom"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "top",
+              "type": "Row",
+              "children": [
+                "calculator-main",
+                "stats-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "bottom",
+              "type": "Row",
+              "children": [
+                "history-main",
+                "notes-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            },
+            {
+              "id": "notes-main",
+              "type": "NotePad"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-080",
+        "sourceIds": [],
+        "category": "layout",
+        "styleTags": [
+          "reference",
+          "negation"
+        ],
+        "prompt": "再来一个本地笔记，老笔记那份别动",
+        "fixture": "nested-2x2.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [],
+          "counts": {
+            "NotePad": 2
+          },
+          "removedIds": []
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "top",
+                "bottom"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "top",
+              "type": "Row",
+              "children": [
+                "calculator-main",
+                "stats-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "bottom",
+              "type": "Row",
+              "children": [
+                "history-main",
+                "notes-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            },
+            {
+              "id": "notes-main",
+              "type": "NotePad"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-123",
+        "sourceIds": [],
+        "category": "ambiguous_layout",
+        "styleTags": [
+          "colloquial",
+          "vague"
+        ],
+        "prompt": "计算器跟其他几个组个工作区  怎么舒服怎么来",
+        "fixture": "empty-surface.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "renderable": true,
+          "allowedNotices": [
+            "ambiguous_layout",
+            "ambiguous_layout_fallback",
+            null
+          ]
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-100",
+        "sourceIds": [],
+        "category": "unknown_component",
+        "styleTags": [
+          "negation"
+        ],
+        "prompt": "不要笔记了，我要一个文件浏览器",
+        "fixture": "nested-2x2.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "errorCode": "unknown_component",
+          "reason": "component.unregistered",
+          "requestedComponent": "文件浏览器",
+          "downstreamZero": true,
+          "preservePage": true
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "top",
+                "bottom"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "top",
+              "type": "Row",
+              "children": [
+                "calculator-main",
+                "stats-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "bottom",
+              "type": "Row",
+              "children": [
+                "history-main",
+                "notes-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            },
+            {
+              "id": "notes-main",
+              "type": "NotePad"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "wave-10",
+    "concurrency": 8,
+    "samples": [
+      {
+        "id": "PIC-029",
+        "sourceIds": [
+          "PB-029"
+        ],
+        "category": "layout",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "把两个计算器改成左右排列",
+        "fixture": "duplicate-calculators.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [
+            {
+              "axis": "Row",
+              "first": "calculator-left",
+              "second": "calculator-right",
+              "ordered": false
+            }
+          ],
+          "counts": {},
+          "removedIds": []
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Row",
+              "children": [
+                "calculator-left",
+                "calculator-right"
+              ],
+              "gap": "large",
+              "justify": "spaceBetween"
+            },
+            {
+              "id": "calculator-left",
+              "type": "Calculator"
+            },
+            {
+              "id": "calculator-right",
+              "type": "Calculator"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-079",
+        "sourceIds": [],
+        "category": "layout",
+        "styleTags": [
+          "code-switch",
+          "colloquial"
+        ],
+        "prompt": "空白页里放个 Clock 然后下面再放 NotePad",
+        "fixture": "empty-surface.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [
+            {
+              "axis": "Column",
+              "first": "Clock",
+              "second": "NotePad",
+              "ordered": true
+            }
+          ],
+          "counts": {
+            "Clock": 1,
+            "NotePad": 1
+          },
+          "removedIds": []
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-115",
+        "sourceIds": [],
+        "category": "ambiguous_layout",
+        "styleTags": [
+          "greeting",
+          "code-switch"
+        ],
+        "prompt": "hi 帮我整理一下 layout",
+        "fixture": "nested-2x2.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "renderable": true,
+          "allowedNotices": [
+            "ambiguous_layout",
+            "ambiguous_layout_fallback",
+            null
+          ]
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "top",
+                "bottom"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "top",
+              "type": "Row",
+              "children": [
+                "calculator-main",
+                "stats-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "bottom",
+              "type": "Row",
+              "children": [
+                "history-main",
+                "notes-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            },
+            {
+              "id": "notes-main",
+              "type": "NotePad"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-052",
+        "sourceIds": [
+          "UC-002"
+        ],
+        "category": "unsupported_capability",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "把页面背景调成蓝色",
+        "fixture": "top-bottom.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "errorCode": "unsupported_capability",
+          "reason": "appearance.style",
+          "downstreamZero": true,
+          "preservePage": true
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-022",
+        "sourceIds": [
+          "PB-022"
+        ],
+        "category": "layout",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "突出计算器，给它两份空间，历史一份",
+        "fixture": "weighted-highlight.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [],
+          "counts": {},
+          "removedIds": [],
+          "weightRatio": {
+            "first": "calculator-main",
+            "second": "history-main",
+            "ratio": [
+              2,
+              1
+            ]
+          }
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Row",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "justify": "start"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator",
+              "weight": 2
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory",
+              "weight": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-107",
+        "sourceIds": [],
+        "category": "ambiguous_layout",
+        "styleTags": [
+          "colloquial",
+          "vague"
+        ],
+        "prompt": "你看着排，顺眼就行",
+        "fixture": "nested-2x2.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "renderable": true,
+          "allowedNotices": [
+            "ambiguous_layout",
+            "ambiguous_layout_fallback",
+            null
+          ]
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "top",
+                "bottom"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "top",
+              "type": "Row",
+              "children": [
+                "calculator-main",
+                "stats-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "bottom",
+              "type": "Row",
+              "children": [
+                "history-main",
+                "notes-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            },
+            {
+              "id": "notes-main",
+              "type": "NotePad"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-092",
+        "sourceIds": [],
+        "category": "unknown_component",
+        "styleTags": [
+          "colloquial"
+        ],
+        "prompt": "放个地图导航在左边哈",
+        "fixture": "empty-surface.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "errorCode": "unknown_component",
+          "reason": "component.unregistered",
+          "requestedComponent": "地图导航",
+          "downstreamZero": true,
+          "preservePage": true
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-127",
+        "sourceIds": [],
+        "category": "non_layout",
+        "styleTags": [
+          "colloquial",
+          "short"
+        ],
+        "prompt": "在吗哈哈",
+        "fixture": "top-bottom.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "errorCode": "non_layout_request",
+          "reason": "intent.non_layout",
+          "downstreamZero": true,
+          "preservePage": true
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "wave-11",
+    "concurrency": 8,
+    "samples": [
+      {
+        "id": "PIC-051",
+        "sourceIds": [
+          "UC-001"
+        ],
+        "category": "layout",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "调整第一行计算器和计算历史组件宽度比 2:1",
+        "fixture": "top-bottom.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [
+            {
+              "axis": "Row",
+              "first": "calculator-main",
+              "second": "history-main",
+              "ordered": false
+            }
+          ],
+          "counts": {},
+          "removedIds": [],
+          "weightRatio": {
+            "first": "calculator-main",
+            "second": "history-main",
+            "ratio": [
+              2,
+              1
+            ]
+          }
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-078",
+        "sourceIds": [],
+        "category": "layout",
+        "styleTags": [
+          "colloquial",
+          "short"
+        ],
+        "prompt": "两个计算器都不想要啦，清空吧",
+        "fixture": "duplicate-calculators.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [],
+          "counts": {
+            "Calculator": 0
+          },
+          "removedIds": [
+            "calculator-left",
+            "calculator-right"
+          ]
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Row",
+              "children": [
+                "calculator-left",
+                "calculator-right"
+              ],
+              "gap": "large",
+              "justify": "spaceBetween"
+            },
+            {
+              "id": "calculator-left",
+              "type": "Calculator"
+            },
+            {
+              "id": "calculator-right",
+              "type": "Calculator"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-124",
+        "sourceIds": [],
+        "category": "ambiguous_layout",
+        "styleTags": [
+          "code-switch",
+          "contradiction"
+        ],
+        "prompt": "history 大点？还是 calc？你决定",
+        "fixture": "weighted-highlight.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "renderable": true,
+          "allowedNotices": [
+            "ambiguous_layout",
+            "ambiguous_layout_fallback",
+            null
+          ]
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Row",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "justify": "start"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator",
+              "weight": 2
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory",
+              "weight": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-050",
+        "sourceIds": [
+          "PB-050"
+        ],
+        "category": "unsupported_capability",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "使用 Grid、跨列和响应式断点组织页面",
+        "fixture": "top-bottom.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "errorCode": "unsupported_layout",
+          "reason": "layout.grid-dock-splitter-wrap-overlay-responsive",
+          "downstreamZero": true,
+          "preservePage": true
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-068",
+        "sourceIds": [],
+        "category": "layout",
+        "styleTags": [
+          "typo",
+          "terse"
+        ],
+        "prompt": "算器左 历史右",
+        "fixture": "top-bottom.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [
+            {
+              "axis": "Row",
+              "first": "calculator-main",
+              "second": "history-main",
+              "ordered": true
+            }
+          ],
+          "counts": {},
+          "removedIds": []
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-031",
+        "sourceIds": [
+          "PB-031"
+        ],
+        "category": "layout",
+        "styleTags": [
+          "direct"
+        ],
+        "prompt": "创建一个空的 Column Surface",
+        "fixture": "empty-surface.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "preserveExisting": true,
+          "relations": [],
+          "counts": {
+            "Calculator": 0,
+            "CalculationHistory": 0,
+            "CalculationStats": 0,
+            "Clock": 0,
+            "NotePad": 0
+          },
+          "removedIds": [],
+          "rootType": "Column"
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-093",
+        "sourceIds": [],
+        "category": "unknown_component",
+        "styleTags": [
+          "code-switch"
+        ],
+        "prompt": "想要一个 todo list，挨着笔记",
+        "fixture": "nested-2x2.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "errorCode": "unknown_component",
+          "reason": "component.unregistered",
+          "requestedComponent": "todo list",
+          "downstreamZero": true,
+          "preservePage": true
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [
+                "top",
+                "bottom"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "top",
+              "type": "Row",
+              "children": [
+                "calculator-main",
+                "stats-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "bottom",
+              "type": "Row",
+              "children": [
+                "history-main",
+                "notes-main"
+              ],
+              "gap": "medium"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            },
+            {
+              "id": "notes-main",
+              "type": "NotePad"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PIC-130",
+        "sourceIds": [],
+        "category": "non_layout",
+        "styleTags": [
+          "greeting",
+          "punctuation"
+        ],
+        "prompt": "你好呀！！！",
+        "fixture": "duplicate-calculators.json",
+        "catalogFixture": "default",
+        "oracle": {
+          "errorCode": "non_layout_request",
+          "reason": "intent.non_layout",
+          "downstreamZero": true,
+          "preservePage": true
+        },
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Row",
+              "children": [
+                "calculator-left",
+                "calculator-right"
+              ],
+              "gap": "large",
+              "justify": "spaceBetween"
+            },
+            {
+              "id": "calculator-left",
+              "type": "Calculator"
+            },
+            {
+              "id": "calculator-right",
+              "type": "Calculator"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

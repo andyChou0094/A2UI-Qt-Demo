@@ -1,0 +1,12 @@
+{
+  "observations": 259,
+  "zeroCallCountViolations": true,
+  "zeroOwnershipViolations": true,
+  "peakLocalInFlight": 4,
+  "countsIncludingRecoveryAndWarmup": {
+    "success": 97,
+    "composition_overloaded": 144,
+    "intent_uncertain": 15,
+    "unsupported_capability": 3
+  }
+}

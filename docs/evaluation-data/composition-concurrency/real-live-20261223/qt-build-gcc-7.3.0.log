@@ -1,0 +1,24 @@
+[  2%] Automatic MOC and UIC for target a2ui_component_registry
+[  2%] Built target a2ui_component_registry_autogen
+[ 16%] Built target a2ui_component_registry
+[ 18%] Automatic MOC and UIC for target a2ui_composition
+[ 20%] Automatic MOC and UIC for target a2ui_feature_calculation
+[ 20%] Built target a2ui_composition_autogen
+[ 20%] Built target a2ui_feature_calculation_autogen
+[ 23%] Automatic MOC and UIC for target a2ui_feature_local_tools
+[ 25%] Automatic MOC and UIC for target a2ui_feature_monitoring
+[ 25%] Built target a2ui_feature_local_tools_autogen
+[ 25%] Built target a2ui_feature_monitoring_autogen
+[ 53%] Built target a2ui_composition
+[ 55%] Built target a2ui_feature_calculation
+[ 65%] Built target a2ui_feature_local_tools
+[ 74%] Built target a2ui_feature_monitoring
+[ 76%] Automatic MOC and UIC for target a2ui_app_shell
+[ 76%] Built target a2ui_app_shell_autogen
+[ 90%] Built target a2ui_app_shell
+[ 93%] Automatic MOC and UIC for target a2ui_test_surface_batch_rendering
+[ 93%] Built target a2ui_test_surface_batch_rendering_autogen
+Scanning dependencies of target a2ui_test_surface_batch_rendering
+[ 95%] Building CXX object tests/CMakeFiles/a2ui_test_surface_batch_rendering.dir/frontend/test_surface_batch_rendering.cpp.o
+[ 97%] Linking CXX executable a2ui_test_surface_batch_rendering
+[100%] Built target a2ui_test_surface_batch_rendering

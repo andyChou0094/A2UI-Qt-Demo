@@ -1,0 +1,17 @@
+{
+  "gitHead": "2553a01f53f68770935c27d5829dc8f001a62cff",
+  "files": {
+    "scripts/run_live_composition_concurrency.py": "83eca970df0bfb4de0e890de844b27fc454dbbe0fcafaaa5e94816209b935080",
+    "tests/frontend/test_surface_batch_rendering.cpp": "e74a78a6e66ef28f1eab526f5cd2a7b5be00170d365983840f2196d98c61c9fe",
+    "backend/demo_app.py": "88b857d48a5ef4d49cdcb2ff61b59d1f9a074568b5aeaeedd3dfc4cf6b9c8e5d",
+    "backend/agent_service/app.py": "a386983a32c3e633e55990a5d807ed1bd72aa1dd5a138e407b8cb935fe2febe2",
+    "backend/agent_service/router.py": "a18d716f4184e1dd8726214bd21ea2ec185074e6860f4fa8175be85db99bf6b3",
+    "backend/agent_service/llm_adapter.py": "d87fe3f585bca08e7a9a751de2d539b3eec8c998ea90c38accbcdbe6a85e5a76",
+    "backend/agent_service/metrics.py": "f8fd9244e4468d2ab47cce2785c156290a4853cfa8219514cf44e0c6d73f631e",
+    "frontend/composition/CompositionClient.cpp": "cf63972c52e360ac83959330774f12aa7de6532421e97c8ed4a5f2da107b2d6e",
+    "frontend/app/HostShell.cpp": "99e11e5af1f40ede3d72b3ec041260301cd120c5ab09ddfa8ea00026553fcbaa",
+    "shared/evaluation/provider-intent-coverage-v1.json": "b41ec836d9fc12bceb325e2a9a46b5b15ea7885e8e5756cdd78afa5b2b4a5c19",
+    "shared/catalog/profiles/legacy.json": "5e54a2c8bfec00bfdea75cde979f26458a68b8c8e542e0d20ba807fbd4837d89",
+    "build-gcc-9.3.0/tests/a2ui_test_surface_batch_rendering": "e649649cea372af97593002d0ba247bfc31e2912f418d626036d7298ee676975"
+  }
+}

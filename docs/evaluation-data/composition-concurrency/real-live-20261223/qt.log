@@ -1,0 +1,59 @@
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-root'
+********* Start testing of SurfaceBatchRenderingTest *********
+Config: Using QtTest library 5.12.8, Qt 5.12.8 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 5.3.1 20160406 (Red Hat 5.3.1-6))
+PASS   : SurfaceBatchRenderingTest::initTestCase()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QINFO  : SurfaceBatchRenderingTest::liveConcurrentComposition() Live wave wave-01 completed, 1 requests, 11.895 s
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QINFO  : SurfaceBatchRenderingTest::liveConcurrentComposition() Live wave wave-02 completed, 1 requests, 0.821 s
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QINFO  : SurfaceBatchRenderingTest::liveConcurrentComposition() Live wave wave-03 completed, 2 requests, 14.541 s
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QINFO  : SurfaceBatchRenderingTest::liveConcurrentComposition() Live wave wave-04 completed, 2 requests, 7.169 s
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QINFO  : SurfaceBatchRenderingTest::liveConcurrentComposition() Live wave wave-05 completed, 2 requests, 14.651 s
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QINFO  : SurfaceBatchRenderingTest::liveConcurrentComposition() Live wave wave-06 completed, 4 requests, 8.252 s
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QINFO  : SurfaceBatchRenderingTest::liveConcurrentComposition() Live wave wave-07 completed, 4 requests, 9.526 s
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QINFO  : SurfaceBatchRenderingTest::liveConcurrentComposition() Live wave wave-08 completed, 4 requests, 2.868 s
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QINFO  : SurfaceBatchRenderingTest::liveConcurrentComposition() Live wave wave-09 completed, 4 requests, 26.113 s
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QINFO  : SurfaceBatchRenderingTest::liveConcurrentComposition() Live wave wave-10 completed, 8 requests, 4.456 s
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QWARN  : SurfaceBatchRenderingTest::liveConcurrentComposition() This plugin does not support propagateSizeHints()
+QINFO  : SurfaceBatchRenderingTest::liveConcurrentComposition() Live wave wave-11 completed, 8 requests, 44.352 s
+PASS   : SurfaceBatchRenderingTest::liveConcurrentComposition()
+PASS   : SurfaceBatchRenderingTest::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 145516ms
+********* Finished testing of SurfaceBatchRenderingTest *********

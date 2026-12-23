@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 try:
+    import httpx2
     from fastapi.testclient import TestClient
 except ImportError:
     TestClient = None
@@ -36,7 +37,7 @@ class CapturingAdapter(object):
         self.error = error
         self.calls = []
 
-    def generate_layout_plan(self, instruction, current_surface, effective_catalog):
+    async def generate_layout_plan(self, instruction, current_surface, effective_catalog, **kwargs):
         self.calls.append((instruction, current_surface, effective_catalog))
         if self.error is not None:
             raise self.error
@@ -69,25 +70,24 @@ def composition_response(decision, capabilities, plan=None):
 class ComposeApiTest(unittest.TestCase):
     def compose_with_model(self, prompt, envelope, current=None, fault=None, catalog_alias=None):
         current = current or load_surface("top-bottom.json")
+        content = envelope if isinstance(envelope, str) else json.dumps(envelope)
+        llm = Mock(return_value=httpx2.Response(200, json={
+            "choices": [{"message": {"content": content}}]}), side_effect=fault)
         adapter = ChatCompletionsLlmAdapter(LlmConfig(
             "https://example.test/chat/completions", "fake-model", "test-key", 1
-        ))
+        ), httpx2.MockTransport(llm))
         compiler = Mock(wraps=SurfaceCompiler())
-        application = create_agent_app(adapter, compiler)
+        observed = []
+        application = create_agent_app(adapter, compiler,
+                                       composition_observer=lambda p, m, o: observed.append(m))
         if catalog_alias:
             application.state.effective_catalog["components"][0]["description"] = catalog_alias
-        content = envelope if isinstance(envelope, str) else json.dumps(envelope)
-        fake_response = Mock()
-        fake_response.read.return_value = json.dumps(
-            {"choices": [{"message": {"content": content}}]}
-        ).encode("utf-8")
-        with patch("backend.agent_service.llm_adapter.urlopen", return_value=fake_response,
-                   side_effect=fault) as llm, patch(
+        with patch(
             "backend.agent_service.router.parse_layout_plan", wraps=parse_layout_plan
         ) as parser, TestClient(application) as client:
             response = client.post("/compose", json={"prompt": prompt, "currentSurface": current})
         self.assertEqual(llm.call_count, 1)
-        metrics = application.state.composition_metrics
+        metrics = observed[0]
         self.assertEqual(metrics.llm_calls, 1)
         self.assertEqual(metrics.layout_plan_parser_calls, parser.call_count)
         self.assertEqual(metrics.compiler_calls, compiler.compile.call_count)
@@ -182,7 +182,9 @@ class ComposeApiTest(unittest.TestCase):
         current = load_surface("top-bottom.json")
         adapter = CapturingAdapter(composition_response("reject", ["appearance.style"]))
         compiler = CapturingCompiler()
-        application = create_agent_app(adapter, compiler)
+        observed = []
+        application = create_agent_app(adapter, compiler,
+                                       composition_observer=lambda p, m, o: observed.append(m))
         with TestClient(application) as client:
             response = client.post(
                 "/compose",
@@ -209,7 +211,7 @@ class ComposeApiTest(unittest.TestCase):
             }
         })
         self.assertEqual(len(adapter.calls), 1)
-        self.assertEqual(application.state.composition_metrics.layout_plan_parser_calls, 0)
+        self.assertEqual(observed[0].layout_plan_parser_calls, 0)
         self.assertEqual(compiler.calls, [])
         self.assertNotIn("surface", response.json())
 
@@ -350,7 +352,9 @@ class ComposeApiTest(unittest.TestCase):
         current = load_surface("top-bottom.json")
         adapter = CapturingAdapter(None, CompositionError("intent_uncertain", ["timeout"]))
         compiler = CapturingCompiler()
-        application = create_agent_app(adapter, compiler)
+        observed = []
+        application = create_agent_app(adapter, compiler,
+                                       composition_observer=lambda p, m, o: observed.append(m))
         with TestClient(application) as client:
             response = client.post(
                 "/compose", json={"prompt": "这个页面看起来如何", "currentSurface": current}
@@ -363,7 +367,7 @@ class ComposeApiTest(unittest.TestCase):
         self.assertTrue(error["retryable"])
         self.assertNotIn("surface", response.json())
         self.assertEqual(len(adapter.calls), 1)
-        self.assertEqual(application.state.composition_metrics.layout_plan_parser_calls, 0)
+        self.assertEqual(observed[0].layout_plan_parser_calls, 0)
         self.assertEqual(compiler.calls, [])
 
 

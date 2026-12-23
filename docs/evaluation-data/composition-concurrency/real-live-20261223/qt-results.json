@@ -1,0 +1,2039 @@
+[
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 11.848981566,
+        "errorCode": "",
+        "finishedEpochMs": 1797996985597,
+        "guiHeartbeatTicks": 238,
+        "id": "PIC-001",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.004,
+        "startedEpochMs": 1797996973748,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "id": "layout-1",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-01",
+        "waveSeconds": 11.893372145
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.800452783,
+        "errorCode": "unsupported_capability",
+        "finishedEpochMs": 1797996986465,
+        "guiHeartbeatTicks": 16,
+        "id": "PIC-048",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797996985665,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "gap": "medium",
+                    "id": "root",
+                    "type": "Column"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-02",
+        "waveSeconds": 0.819347879
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 10.925376552,
+        "errorCode": "",
+        "finishedEpochMs": 1797996997449,
+        "guiHeartbeatTicks": 290,
+        "id": "PIC-012",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.006,
+        "startedEpochMs": 1797996986523,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "layout-2",
+                        "layout-3"
+                    ],
+                    "gap": "large",
+                    "id": "layout-1",
+                    "justify": "start",
+                    "type": "Row"
+                },
+                {
+                    "children": [
+                        "clock-main",
+                        "stats-main"
+                    ],
+                    "gap": "small",
+                    "id": "layout-2",
+                    "type": "Column",
+                    "weight": 1
+                },
+                {
+                    "id": "clock-main",
+                    "type": "Clock"
+                },
+                {
+                    "id": "stats-main",
+                    "type": "CalculationStats"
+                },
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "gap": "medium",
+                    "id": "layout-3",
+                    "type": "Column",
+                    "weight": 3
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-03",
+        "waveSeconds": 14.538961064
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 14.496671418,
+        "errorCode": "",
+        "finishedEpochMs": 1797997001022,
+        "guiHeartbeatTicks": 290,
+        "id": "PIC-105",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.007,
+        "startedEpochMs": 1797996986525,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "layout-2",
+                        "layout-3"
+                    ],
+                    "id": "layout-1",
+                    "type": "Column"
+                },
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "id": "layout-2",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                },
+                {
+                    "children": [
+                        "stats-main",
+                        "clock-main"
+                    ],
+                    "id": "layout-3",
+                    "type": "Row"
+                },
+                {
+                    "id": "stats-main",
+                    "type": "CalculationStats"
+                },
+                {
+                    "id": "clock-main",
+                    "type": "Clock"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-03",
+        "waveSeconds": 14.539089658
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 7.145091931,
+        "errorCode": "",
+        "finishedEpochMs": 1797997008247,
+        "guiHeartbeatTicks": 142,
+        "id": "PIC-027",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.006,
+        "startedEpochMs": 1797997001102,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-main",
+                        "calculator-1",
+                        "history-main"
+                    ],
+                    "gap": "medium",
+                    "id": "layout-1",
+                    "type": "Column"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "calculator-1",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-04",
+        "waveSeconds": 7.166499412
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.583957957,
+        "errorCode": "unknown_component",
+        "finishedEpochMs": 1797997002687,
+        "guiHeartbeatTicks": 142,
+        "id": "PIC-090",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997001103,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "gap": "medium",
+                    "id": "root",
+                    "type": "Column"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-04",
+        "waveSeconds": 7.166568035
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.008578503,
+        "errorCode": "non_layout_request",
+        "finishedEpochMs": 1797997009328,
+        "guiHeartbeatTicks": 292,
+        "id": "PIC-054",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997008319,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "gap": "medium",
+                    "id": "root",
+                    "type": "Column"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-05",
+        "waveSeconds": 14.649640911
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 14.640603069,
+        "errorCode": "",
+        "finishedEpochMs": 1797997022961,
+        "guiHeartbeatTicks": 292,
+        "id": "PIC-109",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.006,
+        "startedEpochMs": 1797997008321,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-right",
+                        "calculator-left"
+                    ],
+                    "gap": "large",
+                    "id": "layout-1",
+                    "justify": "spaceBetween",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-right",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "calculator-left",
+                    "type": "Calculator"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-05",
+        "waveSeconds": 14.649689301
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 8.227969476,
+        "errorCode": "",
+        "finishedEpochMs": 1797997031319,
+        "guiHeartbeatTicks": 165,
+        "id": "PIC-016",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.006,
+        "startedEpochMs": 1797997023091,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "layout-2",
+                        "layout-3"
+                    ],
+                    "gap": "medium",
+                    "id": "layout-1",
+                    "type": "Column"
+                },
+                {
+                    "children": [
+                        "calculator-main",
+                        "stats-main"
+                    ],
+                    "gap": "medium",
+                    "id": "layout-2",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "stats-main",
+                    "type": "CalculationStats"
+                },
+                {
+                    "children": [
+                        "history-main",
+                        "notes-main"
+                    ],
+                    "gap": "medium",
+                    "id": "layout-3",
+                    "type": "Row"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                },
+                {
+                    "id": "notes-main",
+                    "type": "NotePad"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-06",
+        "waveSeconds": 8.24844714
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 2.568247743,
+        "errorCode": "",
+        "finishedEpochMs": 1797997025661,
+        "guiHeartbeatTicks": 165,
+        "id": "PIC-021",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.004,
+        "startedEpochMs": 1797997023093,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "id": "layout-1",
+                    "justify": "start",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator",
+                    "weight": 2
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory",
+                    "weight": 1
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-06",
+        "waveSeconds": 8.248495925
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 4.904627072,
+        "errorCode": "",
+        "finishedEpochMs": 1797997027999,
+        "guiHeartbeatTicks": 165,
+        "id": "PIC-106",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.006,
+        "startedEpochMs": 1797997023094,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "id": "layout-1",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-06",
+        "waveSeconds": 8.248535801
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.679229242,
+        "errorCode": "unsupported_layout",
+        "finishedEpochMs": 1797997024775,
+        "guiHeartbeatTicks": 165,
+        "id": "PIC-041",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997023095,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "gap": "medium",
+                    "id": "root",
+                    "type": "Column"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-06",
+        "waveSeconds": 8.24857565
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.231695074,
+        "errorCode": "",
+        "finishedEpochMs": 1797997032685,
+        "guiHeartbeatTicks": 189,
+        "id": "PIC-028",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.002,
+        "startedEpochMs": 1797997031454,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-1",
+                        "calculator-2"
+                    ],
+                    "id": "layout-1",
+                    "type": "Column"
+                },
+                {
+                    "id": "calculator-1",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "calculator-2",
+                    "type": "Calculator"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-07",
+        "waveSeconds": 9.523481656
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 5.213124,
+        "errorCode": "",
+        "finishedEpochMs": 1797997036668,
+        "guiHeartbeatTicks": 189,
+        "id": "PIC-036",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.005,
+        "startedEpochMs": 1797997031455,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-main",
+                        "note-pad-1",
+                        "history-main"
+                    ],
+                    "gap": "medium",
+                    "id": "layout-1",
+                    "type": "Column"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "note-pad-1",
+                    "type": "NotePad"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-07",
+        "waveSeconds": 9.523560396
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 9.475402626,
+        "errorCode": "",
+        "finishedEpochMs": 1797997040933,
+        "guiHeartbeatTicks": 189,
+        "id": "PIC-111",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.004,
+        "startedEpochMs": 1797997031458,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-left",
+                        "calculator-right"
+                    ],
+                    "gap": "large",
+                    "id": "layout-1",
+                    "justify": "start",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-left",
+                    "type": "Calculator",
+                    "weight": 5
+                },
+                {
+                    "id": "calculator-right",
+                    "type": "Calculator",
+                    "weight": 4
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-07",
+        "waveSeconds": 9.523678315
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.618937102,
+        "errorCode": "unknown_component",
+        "finishedEpochMs": 1797997033078,
+        "guiHeartbeatTicks": 189,
+        "id": "PIC-091",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997031459,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "sidebar",
+                        "content"
+                    ],
+                    "gap": "large",
+                    "id": "root",
+                    "justify": "start",
+                    "type": "Row"
+                },
+                {
+                    "children": [
+                        "stats-main",
+                        "clock-main"
+                    ],
+                    "gap": "small",
+                    "id": "sidebar",
+                    "type": "Column",
+                    "weight": 1
+                },
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "gap": "medium",
+                    "id": "content",
+                    "type": "Column",
+                    "weight": 3
+                },
+                {
+                    "id": "stats-main",
+                    "type": "CalculationStats"
+                },
+                {
+                    "id": "clock-main",
+                    "type": "Clock"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-07",
+        "waveSeconds": 9.523758018
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.385403348,
+        "errorCode": "",
+        "finishedEpochMs": 1797997042427,
+        "guiHeartbeatTicks": 57,
+        "id": "PIC-058",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.004,
+        "startedEpochMs": 1797997041042,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-main"
+                    ],
+                    "id": "layout-1",
+                    "type": "Column"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-08",
+        "waveSeconds": 2.865563239
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 2.858633601,
+        "errorCode": "",
+        "finishedEpochMs": 1797997043902,
+        "guiHeartbeatTicks": 57,
+        "id": "PIC-067",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.005,
+        "startedEpochMs": 1797997041043,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "history-main",
+                        "calculator-main"
+                    ],
+                    "gap": "medium",
+                    "id": "layout-1",
+                    "type": "Column"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-08",
+        "waveSeconds": 2.865594072
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.880495289,
+        "errorCode": "non_layout_request",
+        "finishedEpochMs": 1797997041924,
+        "guiHeartbeatTicks": 57,
+        "id": "PIC-129",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997041044,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                    ],
+                    "id": "root",
+                    "type": "Column"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-08",
+        "waveSeconds": 2.865606569
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 2.363043044,
+        "errorCode": "unsupported_capability",
+        "finishedEpochMs": 1797997043408,
+        "guiHeartbeatTicks": 57,
+        "id": "PIC-049",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997041045,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "sidebar",
+                        "content"
+                    ],
+                    "gap": "large",
+                    "id": "root",
+                    "justify": "start",
+                    "type": "Row"
+                },
+                {
+                    "children": [
+                        "stats-main",
+                        "clock-main"
+                    ],
+                    "gap": "small",
+                    "id": "sidebar",
+                    "type": "Column",
+                    "weight": 1
+                },
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "gap": "medium",
+                    "id": "content",
+                    "type": "Column",
+                    "weight": 3
+                },
+                {
+                    "id": "stats-main",
+                    "type": "CalculationStats"
+                },
+                {
+                    "id": "clock-main",
+                    "type": "Clock"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-08",
+        "waveSeconds": 2.865654493
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 26.109692393,
+        "errorCode": "",
+        "finishedEpochMs": 1797997070087,
+        "guiHeartbeatTicks": 521,
+        "id": "PIC-076",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.007,
+        "startedEpochMs": 1797997043977,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "layout-2",
+                        "layout-3"
+                    ],
+                    "gap": "medium",
+                    "id": "layout-1",
+                    "type": "Column"
+                },
+                {
+                    "children": [
+                        "notes-main",
+                        "calculator-main",
+                        "stats-main"
+                    ],
+                    "gap": "medium",
+                    "id": "layout-2",
+                    "type": "Row"
+                },
+                {
+                    "id": "notes-main",
+                    "type": "NotePad"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "stats-main",
+                    "type": "CalculationStats"
+                },
+                {
+                    "children": [
+                        "history-main"
+                    ],
+                    "gap": "medium",
+                    "id": "layout-3",
+                    "type": "Row"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-09",
+        "waveSeconds": 26.110745051
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 11.435753006,
+        "errorCode": "",
+        "finishedEpochMs": 1797997055414,
+        "guiHeartbeatTicks": 521,
+        "id": "PIC-080",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.008,
+        "startedEpochMs": 1797997043979,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "layout-2",
+                        "layout-3"
+                    ],
+                    "gap": "medium",
+                    "id": "layout-1",
+                    "type": "Column"
+                },
+                {
+                    "children": [
+                        "calculator-main",
+                        "stats-main"
+                    ],
+                    "gap": "medium",
+                    "id": "layout-2",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "stats-main",
+                    "type": "CalculationStats"
+                },
+                {
+                    "children": [
+                        "history-main",
+                        "notes-main",
+                        "note-pad-1"
+                    ],
+                    "gap": "medium",
+                    "id": "layout-3",
+                    "type": "Row"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                },
+                {
+                    "id": "notes-main",
+                    "type": "NotePad"
+                },
+                {
+                    "id": "note-pad-1",
+                    "type": "NotePad"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-09",
+        "waveSeconds": 26.110812822
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 7.7068778,
+        "errorCode": "",
+        "finishedEpochMs": 1797997051687,
+        "guiHeartbeatTicks": 521,
+        "id": "PIC-123",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.004,
+        "startedEpochMs": 1797997043980,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "layout-2",
+                        "note-pad-1"
+                    ],
+                    "id": "layout-1",
+                    "type": "Column"
+                },
+                {
+                    "children": [
+                        "calculator-1",
+                        "layout-3"
+                    ],
+                    "id": "layout-2",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-1",
+                    "type": "Calculator",
+                    "weight": 2
+                },
+                {
+                    "children": [
+                        "clock-1",
+                        "calculation-stats-1",
+                        "calculation-history-1"
+                    ],
+                    "id": "layout-3",
+                    "type": "Column",
+                    "weight": 1
+                },
+                {
+                    "id": "clock-1",
+                    "type": "Clock"
+                },
+                {
+                    "id": "calculation-stats-1",
+                    "type": "CalculationStats"
+                },
+                {
+                    "id": "calculation-history-1",
+                    "type": "CalculationHistory"
+                },
+                {
+                    "id": "note-pad-1",
+                    "type": "NotePad"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-09",
+        "waveSeconds": 26.11086895
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.875822795,
+        "errorCode": "unknown_component",
+        "finishedEpochMs": 1797997045857,
+        "guiHeartbeatTicks": 521,
+        "id": "PIC-100",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997043981,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "top",
+                        "bottom"
+                    ],
+                    "gap": "medium",
+                    "id": "root",
+                    "type": "Column"
+                },
+                {
+                    "children": [
+                        "calculator-main",
+                        "stats-main"
+                    ],
+                    "gap": "medium",
+                    "id": "top",
+                    "type": "Row"
+                },
+                {
+                    "children": [
+                        "history-main",
+                        "notes-main"
+                    ],
+                    "gap": "medium",
+                    "id": "bottom",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "stats-main",
+                    "type": "CalculationStats"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                },
+                {
+                    "id": "notes-main",
+                    "type": "NotePad"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-09",
+        "waveSeconds": 26.111034147
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 4.418265644,
+        "errorCode": "",
+        "finishedEpochMs": 1797997074654,
+        "guiHeartbeatTicks": 89,
+        "id": "PIC-029",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.004,
+        "startedEpochMs": 1797997070236,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-left",
+                        "calculator-right"
+                    ],
+                    "gap": "large",
+                    "id": "layout-1",
+                    "justify": "spaceBetween",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-left",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "calculator-right",
+                    "type": "Calculator"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-10",
+        "waveSeconds": 4.45108441
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 2.83037369,
+        "errorCode": "",
+        "finishedEpochMs": 1797997073067,
+        "guiHeartbeatTicks": 89,
+        "id": "PIC-079",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.001,
+        "startedEpochMs": 1797997070237,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "clock-1",
+                        "note-pad-1"
+                    ],
+                    "id": "layout-1",
+                    "type": "Column"
+                },
+                {
+                    "id": "clock-1",
+                    "type": "Clock"
+                },
+                {
+                    "id": "note-pad-1",
+                    "type": "NotePad"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-10",
+        "waveSeconds": 4.451125704
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.051751399,
+        "errorCode": "composition_overloaded",
+        "finishedEpochMs": 1797997070290,
+        "guiHeartbeatTicks": 89,
+        "id": "PIC-115",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997070238,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "top",
+                        "bottom"
+                    ],
+                    "gap": "medium",
+                    "id": "root",
+                    "type": "Column"
+                },
+                {
+                    "children": [
+                        "calculator-main",
+                        "stats-main"
+                    ],
+                    "gap": "medium",
+                    "id": "top",
+                    "type": "Row"
+                },
+                {
+                    "children": [
+                        "history-main",
+                        "notes-main"
+                    ],
+                    "gap": "medium",
+                    "id": "bottom",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "stats-main",
+                    "type": "CalculationStats"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                },
+                {
+                    "id": "notes-main",
+                    "type": "NotePad"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-10",
+        "waveSeconds": 4.451184682
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.356287808,
+        "errorCode": "unsupported_capability",
+        "finishedEpochMs": 1797997071595,
+        "guiHeartbeatTicks": 89,
+        "id": "PIC-052",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997070239,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "gap": "medium",
+                    "id": "root",
+                    "type": "Column"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-10",
+        "waveSeconds": 4.451238385
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 2.647981757,
+        "errorCode": "",
+        "finishedEpochMs": 1797997072888,
+        "guiHeartbeatTicks": 89,
+        "id": "PIC-022",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.003,
+        "startedEpochMs": 1797997070240,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "id": "layout-1",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator",
+                    "weight": 2
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory",
+                    "weight": 1
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-10",
+        "waveSeconds": 4.451267974
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.050025228,
+        "errorCode": "composition_overloaded",
+        "finishedEpochMs": 1797997070291,
+        "guiHeartbeatTicks": 89,
+        "id": "PIC-107",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997070241,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "top",
+                        "bottom"
+                    ],
+                    "gap": "medium",
+                    "id": "root",
+                    "type": "Column"
+                },
+                {
+                    "children": [
+                        "calculator-main",
+                        "stats-main"
+                    ],
+                    "gap": "medium",
+                    "id": "top",
+                    "type": "Row"
+                },
+                {
+                    "children": [
+                        "history-main",
+                        "notes-main"
+                    ],
+                    "gap": "medium",
+                    "id": "bottom",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "stats-main",
+                    "type": "CalculationStats"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                },
+                {
+                    "id": "notes-main",
+                    "type": "NotePad"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-10",
+        "waveSeconds": 4.451309323
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.0498,
+        "errorCode": "composition_overloaded",
+        "finishedEpochMs": 1797997070292,
+        "guiHeartbeatTicks": 89,
+        "id": "PIC-092",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997070242,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                    ],
+                    "id": "root",
+                    "type": "Column"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-10",
+        "waveSeconds": 4.451319023
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.045375533,
+        "errorCode": "composition_overloaded",
+        "finishedEpochMs": 1797997070289,
+        "guiHeartbeatTicks": 89,
+        "id": "PIC-127",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997070243,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "gap": "medium",
+                    "id": "root",
+                    "type": "Column"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-10",
+        "waveSeconds": 4.451351787
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 44.337562282,
+        "errorCode": "",
+        "finishedEpochMs": 1797997119183,
+        "guiHeartbeatTicks": 887,
+        "id": "PIC-051",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.005,
+        "startedEpochMs": 1797997074846,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "layout-2"
+                    ],
+                    "gap": "medium",
+                    "id": "layout-1",
+                    "type": "Column"
+                },
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "gap": "medium",
+                    "id": "layout-2",
+                    "justify": "start",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator",
+                    "weight": 2
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory",
+                    "weight": 1
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-11",
+        "waveSeconds": 44.349576954
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.058059044,
+        "errorCode": "composition_overloaded",
+        "finishedEpochMs": 1797997074905,
+        "guiHeartbeatTicks": 887,
+        "id": "PIC-078",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997074847,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-left",
+                        "calculator-right"
+                    ],
+                    "gap": "large",
+                    "id": "root",
+                    "justify": "spaceBetween",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-left",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "calculator-right",
+                    "type": "Calculator"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-11",
+        "waveSeconds": 44.349638259
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 5.281344549,
+        "errorCode": "",
+        "finishedEpochMs": 1797997080129,
+        "guiHeartbeatTicks": 887,
+        "id": "PIC-124",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.004,
+        "startedEpochMs": 1797997074848,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "id": "layout-1",
+                    "justify": "start",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator",
+                    "weight": 1
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory",
+                    "weight": 2
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-11",
+        "waveSeconds": 44.349686295
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.02236558,
+        "errorCode": "unsupported_layout",
+        "finishedEpochMs": 1797997075872,
+        "guiHeartbeatTicks": 887,
+        "id": "PIC-050",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997074849,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "gap": "medium",
+                    "id": "root",
+                    "type": "Column"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-11",
+        "waveSeconds": 44.349732423
+    },
+    {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 3.170552142,
+        "errorCode": "",
+        "finishedEpochMs": 1797997078021,
+        "guiHeartbeatTicks": 887,
+        "id": "PIC-068",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.006,
+        "startedEpochMs": 1797997074850,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-main",
+                        "history-main"
+                    ],
+                    "gap": "medium",
+                    "id": "layout-1",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                }
+            ],
+            "root": "layout-1",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-11",
+        "waveSeconds": 44.349770871
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.051896175,
+        "errorCode": "composition_overloaded",
+        "finishedEpochMs": 1797997074903,
+        "guiHeartbeatTicks": 887,
+        "id": "PIC-031",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997074851,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                    ],
+                    "id": "root",
+                    "type": "Column"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-11",
+        "waveSeconds": 44.34978475
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.054069671,
+        "errorCode": "composition_overloaded",
+        "finishedEpochMs": 1797997074906,
+        "guiHeartbeatTicks": 887,
+        "id": "PIC-093",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997074852,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "top",
+                        "bottom"
+                    ],
+                    "gap": "medium",
+                    "id": "root",
+                    "type": "Column"
+                },
+                {
+                    "children": [
+                        "calculator-main",
+                        "stats-main"
+                    ],
+                    "gap": "medium",
+                    "id": "top",
+                    "type": "Row"
+                },
+                {
+                    "children": [
+                        "history-main",
+                        "notes-main"
+                    ],
+                    "gap": "medium",
+                    "id": "bottom",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-main",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "stats-main",
+                    "type": "CalculationStats"
+                },
+                {
+                    "id": "history-main",
+                    "type": "CalculationHistory"
+                },
+                {
+                    "id": "notes-main",
+                    "type": "NotePad"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-11",
+        "waveSeconds": 44.349856607
+    },
+    {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.05137483,
+        "errorCode": "composition_overloaded",
+        "finishedEpochMs": 1797997074904,
+        "guiHeartbeatTicks": 887,
+        "id": "PIC-130",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997074852,
+        "surface": {
+            "nodes": [
+                {
+                    "children": [
+                        "calculator-left",
+                        "calculator-right"
+                    ],
+                    "gap": "large",
+                    "id": "root",
+                    "justify": "spaceBetween",
+                    "type": "Row"
+                },
+                {
+                    "id": "calculator-left",
+                    "type": "Calculator"
+                },
+                {
+                    "id": "calculator-right",
+                    "type": "Calculator"
+                }
+            ],
+            "root": "root",
+            "surfaceId": "main",
+            "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-11",
+        "waveSeconds": 44.349903928
+    }
+]

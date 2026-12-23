@@ -2,6 +2,8 @@
 #include "CompositionClient.h"
 #include "DemoWidgetRegistration.h"
 #include "CalculationWidgets.h"
+#include "CalculationService.h"
+#include "ComponentCatalog.h"
 #include "LocalToolWidgets.h"
 #include "MonitoringRegistration.h"
 #include "MonitoringService.h"
@@ -11,6 +13,10 @@
 #include <QCoreApplication>
 #include <QFile>
 #include <QElapsedTimer>
+#include <QDateTime>
+#include <QTimer>
+#include <memory>
+#include <vector>
 #include <QSaveFile>
 #include <QHostAddress>
 #include <QLabel>
@@ -131,6 +137,164 @@ class SurfaceBatchRenderingTest : public QObject
     Q_OBJECT
 
 private slots:
+
+    void liveConcurrentComposition()
+    {
+        const QString inputPath = qEnvironmentVariable("A2UI_LIVE_COMPOSITION_INPUT");
+        if (inputPath.isEmpty()) QSKIP("Live composition requires the budgeted evaluation runner");
+        const QString outputPath = qEnvironmentVariable("A2UI_LIVE_COMPOSITION_OUTPUT");
+        const QUrl baseUrl(qEnvironmentVariable("A2UI_LIVE_COMPOSITION_URL"));
+        const int timeout = qEnvironmentVariableIntValue("A2UI_LIVE_COMPOSITION_TIMEOUT_MS");
+        QFile input(inputPath);
+        QVERIFY(input.open(QIODevice::ReadOnly));
+        const QJsonDocument document = QJsonDocument::fromJson(input.readAll());
+        QVERIFY(document.isArray());
+        QVERIFY(baseUrl.isValid() && timeout > 0 && !outputPath.isEmpty());
+        a2ui::ComponentCatalog catalog;
+        QString error;
+        QVERIFY2(a2ui::ComponentCatalog::load(&catalog, &error), qPrintable(error));
+        qApp->setProperty("a2ui.catalogDigest", catalog.digest);
+        qApp->setProperty("a2ui.compositionApiBaseUrl", baseUrl);
+        qApp->setProperty("a2ui.compositionApiTimeoutMs", timeout);
+        QVERIFY(a2ui::applyHostTheme(qApp).loaded);
+        const QString theme = qApp->styleSheet();
+        const QString font = qApp->font().toString();
+
+        struct Workspace {
+            explicit Workspace(const QUrl &url)
+                : service(a2ui::CalculationServiceConfig(url, 5000)) {}
+            a2ui::CalculationService service;
+            a2ui::WidgetRegistry registry;
+            std::unique_ptr<a2ui::HostShell> shell;
+            QJsonObject sample;
+            QJsonObject result;
+            QMap<QString, QPointer<QWidget>> original;
+            QMap<QString, QString> drafts;
+            QElapsedTimer timer;
+            QByteArray initial;
+            bool finished = false;
+        };
+        QJsonArray rows;
+        for (const QJsonValue &groupValue : document.array()) {
+            const QJsonObject group = groupValue.toObject();
+            const QJsonArray samples = group.value("samples").toArray();
+            std::vector<std::unique_ptr<Workspace>> workspaces;
+            QSet<QWidget *> distinctWidgets;
+            for (const QJsonValue &sampleValue : samples) {
+                auto workspace = std::make_unique<Workspace>(baseUrl);
+                Workspace *w = workspace.get();
+                w->sample = sampleValue.toObject();
+                QVERIFY(a2ui::registerCalculationWidgets(w->registry, &w->service, nullptr));
+                QVERIFY(a2ui::registerLocalToolWidgets(w->registry, nullptr));
+                QVERIFY2(catalog.matches(w->registry, &error), qPrintable(error));
+                w->shell.reset(new a2ui::HostShell(w->registry, a2ui::SurfaceValidator(catalog.multiplicity)));
+                w->shell->resize(900, 700);
+                w->shell->show();
+                const QByteArray current = QJsonDocument(w->sample.value("currentSurface").toObject()).toJson(QJsonDocument::Compact);
+                QVERIFY(w->shell->applySurface(current).applied);
+                w->initial = w->shell->currentSurfaceJson();
+                const auto before = businessWidgets(*w->shell);
+                for (auto it = before.constBegin(); it != before.constEnd(); ++it) {
+                    QVERIFY(!distinctWidgets.contains(it.value()));
+                    distinctWidgets.insert(it.value());
+                    w->original.insert(it.key(), it.value());
+                    if (auto *calc = qobject_cast<a2ui::Calculator *>(it.value())) {
+                        calc->setInputText("42+7");
+                        w->drafts.insert(it.key(), calc->inputText());
+                    } else if (auto *note = qobject_cast<a2ui::NotePad *>(it.value())) {
+                        note->setText(w->sample.value("id").toString());
+                        w->drafts.insert(it.key(), note->text());
+                    }
+                }
+                w->result = QJsonObject{{"id", w->sample.value("id")}, {"wave", group.value("id")},
+                                        {"rendererCalls", 0}, {"rendererSeconds", 0.0},
+                                        {"noticeCode", ""}, {"errorCode", ""}};
+                auto *client = w->shell->findChild<a2ui::CompositionClient *>();
+                QVERIFY(client);
+                connect(client, &a2ui::CompositionClient::surfaceApplyFinished, w->shell.get(),
+                        [w](bool, qint64 elapsed) {
+                    w->result["rendererCalls"] = w->result.value("rendererCalls").toInt() + 1;
+                    w->result["rendererSeconds"] = elapsed / 1000.0;
+                });
+                connect(client, &a2ui::CompositionClient::compositionNotice, w->shell.get(),
+                        [w](const QString &code) { w->result["noticeCode"] = code; });
+                const auto finish = [w](bool success, const QString &code) {
+                    if (w->finished) {
+                        w->result["duplicateTerminal"] = true;
+                        return;
+                    }
+                    w->finished = true;
+                    w->result["applied"] = success;
+                    w->result["errorCode"] = code;
+                    w->result["endToEndSeconds"] = w->timer.nsecsElapsed() / 1.0e9;
+                    w->result["finishedEpochMs"] = double(QDateTime::currentMSecsSinceEpoch());
+                };
+                connect(client, &a2ui::CompositionClient::compositionApplied, w->shell.get(),
+                        [finish](const QByteArray &) { finish(true, QString()); });
+                connect(client, &a2ui::CompositionClient::compositionFailed, w->shell.get(),
+                        [finish](const QString &code, const QString &) { finish(false, code); });
+                w->shell->promptInput()->setText(w->sample.value("prompt").toString());
+                workspaces.push_back(std::move(workspace));
+            }
+            QCoreApplication::processEvents();
+            QElapsedTimer waveTimer;
+            waveTimer.start();
+            int guiTicks = 0;
+            QTimer heartbeat;
+            heartbeat.setInterval(50);
+            connect(&heartbeat, &QTimer::timeout, &heartbeat, [&guiTicks]() { ++guiTicks; });
+            heartbeat.start();
+            for (const auto &w : workspaces) {
+                w->timer.start();
+                w->result["startedEpochMs"] = double(QDateTime::currentMSecsSinceEpoch());
+                w->shell->composeButton()->click();
+            }
+            const auto complete = [&]() {
+                for (const auto &w : workspaces) if (!w->finished) return false;
+                return true;
+            };
+            QTRY_VERIFY_WITH_TIMEOUT(complete(), timeout + 5000);
+            heartbeat.stop();
+            for (const auto &w : workspaces) {
+                const bool success = w->result.value("applied").toBool();
+                const auto after = businessWidgets(*w->shell);
+                const QJsonObject current = QJsonDocument::fromJson(w->shell->currentSurfaceJson()).object();
+                bool statePreserved = true;
+                int expectedLeaves = 0;
+                for (const QJsonValue &nodeValue : current.value("nodes").toArray()) {
+                    const QJsonObject node = nodeValue.toObject();
+                    const QString id = node.value("id").toString();
+                    const QString type = node.value("type").toString();
+                    if (type == "Row" || type == "Column") continue;
+                    ++expectedLeaves;
+                    if (!after.contains(id) || after[id]->property("componentType").toString() != type)
+                        statePreserved = false;
+                    if (w->original.contains(id) && w->original[id] != after.value(id))
+                        statePreserved = false;
+                    if (w->drafts.contains(id) && after.value(id) && readState(after[id]) != w->drafts[id])
+                        statePreserved = false;
+                }
+                w->result["surface"] = current;
+                w->result["pagePreserved"] = w->shell->currentSurfaceJson() == w->initial;
+                w->result["businessStatePreserved"] = statePreserved && expectedLeaves == after.size();
+                w->result["themePreserved"] = theme == qApp->styleSheet() && font == qApp->font().toString();
+                w->result["buttonsRestored"] = w->shell->composeButton()->isEnabled()
+                    && w->shell->importButton()->isEnabled() && w->shell->exportButton()->isEnabled()
+                    && w->shell->restoreDefaultButton()->isEnabled() && w->shell->layoutEditButton()->isEnabled();
+                w->result["diagnosticShown"] = w->shell->statusPanel()->toPlainText().contains(
+                    w->result.value(success ? "noticeCode" : "errorCode").toString());
+                w->result["waveSeconds"] = waveTimer.nsecsElapsed() / 1.0e9;
+                w->result["guiHeartbeatTicks"] = guiTicks;
+                rows.append(w->result);
+            }
+            QSaveFile output(outputPath);
+            QVERIFY(output.open(QIODevice::WriteOnly));
+            QVERIFY(output.write(QJsonDocument(rows).toJson()) > 0);
+            QVERIFY(output.commit());
+            qInfo("Live wave %s completed, %d requests, %.3f s",
+                  qPrintable(group.value("id").toString()), samples.size(), waveTimer.nsecsElapsed() / 1.0e9);
+        }
+    }
 
     void replayHttpResults()
     {

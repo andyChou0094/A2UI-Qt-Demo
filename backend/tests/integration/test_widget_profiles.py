@@ -19,7 +19,7 @@ class FakeProvider:
         self.blocked = blocked
         self.catalog = None
 
-    def generate_layout_plan(self, prompt, current, catalog):
+    async def generate_layout_plan(self, prompt, current, catalog, **kwargs):
         self.catalog = catalog
         return {
             "decision": "reject" if self.blocked else "allow",

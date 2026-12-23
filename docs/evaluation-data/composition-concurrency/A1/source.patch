@@ -1,0 +1,834 @@
+diff --git a/backend/agent_service/app.py b/backend/agent_service/app.py
+index 8942f20..c54f1ad 100644
+--- a/backend/agent_service/app.py
++++ b/backend/agent_service/app.py
+@@ -2,6 +2,7 @@
+ 
+ from backend.agent_service.component_catalog import load_catalog_snapshot, default_surface_path
+ from copy import deepcopy
++from contextlib import asynccontextmanager
+ 
+ from fastapi import FastAPI, Request
+ from fastapi.responses import JSONResponse
+@@ -9,21 +10,31 @@ from fastapi.responses import JSONResponse
+ from backend.agent_service.capability_policy import load_capability_policy
+ from backend.agent_service.compile_router import router as compile_router
+ from backend.agent_service.layout_plan import SurfaceCompiler
+-from backend.agent_service.llm_adapter import adapter_from_environment
+-from backend.agent_service.metrics import CompositionMetrics
++from backend.agent_service.llm_adapter import ChatCompletionsLlmAdapter, adapter_from_environment
+ from backend.agent_service.router import router
+ from backend.agent_service.surface_documents import load_default_surface
+ from backend.agent_service.surface_documents import router as surface_document_router
+ 
+ 
+ def create_agent_app(llm_adapter=None, surface_compiler=None, capability_policy_path=None,
+-                     catalog_path=None, effective_catalog=None, **_ignored):
++                     catalog_path=None, effective_catalog=None, composition_observer=None, **_ignored):
++    adapter = llm_adapter or adapter_from_environment()
++
++    @asynccontextmanager
++    async def lifespan(app):
++        if isinstance(adapter, ChatCompletionsLlmAdapter):
++            async with adapter:
++                yield
++        else:
++            yield
++
+     application = FastAPI(
+         title="A2UI Controlled Composition Agent Service",
+         version="0.1.0",
++        lifespan=lifespan,
+     )
+-    application.state.llm_adapter = llm_adapter or adapter_from_environment()
+-    application.state.composition_metrics = CompositionMetrics()
++    application.state.llm_adapter = adapter
++    application.state.composition_observer = composition_observer
+     catalog, digest = (load_catalog_snapshot(catalog_path) if effective_catalog is None
+                        else (deepcopy(effective_catalog), None))
+     application.state.surface_compiler = surface_compiler or SurfaceCompiler(catalog=catalog)
+diff --git a/backend/agent_service/llm_adapter.py b/backend/agent_service/llm_adapter.py
+index 6f720ce..a794133 100644
+--- a/backend/agent_service/llm_adapter.py
++++ b/backend/agent_service/llm_adapter.py
+@@ -4,7 +4,9 @@ import json
+ import math
+ import time
+ from collections import namedtuple
+-from urllib.request import Request, urlopen
++from dataclasses import dataclass
++
++import httpx2
+ 
+ from backend.agent_service.capability_policy import load_capability_policy
+ from backend.agent_service.layout_plan import CompositionError
+@@ -202,20 +204,37 @@ def validate_composition_envelope(payload, capability_policy=None):
+     }
+ 
+ 
+-class ChatCompletionsLlmAdapter(object):
+-    def __init__(self, config):
++@dataclass
++class ProviderObservation:
++    response_content: object = None
++    response_model: str = None
++    request_settings: dict = None
++    seconds: float = None
++
++
++class ChatCompletionsLlmAdapter:
++    def __init__(self, config, transport=None):
+         self.config = config
+-        self.last_response_content = None
+-        self.last_response_model = None
+-        self.last_request_settings = None
+-        self.last_seconds = None
++        self.transport = transport
++        self.client = None
++
++    async def __aenter__(self):
++        self.client = httpx2.AsyncClient(
++            transport=self.transport, timeout=httpx2.Timeout(self.config.timeout_seconds),
++            limits=httpx2.Limits(max_connections=64, max_keepalive_connections=64),
++        )
++        return self
+ 
+-    def generate_layout_plan(self, user_instruction, current_surface, effective_catalog,
+-                             capability_policy=None):
+-        """Perform exactly one provider call and return the raw composition envelope."""
+-        self.last_response_content = None
+-        self.last_response_model = None
+-        self.last_request_settings = None
++    async def __aexit__(self, *exc):
++        try:
++            await self.client.aclose()
++        finally:
++            self.client = None
++
++    async def generate_layout_plan(self, user_instruction, current_surface, effective_catalog,
++                                   capability_policy=None, observation=None):
++        """Perform exactly one provider call with a request-owned observation."""
++        observation = observation if observation is not None else ProviderObservation()
+         started = time.monotonic()
+         policy = capability_policy or load_capability_policy()
+         messages = build_constrained_messages(
+@@ -227,37 +246,35 @@ class ChatCompletionsLlmAdapter(object):
+             "response_format": {"type": "json_object"},
+             "temperature": 0,
+         }
+-        self.last_request_settings = {name: payload.get(name) for name in
+-                                      ("model", "temperature", "thinking", "reasoning_effort", "response_format")}
+-        request = Request(
+-            self.config.endpoint,
+-            data=json.dumps(payload).encode("utf-8"),
+-            headers={
+-                "Authorization": "Bearer " + self.config.api_key,
+-                "Content-Type": "application/json",
+-            },
+-        )
++        observation.request_settings = {name: payload.get(name) for name in
++                                        ("model", "temperature", "thinking", "reasoning_effort", "response_format")}
+         try:
+-            response = urlopen(request, timeout=self.config.timeout_seconds)
+-            body = json.loads(response.read().decode("utf-8"))
++            response = await self.client.post(
++                self.config.endpoint, json=payload,
++                headers={"Authorization": "Bearer " + self.config.api_key},
++            )
++            response.raise_for_status()
++            body = response.json()
+             model = body.get("model")
+-            self.last_response_model = model if isinstance(model, str) and model else None
++            if isinstance(model, str) and model:
++                observation.response_model = model.replace(self.config.api_key, "[redacted]")
+             content = body["choices"][0]["message"]["content"]
+-            self.last_response_content = content
++            observation.response_content = (content.replace(self.config.api_key, "[redacted]")
++                                            if isinstance(content, str) else content)
+             return _decode_content(content)
+         except CompositionError:
+             raise
+         except Exception as error:
+-            raise CompositionError("intent_uncertain", [str(error)])
++            raise CompositionError("intent_uncertain", [type(error).__name__]) from error
+         finally:
+-            self.last_seconds = time.monotonic() - started
++            observation.seconds = time.monotonic() - started
+ 
+     generate_composition = generate_layout_plan
+ 
+ 
+-class UnavailableLlmAdapter(object):
+-    def generate_layout_plan(self, user_instruction, current_surface, effective_catalog,
+-                             capability_policy=None):
++class UnavailableLlmAdapter:
++    async def generate_layout_plan(self, user_instruction, current_surface, effective_catalog,
++                                   capability_policy=None, observation=None):
+         raise CompositionError("intent_uncertain", ["LLM provider is not configured"])
+ 
+     generate_composition = generate_layout_plan
+diff --git a/backend/agent_service/router.py b/backend/agent_service/router.py
+index 6ebe57e..cfe2e51 100644
+--- a/backend/agent_service/router.py
++++ b/backend/agent_service/router.py
+@@ -9,7 +9,7 @@ from backend.agent_service.layout_plan import (
+ )
+ from backend.agent_service.surface_validator import validate_surface_spec
+ from backend.agent_service.llm_adapter import (
+-    LAYOUT_CAPABILITY,
++    LAYOUT_CAPABILITY, ProviderObservation,
+     validate_composition_envelope,
+ )
+ from backend.agent_service.metrics import CompositionMetrics
+@@ -71,20 +71,29 @@ def _unsupported(metrics, policy, capabilities):
+ 
+ 
+ @router.post("/compose")
+-def compose(payload: ComposeRequest, request: Request):
++async def compose(payload: ComposeRequest, request: Request):
+     metrics = CompositionMetrics()
+     request.state.composition_metrics = metrics
+-    request.app.state.composition_metrics = metrics
++    observation = ProviderObservation()
++    try:
++        return await _compose(payload, request, metrics, observation)
++    finally:
++        observer = request.app.state.composition_observer
++        if observer is not None:
++            observer(payload, metrics, observation)
++
+ 
++async def _compose(payload, request, metrics, observation):
+     catalog = request.app.state.effective_catalog
+     # The adapter owns the only provider call. It returns an untrusted envelope;
+     # no rule-based classifier or second model is consulted.
+     try:
+         with metrics.measure("llm"):
+-            envelope = request.app.state.llm_adapter.generate_layout_plan(
++            envelope = await request.app.state.llm_adapter.generate_layout_plan(
+                 payload.prompt,
+                 payload.currentSurface,
+-                catalog,
++                catalog, capability_policy=request.app.state.capability_policy,
++                observation=observation,
+             )
+     except Exception:
+         return _intent_uncertain(metrics)
+diff --git a/backend/demo_app.py b/backend/demo_app.py
+index f26294f..ed04b68 100644
+--- a/backend/demo_app.py
++++ b/backend/demo_app.py
+@@ -19,10 +19,10 @@ def default_database_path():
+ 
+ 
+ def create_demo_app(database_path=None, llm_adapter=None, surface_compiler=None,
+-                    capability_policy_path=None, catalog_path=None):
++                    capability_policy_path=None, catalog_path=None, composition_observer=None):
+     database = Path(database_path) if database_path else default_database_path()
+     application = create_agent_app(llm_adapter, surface_compiler, capability_policy_path,
+-                                   catalog_path=catalog_path)
++                                   catalog_path=catalog_path, composition_observer=composition_observer)
+     modules = application.state.effective_catalog["modules"]
+ 
+     business_modules = {
+@@ -31,9 +31,12 @@ def create_demo_app(database_path=None, llm_adapter=None, surface_compiler=None,
+     }
+     enabled = [business_modules[module] for module in modules if module in business_modules]
+ 
++    agent_lifespan = application.router.lifespan_context
++
+     @asynccontextmanager
+     async def lifespan(app):
+         async with AsyncExitStack() as stack:
++            await stack.enter_async_context(agent_lifespan(app))
+             for _, start in enabled:
+                 await stack.enter_async_context(start(app))
+             yield
+diff --git a/backend/tests/integration/test_compose_api.py b/backend/tests/integration/test_compose_api.py
+index 247620a..50f0939 100644
+--- a/backend/tests/integration/test_compose_api.py
++++ b/backend/tests/integration/test_compose_api.py
+@@ -1,4 +1,5 @@
+ import json
++import httpx2
+ from pathlib import Path
+ import unittest
+ from unittest.mock import Mock, patch
+@@ -36,7 +37,7 @@ class CapturingAdapter(object):
+         self.error = error
+         self.calls = []
+ 
+-    def generate_layout_plan(self, instruction, current_surface, effective_catalog):
++    async def generate_layout_plan(self, instruction, current_surface, effective_catalog, **kwargs):
+         self.calls.append((instruction, current_surface, effective_catalog))
+         if self.error is not None:
+             raise self.error
+@@ -69,25 +70,24 @@ def composition_response(decision, capabilities, plan=None):
+ class ComposeApiTest(unittest.TestCase):
+     def compose_with_model(self, prompt, envelope, current=None, fault=None, catalog_alias=None):
+         current = current or load_surface("top-bottom.json")
++        content = envelope if isinstance(envelope, str) else json.dumps(envelope)
++        llm = Mock(return_value=httpx2.Response(200, json={
++            "choices": [{"message": {"content": content}}]}), side_effect=fault)
+         adapter = ChatCompletionsLlmAdapter(LlmConfig(
+             "https://example.test/chat/completions", "fake-model", "test-key", 1
+-        ))
++        ), httpx2.MockTransport(llm))
+         compiler = Mock(wraps=SurfaceCompiler())
+-        application = create_agent_app(adapter, compiler)
++        observed = []
++        application = create_agent_app(adapter, compiler,
++                                       composition_observer=lambda p, m, o: observed.append(m))
+         if catalog_alias:
+             application.state.effective_catalog["components"][0]["description"] = catalog_alias
+-        content = envelope if isinstance(envelope, str) else json.dumps(envelope)
+-        fake_response = Mock()
+-        fake_response.read.return_value = json.dumps(
+-            {"choices": [{"message": {"content": content}}]}
+-        ).encode("utf-8")
+-        with patch("backend.agent_service.llm_adapter.urlopen", return_value=fake_response,
+-                   side_effect=fault) as llm, patch(
++        with patch(
+             "backend.agent_service.router.parse_layout_plan", wraps=parse_layout_plan
+         ) as parser, TestClient(application) as client:
+             response = client.post("/compose", json={"prompt": prompt, "currentSurface": current})
+         self.assertEqual(llm.call_count, 1)
+-        metrics = application.state.composition_metrics
++        metrics = observed[0]
+         self.assertEqual(metrics.llm_calls, 1)
+         self.assertEqual(metrics.layout_plan_parser_calls, parser.call_count)
+         self.assertEqual(metrics.compiler_calls, compiler.compile.call_count)
+@@ -182,7 +182,9 @@ class ComposeApiTest(unittest.TestCase):
+         current = load_surface("top-bottom.json")
+         adapter = CapturingAdapter(composition_response("reject", ["appearance.style"]))
+         compiler = CapturingCompiler()
+-        application = create_agent_app(adapter, compiler)
++        observed = []
++        application = create_agent_app(adapter, compiler,
++                                       composition_observer=lambda p, m, o: observed.append(m))
+         with TestClient(application) as client:
+             response = client.post(
+                 "/compose",
+@@ -209,7 +211,7 @@ class ComposeApiTest(unittest.TestCase):
+             }
+         })
+         self.assertEqual(len(adapter.calls), 1)
+-        self.assertEqual(application.state.composition_metrics.layout_plan_parser_calls, 0)
++        self.assertEqual(observed[0].layout_plan_parser_calls, 0)
+         self.assertEqual(compiler.calls, [])
+         self.assertNotIn("surface", response.json())
+ 
+@@ -350,7 +352,9 @@ class ComposeApiTest(unittest.TestCase):
+         current = load_surface("top-bottom.json")
+         adapter = CapturingAdapter(None, CompositionError("intent_uncertain", ["timeout"]))
+         compiler = CapturingCompiler()
+-        application = create_agent_app(adapter, compiler)
++        observed = []
++        application = create_agent_app(adapter, compiler,
++                                       composition_observer=lambda p, m, o: observed.append(m))
+         with TestClient(application) as client:
+             response = client.post(
+                 "/compose", json={"prompt": "这个页面看起来如何", "currentSurface": current}
+@@ -363,7 +367,7 @@ class ComposeApiTest(unittest.TestCase):
+         self.assertTrue(error["retryable"])
+         self.assertNotIn("surface", response.json())
+         self.assertEqual(len(adapter.calls), 1)
+-        self.assertEqual(application.state.composition_metrics.layout_plan_parser_calls, 0)
++        self.assertEqual(observed[0].layout_plan_parser_calls, 0)
+         self.assertEqual(compiler.calls, [])
+ 
+ 
+diff --git a/backend/tests/integration/test_demo_app.py b/backend/tests/integration/test_demo_app.py
+index c85b5d1..2946b16 100644
+--- a/backend/tests/integration/test_demo_app.py
++++ b/backend/tests/integration/test_demo_app.py
+@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
+ 
+ 
+ class CapturingAdapter(object):
+-    def generate_layout_plan(self, instruction, current_surface, effective_catalog):
++    async def generate_layout_plan(self, instruction, current_surface, effective_catalog, **kwargs):
+         return {
+             "decision": "allow",
+             "intentKind": "layout",
+diff --git a/backend/tests/integration/test_surface_compile_api.py b/backend/tests/integration/test_surface_compile_api.py
+index a947d3f..f4e4afc 100644
+--- a/backend/tests/integration/test_surface_compile_api.py
++++ b/backend/tests/integration/test_surface_compile_api.py
+@@ -36,7 +36,7 @@ class ExplodingAdapter(object):
+     def __init__(self):
+         self.calls = []
+ 
+-    def generate_layout_plan(self, instruction, current_surface, effective_catalog):
++    async def generate_layout_plan(self, instruction, current_surface, effective_catalog, **kwargs):
+         self.calls.append((instruction, current_surface, effective_catalog))
+         raise AssertionError("deterministic compilation must not call the LLM adapter")
+ 
+diff --git a/backend/tests/integration/test_widget_profiles.py b/backend/tests/integration/test_widget_profiles.py
+index 1cb9bdd..66a8458 100644
+--- a/backend/tests/integration/test_widget_profiles.py
++++ b/backend/tests/integration/test_widget_profiles.py
+@@ -19,7 +19,7 @@ class FakeProvider:
+         self.blocked = blocked
+         self.catalog = None
+ 
+-    def generate_layout_plan(self, prompt, current, catalog):
++    async def generate_layout_plan(self, prompt, current, catalog, **kwargs):
+         self.catalog = catalog
+         return {
+             "decision": "reject" if self.blocked else "allow",
+diff --git a/backend/tests/unit/test_llm_adapter.py b/backend/tests/unit/test_llm_adapter.py
+index 1ec5070..9d9a17f 100644
+--- a/backend/tests/unit/test_llm_adapter.py
++++ b/backend/tests/unit/test_llm_adapter.py
+@@ -1,14 +1,14 @@
+ import json
+ import os
+ import unittest
+-from io import BytesIO
++import httpx2
+ from pathlib import Path
+ from tempfile import TemporaryDirectory
+ from unittest.mock import patch
+ 
+ from backend.agent_service.llm_adapter import (
+     ChatCompletionsLlmAdapter,
+-    LlmConfig,
++    LlmConfig, ProviderObservation,
+     UnavailableLlmAdapter,
+     build_constrained_messages,
+     config_from_environment,
+@@ -16,7 +16,7 @@ from backend.agent_service.llm_adapter import (
+ from backend.agent_service.layout_plan import CompositionError
+ 
+ 
+-class LlmAdapterTest(unittest.TestCase):
++class LlmAdapterTest(unittest.IsolatedAsyncioTestCase):
+     def test_prompt_uses_only_instruction_current_surface_and_catalog(self):
+         current = {"version": "0.1", "surfaceId": "main", "root": "root", "nodes": []}
+         catalog = {"catalogVersion": "0.1", "components": []}
+@@ -83,41 +83,37 @@ class LlmAdapterTest(unittest.TestCase):
+                 os.environ, {"A2UI_PROVIDER_CONFIG": str(Path(directory) / "missing.env")}, clear=True):
+             self.assertIsNone(config_from_environment())
+ 
+-    def test_adapter_exposes_raw_provider_content_for_acceptance_audit(self):
+-        config = LlmConfig(
+-            endpoint="https://provider.example/v1/chat/completions",
+-            model="layout-model",
+-            api_key="secret",
+-            timeout_seconds=1,
+-        )
+-        adapter = ChatCompletionsLlmAdapter(config)
+-        self.assertIsNone(adapter.last_response_content)
+-
+-    def test_request_audit_tracks_actual_payload_and_response_model(self):
++    async def test_request_audit_tracks_actual_payload_and_response_model(self):
+         config = LlmConfig("https://provider.example/v1/chat/completions", "deepseek-flash", "secret", 1)
+-        adapter = ChatCompletionsLlmAdapter(config)
+         for model in ("deepseek-flash", None):
+             body = {"choices": [{"message": {"content": "{}"}}]}
+             if model is not None:
+                 body["model"] = model
+-            with patch("backend.agent_service.llm_adapter.urlopen",
+-                       return_value=BytesIO(json.dumps(body).encode())) as urlopen:
+-                adapter.generate_layout_plan("x", {}, {})
+-                request = urlopen.call_args[0][0]
+-                sent = json.loads(request.data.decode("utf-8"))
+-                self.assertEqual(sent["model"], config.model)
+-                self.assertEqual(sent["temperature"], 0)
+-                self.assertEqual(sent["response_format"], {"type": "json_object"})
+-                self.assertNotIn("thinking", sent)
+-                self.assertNotIn("reasoning_effort", sent)
+-                self.assertEqual(adapter.last_request_settings, {key: sent.get(key) for key in
+-                    ("model", "temperature", "thinking", "reasoning_effort", "response_format")})
+-                self.assertEqual(adapter.last_response_model, model)
+-                self.assertNotIn(config.api_key, json.dumps(adapter.last_request_settings))
++            sent = []
++
++            def handler(request):
++                sent.append(json.loads(request.content))
++                self.assertEqual(request.headers["Authorization"], "Bearer secret")
++                return httpx2.Response(200, json=body)
++
++            observation = ProviderObservation()
++            async with ChatCompletionsLlmAdapter(config, httpx2.MockTransport(handler)) as adapter:
++                await adapter.generate_layout_plan("x", {}, {}, observation=observation)
++            self.assertEqual(len(sent), 1)
++            self.assertEqual(sent[0]["model"], config.model)
++            self.assertEqual(sent[0]["temperature"], 0)
++            self.assertEqual(sent[0]["response_format"], {"type": "json_object"})
++            self.assertNotIn("thinking", sent[0])
++            self.assertNotIn("reasoning_effort", sent[0])
++            self.assertEqual(observation.request_settings, {key: sent[0].get(key) for key in
++                ("model", "temperature", "thinking", "reasoning_effort", "response_format")})
++            self.assertEqual(observation.response_model, model)
++            self.assertEqual(observation.response_content, "{}")
++            self.assertNotIn(config.api_key, json.dumps(observation.request_settings))
+ 
+-    def test_missing_configuration_fails_closed_as_intent_uncertain(self):
++    async def test_missing_configuration_fails_closed_as_intent_uncertain(self):
+         with self.assertRaises(CompositionError) as caught:
+-            UnavailableLlmAdapter().generate_layout_plan("x", {}, {})
++            await UnavailableLlmAdapter().generate_layout_plan("x", {}, {})
+         self.assertEqual(caught.exception.code, "intent_uncertain")
+         self.assertIn("LLM provider is not configured", caught.exception.diagnostics)
+ 
+diff --git a/scripts/run_composition_concurrency.py b/scripts/run_composition_concurrency.py
+index 874982e..f1183b7 100644
+--- a/scripts/run_composition_concurrency.py
++++ b/scripts/run_composition_concurrency.py
+@@ -16,7 +16,7 @@ import threading
+ import time
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+ from urllib.error import HTTPError
+-from urllib.request import Request, urlopen, ProxyHandler, build_opener
++from urllib.request import Request, ProxyHandler, build_opener
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ sys.path.insert(0, str(ROOT))
+@@ -148,7 +148,15 @@ def backend(port, lag_path):
+         return original(self, expression, result)
+ 
+     CalculationRepository.create = delayed_create
+-    app = create_demo_app()
++    if os.environ.get("A2UI_SIMULATION_STAGE") == "S0":
++        app = create_demo_app()
++    else:
++        def observe(payload, metrics, provider_record):
++            log_event(lag_path.with_name("request-metrics.jsonl"), {
++                "prompt": payload.prompt, "surface": payload.currentSurface,
++                "metrics": metrics.snapshot(), "provider": vars(provider_record),
++            })
++        app = create_demo_app(composition_observer=observe)
+     previous = app.router.lifespan_context
+ 
+     async def probe():
+@@ -281,7 +289,7 @@ def run(args):
+     write_json(output / "load.json", plan)
+     provider_port, service_port = free_port(), free_port()
+     env = dict(os.environ)
+-    env.update(A2UI_PROVIDER_CONFIG="/nonexistent-local-simulation", A2UI_LLM_API_KEY="simulation-only",
++    env.update(A2UI_SIMULATION_STAGE=args.stage, A2UI_PROVIDER_CONFIG="/nonexistent-local-simulation", A2UI_LLM_API_KEY="simulation-only",
+                A2UI_LLM_ENDPOINT=f"http://127.0.0.1:{provider_port}/chat/completions",
+                A2UI_LLM_MODEL="local-simulated", A2UI_LLM_TIMEOUT_SECONDS=str(TIMEOUT),
+                A2UI_COMPOSITION_TIMEOUT_MS="25000", A2UI_COMPOSITION_MAX_IN_FLIGHT=str(args.capacity),
+@@ -294,7 +302,7 @@ def run(args):
+                "python": sys.version, "host": platform.platform(), "cpuCount": os.cpu_count(),
+                "configuration": config, "rounds": args.rounds,
+                "command": [sys.executable, *sys.argv], "realProviderRequests": 0,
+-               "internalMetrics": "unavailable in S0; use external observations"})
++               "internalMetrics": "unavailable" if args.stage == "S0" else "request-metrics.jsonl"})
+     with tempfile.TemporaryDirectory() as directory, contextlib.ExitStack() as stack:
+         env["A2UI_CALCULATION_DB_PATH"] = str(Path(directory) / "test.sqlite3")
+         processes = []
+diff --git a/scripts/run_composition_regression.py b/scripts/run_composition_regression.py
+index 0ad4733..33b290d 100644
+--- a/scripts/run_composition_regression.py
++++ b/scripts/run_composition_regression.py
+@@ -2,6 +2,7 @@
+ """Replay the versioned single-call corpus through the production /compose API."""
+ 
+ import argparse
++import httpx2
+ import hashlib
+ import shlex
+ import statistics
+@@ -14,7 +15,6 @@ import time
+ from datetime import datetime, timezone
+ from collections import Counter
+ from pathlib import Path
+-from unittest.mock import patch
+ from urllib.parse import urlsplit
+ from uuid import uuid4
+ 
+@@ -97,32 +97,31 @@ def _surface_signature(surface):
+ def _fake_http_response(case):
+     fake = case["fakeResponse"]
+     if fake.get("fault") == "timeout":
+-        raise TimeoutError("injected timeout")
++        raise httpx2.ReadTimeout("injected timeout")
+     content = "{invalid JSON" if fake.get("fault") == "invalid-json" else json.dumps(fake)
+     payload = json.dumps({"choices": [{"message": {"content": content}}]}).encode("utf-8")
+-    from io import BytesIO
+-    return BytesIO(payload)
++    return httpx2.Response(200, content=payload)
+ 
+ 
+ def _compose_http(case, config, offline, current):
+     from fastapi.testclient import TestClient
+     from backend.agent_service.app import create_agent_app
+ 
+-    adapter = ChatCompletionsLlmAdapter(config)
++    transport = httpx2.MockTransport(lambda request: _fake_http_response(case)) if offline else None
++    adapter = ChatCompletionsLlmAdapter(config, transport=transport)
++    observed = []
+     catalog = intent.effective_catalog(case) if "catalogFixture" in case else intent.read_json(intent.CATALOG_PATH)
+     if "catalogAlias" in case:
+         catalog["components"][0]["description"] = case["catalogAlias"]
+-    application = create_agent_app(adapter, effective_catalog=catalog)
++    application = create_agent_app(adapter, effective_catalog=catalog,
++                                   composition_observer=lambda p, m, o: observed.append((m, o)))
+     with TestClient(application) as client:
+         started = time.monotonic()
+-        if offline:
+-            with patch("backend.agent_service.llm_adapter.urlopen", side_effect=lambda *a, **k: _fake_http_response(case)):
+-                response = client.post("/compose", json={"prompt": case["prompt"], "currentSurface": current})
+-        else:
+-            response = client.post("/compose", json={"prompt": case["prompt"], "currentSurface": current})
++        response = client.post("/compose", json={"prompt": case["prompt"], "currentSurface": current})
+         elapsed = time.monotonic() - started
+-    audit = {"requestSettings": adapter.last_request_settings, "responseModel": adapter.last_response_model}
+-    return response, application.state.composition_metrics.snapshot(), elapsed, adapter.last_response_content, audit
++    metrics, observation = observed[0]
++    audit = {"requestSettings": observation.request_settings, "responseModel": observation.response_model}
++    return response, metrics.snapshot(), elapsed, observation.response_content, audit
+ 
+ 
+ def _run_case(case, config, offline):
+diff --git a/scripts/run_llm_acceptance.py b/scripts/run_llm_acceptance.py
+index 73cd841..cf33ded 100644
+--- a/scripts/run_llm_acceptance.py
++++ b/scripts/run_llm_acceptance.py
+@@ -1,6 +1,7 @@
+ """Run and record the seven real-provider natural-language acceptance scenarios."""
+ 
+ import argparse
++import asyncio
+ import json
+ import os
+ import re
+@@ -20,7 +21,7 @@ if str(ROOT) not in sys.path:
+ 
+ from backend.agent_service.layout_plan import CompositionError, SurfaceCompiler, parse_layout_plan
+ from backend.agent_service.llm_adapter import (
+-    ChatCompletionsLlmAdapter,
++    ChatCompletionsLlmAdapter, ProviderObservation,
+     config_from_environment,
+     validate_composition_envelope,
+ )
+@@ -232,6 +233,10 @@ def write_report_safely(report, output_path, current_key, state_home=None):
+ 
+ 
+ def run(output_path):
++    return asyncio.run(_run(output_path))
++
++
++async def _run(output_path):
+     config = validate_acceptance_config(config_from_environment())
+     adapter = ChatCompletionsLlmAdapter(config)
+     catalog = json.loads((ROOT / "shared/fixtures/legacy-widget-profile/component-catalog.json").read_text(encoding="utf-8"))
+@@ -239,62 +244,64 @@ def run(output_path):
+     policy = load_capability_policy()
+     results = []
+ 
+-    for scenario in SCENARIOS:
+-        current = load_surface(scenario["fixture"])
+-        plan = None
+-        envelope = None
+-        surface = None
+-        error_code = None
+-        diagnostics = []
+-        raw_content = None
+-        try:
+-            envelope = adapter.generate_layout_plan(
+-                scenario["prompt"],
+-                current,
+-                catalog,
+-            )
+-            raw_content = adapter.last_response_content
+-            checked = validate_composition_envelope(envelope, policy)
+-            if checked["decision"] == "reject":
+-                if checked["intentKind"] == "unknown_component":
+-                    error_code = "unknown_component"
+-                elif checked["intentKind"] == "non_layout":
+-                    error_code = "non_layout_request"
++    async with adapter:
++        for scenario in SCENARIOS:
++            current = load_surface(scenario["fixture"])
++            plan = None
++            envelope = None
++            surface = None
++            error_code = None
++            diagnostics = []
++            raw_content = None
++            observation = ProviderObservation()
++            try:
++                envelope = await adapter.generate_layout_plan(
++                    scenario["prompt"],
++                    current,
++                    catalog, observation=observation,
++                )
++                raw_content = observation.response_content
++                checked = validate_composition_envelope(envelope, policy)
++                if checked["decision"] == "reject":
++                    if checked["intentKind"] == "unknown_component":
++                        error_code = "unknown_component"
++                    elif checked["intentKind"] == "non_layout":
++                        error_code = "non_layout_request"
++                    else:
++                        disabled = {item for item in checked["capabilities"] if not policy.enabled(item)}
++                        error_code = "unsupported_layout" if disabled == {
++                            "layout.grid-dock-splitter-wrap-overlay-responsive"
++                        } else "unsupported_capability"
++                    diagnostics = ["rejected by unified intent contract"]
+                 else:
+-                    disabled = {item for item in checked["capabilities"] if not policy.enabled(item)}
+-                    error_code = "unsupported_layout" if disabled == {
+-                        "layout.grid-dock-splitter-wrap-overlay-responsive"
+-                    } else "unsupported_capability"
+-                diagnostics = ["rejected by unified intent contract"]
+-            else:
+-                plan = parse_layout_plan(checked["plan"])
+-                surface = compiler.compile(plan, current)
+-        except CompositionError as error:
+-            raw_content = adapter.last_response_content
+-            error_code = error.code
+-            diagnostics = error.diagnostics
+-
+-        checks, before, after, new_ids = evaluate(
+-            scenario, current, surface, error_code
+-        )
+-        results.append({
+-            "name": scenario["name"],
+-            "prompt": scenario["prompt"],
+-            "currentFixture": scenario["fixture"],
+-            "expected": scenario["expected"],
+-            "passed": all(checks),
+-            "checks": checks,
+-            "rawLayoutPlan": raw_content,
+-            "envelope": envelope,
+-            "layoutPlan": plan,
+-            "compiledSurface": surface,
+-            "actualStructure": structure(surface) if surface else None,
+-            "stableBusinessIdsBefore": before,
+-            "stableBusinessIdsAfter": after,
+-            "newBusinessIds": new_ids,
+-            "errorCode": error_code,
+-            "diagnostics": diagnostics,
+-        })
++                    plan = parse_layout_plan(checked["plan"])
++                    surface = compiler.compile(plan, current)
++            except CompositionError as error:
++                raw_content = observation.response_content
++                error_code = error.code
++                diagnostics = error.diagnostics
++
++            checks, before, after, new_ids = evaluate(
++                scenario, current, surface, error_code
++            )
++            results.append({
++                "name": scenario["name"],
++                "prompt": scenario["prompt"],
++                "currentFixture": scenario["fixture"],
++                "expected": scenario["expected"],
++                "passed": all(checks),
++                "checks": checks,
++                "rawLayoutPlan": raw_content,
++                "envelope": envelope,
++                "layoutPlan": plan,
++                "compiledSurface": surface,
++                "actualStructure": structure(surface) if surface else None,
++                "stableBusinessIdsBefore": before,
++                "stableBusinessIdsAfter": after,
++                "newBusinessIds": new_ids,
++                "errorCode": error_code,
++                "diagnostics": diagnostics,
++            })
+ 
+     report = {
+         "runAt": datetime.now(timezone.utc).isoformat(),
+diff --git a/scripts/run_monitoring_composition.py b/scripts/run_monitoring_composition.py
+index a18d4de..70ca9a0 100644
+--- a/scripts/run_monitoring_composition.py
++++ b/scripts/run_monitoring_composition.py
+@@ -5,7 +5,7 @@ import json
+ import os
+ from pathlib import Path
+ import sys
+-from unittest.mock import patch
++import httpx2
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ sys.path.insert(0, str(ROOT))
+@@ -32,11 +32,10 @@ def main():
+                     "intentKind": "unsupported_capability" if rejected else "layout",
+                     "version": "0.1", "root": sample["root"] or {},
+                     "capabilities": ["behavior.action" if rejected else "component.add-remove"]}
+-        from io import BytesIO
+         provider_body = json.dumps({"choices": [{"message": {"content": json.dumps(envelope)}}]}).encode()
+-        app = create_agent_app(ChatCompletionsLlmAdapter(FAKE_CONFIG), effective_catalog=catalog)
+-        with TestClient(app) as client, patch("backend.agent_service.llm_adapter.urlopen",
+-                                                side_effect=lambda *a, **k: BytesIO(provider_body)):
++        transport = httpx2.MockTransport(lambda request: httpx2.Response(200, content=provider_body))
++        app = create_agent_app(ChatCompletionsLlmAdapter(FAKE_CONFIG, transport=transport), effective_catalog=catalog)
++        with TestClient(app) as client:
+             response = client.post("/compose", json={"prompt": sample["prompt"], "currentSurface": current})
+         response_body = response.json()
+         passed = response.status_code == sample["status"]
+diff --git a/scripts/run_provider_baseline.py b/scripts/run_provider_baseline.py
+index 71be3fc..3c28b13 100644
+--- a/scripts/run_provider_baseline.py
++++ b/scripts/run_provider_baseline.py
+@@ -37,21 +37,6 @@ FAILURE_STAGES = {
+ }
+ 
+ 
+-class TimedAdapter(object):
+-    def __init__(self, delegate):
+-        self.delegate = delegate
+-        self.last_seconds = None
+-
+-    def generate_layout_plan(self, instruction, current_surface, effective_catalog):
+-        started = time.monotonic()
+-        try:
+-            return self.delegate.generate_layout_plan(
+-                instruction, current_surface, effective_catalog
+-            )
+-        finally:
+-            self.last_seconds = time.monotonic() - started
+-
+-
+ def load_corpus(path=CORPUS_PATH):
+     corpus = json.loads(Path(path).read_text(encoding="utf-8"))
+     samples = corpus.get("samples", [])
+@@ -159,9 +144,11 @@ def run(output_path, incomplete_output_path=None):
+         raise SystemExit("缺少 FastAPI TestClient 运行环境：{}".format(error))
+     config = validate_acceptance_config(config_from_environment())
+     corpus = load_corpus()
+-    timed_adapter = TimedAdapter(ChatCompletionsLlmAdapter(config))
++    adapter = ChatCompletionsLlmAdapter(config)
++    observed = []
+     catalog = json.loads((ROOT / "shared/fixtures/legacy-widget-profile/component-catalog.json").read_text(encoding="utf-8"))
+-    application = create_agent_app(timed_adapter, effective_catalog=catalog)
++    application = create_agent_app(adapter, effective_catalog=catalog,
++                                    composition_observer=lambda p, m, o: observed.append(o))
+     results = []
+     interruption = None
+     try:
+@@ -170,7 +157,7 @@ def run(output_path, incomplete_output_path=None):
+                 current = json.loads(
+                     (FIXTURE_ROOT / sample["fixture"]).read_text(encoding="utf-8")
+                 )
+-                timed_adapter.last_seconds = None
++                observed.clear()
+                 started = time.monotonic()
+                 response = client.post(
+                     "/compose", json={"prompt": sample["prompt"], "currentSurface": current}
+@@ -194,7 +181,7 @@ def run(output_path, incomplete_output_path=None):
+                     "category": sample["category"],
+                     "prompt": sample["prompt"],
+                     "currentFixture": sample["fixture"],
+-                    "providerSeconds": timed_adapter.last_seconds,
++                    "providerSeconds": observed[0].seconds,
+                     "composeSeconds": compose_seconds,
+                     "validSurface": valid,
+                     "failureStage": None if valid else (
+@@ -203,7 +190,7 @@ def run(output_path, incomplete_output_path=None):
+                     ),
+                     "errorCode": code,
+                     "diagnostics": diagnostics,
+-                    "rawLayoutPlan": getattr(timed_adapter.delegate, "last_response_content", None),
++                    "rawLayoutPlan": observed[0].response_content,
+                     "surface": surface,
+                 })
+     except KeyboardInterrupt:

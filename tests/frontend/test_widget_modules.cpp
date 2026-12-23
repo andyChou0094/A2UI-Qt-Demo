@@ -6,6 +6,10 @@
 #include "CalculationRegistration.h"
 #include "LocalToolsRegistration.h"
 #include "CalculationService.h"
+#include "CalculationWidgets.h"
+#include "LocalToolWidgets.h"
+#include <QTimer>
+#include <QSignalSpy>
 #include "HostShell.h"
 #include "Theme.h"
 #include "ControlledHttpServer.h"
@@ -302,6 +306,102 @@ private slots:
                 }
             }
         }
+    }
+
+    void concurrentWorkspacesKeepBusinessWidgetsResponsive()
+    {
+        ControlledHttpServer server;
+        QVERIFY(server.listen());
+        qApp->setProperty("a2ui.compositionApiBaseUrl", server.baseUrl());
+        qApp->setProperty("a2ui.compositionApiTimeoutMs", 8000);
+        a2ui::CalculationService calculationA({server.baseUrl(), 3000});
+        a2ui::CalculationService calculationB({server.baseUrl(), 3000});
+        a2ui::MonitoringService monitoringA(server.baseUrl());
+        a2ui::MonitoringService monitoringB(server.baseUrl());
+        a2ui::WidgetRegistry registryA, registryB;
+        QVERIFY(a2ui::registerCalculationWidgets(registryA, &calculationA, nullptr));
+        QVERIFY(a2ui::registerCalculationWidgets(registryB, &calculationB, nullptr));
+        QVERIFY(a2ui::registerMonitoringWidgets(registryA, &monitoringA, nullptr));
+        QVERIFY(a2ui::registerMonitoringWidgets(registryB, &monitoringB, nullptr));
+        QVERIFY(a2ui::registerLocalToolWidgets(registryA, nullptr));
+        QVERIFY(a2ui::registerLocalToolWidgets(registryB, nullptr));
+        a2ui::HostShell first(registryA), second(registryB);
+        const QByteArray initial = R"({"version":"0.1","surfaceId":"main","root":"r","nodes":[{"id":"r","type":"Column","children":["calc","clock","note","overview"]},{"id":"calc","type":"Calculator"},{"id":"clock","type":"Clock"},{"id":"note","type":"NotePad"},{"id":"overview","type":"EnvironmentOverview"}]})";
+        QVERIFY(first.applySurface(initial).applied);
+        QVERIFY(second.applySurface(initial).applied);
+        auto *calcA = qobject_cast<a2ui::Calculator *>(node(first.surfaceHost(), "calc"));
+        auto *calcB = qobject_cast<a2ui::Calculator *>(node(second.surfaceHost(), "calc"));
+        auto *noteA = qobject_cast<a2ui::NotePad *>(node(first.surfaceHost(), "note"));
+        auto *noteB = qobject_cast<a2ui::NotePad *>(node(second.surfaceHost(), "note"));
+        auto *clock = qobject_cast<a2ui::Clock *>(node(first.surfaceHost(), "clock"));
+        QVERIFY(calcA && calcB && noteA && noteB && clock);
+        QVERIFY(calcA != calcB && noteA != noteB);
+        QSignalSpy ticks(clock->findChild<QTimer *>(), &QTimer::timeout);
+
+        first.promptInput()->setText("workspace-a");
+        second.promptInput()->setText("workspace-b");
+        first.composeButton()->click();
+        second.composeButton()->click();
+        QTRY_COMPARE(server.count("POST /compose "), 2);
+        QVERIFY(!first.composeButton()->isEnabled() && !second.composeButton()->isEnabled());
+        const int requestA = server.index("POST /compose ", "workspace-a");
+        const int requestB = server.index("POST /compose ", "workspace-b");
+        QVERIFY(requestA >= 0 && requestB >= 0);
+
+        noteA->setText("draft A");
+        noteB->setText("draft B");
+        calcA->setInputText("1+2");
+        calcA->pressButton("=");
+        calcB->setInputText("8+9");
+        QTRY_COMPARE(server.count("POST /api/calculations "), 1);
+        QVERIFY(server.reply(server.index("POST /api/calculations "),
+            R"({"id":"record-1","expression":"1+2","result":3,"note":"","createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z"})",
+            "201 Created"));
+        QTRY_VERIFY(calcA->statusText().contains(QStringLiteral("已持久化")));
+        int fetched = 0;
+        connect(&calculationB, &a2ui::CalculationService::summaryFetched, &second,
+                [&fetched]() { ++fetched; });
+        QVERIFY(calculationB.fetchSummary());
+        QTRY_COMPARE(server.count("GET /api/calculations/summary "), 1);
+        QVERIFY(server.reply(server.index("GET /api/calculations/summary "), R"({"count":0,"latest":null})"));
+        QTRY_COMPARE(fetched, 1);
+        QTRY_COMPARE(server.count("GET /api/monitoring/snapshot "), 2);
+        for (int i = 0; i < server.requests.size(); ++i)
+            if (server.requests.at(i).bytes.startsWith("GET /api/monitoring/snapshot "))
+                QVERIFY(server.reply(i, snapshot(1, false)));
+        QTRY_COMPARE(monitoringA.snapshot().value("revision").toInt(), 1);
+        QTRY_COMPARE(monitoringB.snapshot().value("revision").toInt(), 1);
+        QTRY_VERIFY(ticks.count() > 0);
+        QVERIFY(!first.composeButton()->isEnabled());
+
+        QVERIFY(server.reply(requestB, R"({"error":{"code":"composition_overloaded","message":"busy","diagnostics":["busy"],"retryable":true}})", "429 Too Many Requests"));
+        QTRY_VERIFY(second.composeButton()->isEnabled());
+        QVERIFY(second.statusSummary()->text().contains(QStringLiteral("繁忙")));
+        QVERIFY(second.importButton()->isEnabled() && second.exportButton()->isEnabled());
+        QCOMPARE(node(second.surfaceHost(), "calc"), static_cast<QWidget *>(calcB));
+        second.promptInput()->setText("workspace-b-retry");
+        second.composeButton()->click();
+        QTRY_COMPARE(server.count("POST /compose "), 3);
+        QByteArray targetB(initial);
+        targetB.replace("Column", "Row");
+        QVERIFY(server.reply(server.index("POST /compose ", "workspace-b-retry"), "{\"surface\":" + targetB + "}"));
+        QTRY_COMPARE(second.progressLabel()->text(), QStringLiteral("编排成功"));
+        QVERIFY(second.currentSurfaceJson().contains("\"type\":\"Row\""));
+        QVERIFY(!first.composeButton()->isEnabled());
+
+        QByteArray targetA(initial);
+        targetA.replace(R"("calc","clock","note","overview")", R"("note","overview","clock","calc")");
+        QVERIFY(server.reply(requestA, "{\"surface\":" + targetA + "}"));
+        QTRY_COMPARE(first.progressLabel()->text(), QStringLiteral("编排成功"));
+        QCOMPARE(node(first.surfaceHost(), "calc"), static_cast<QWidget *>(calcA));
+        QCOMPARE(node(second.surfaceHost(), "calc"), static_cast<QWidget *>(calcB));
+        QCOMPARE(calcA->inputText(), QStringLiteral("3"));
+        QCOMPARE(calcB->inputText(), QStringLiteral("8+9"));
+        QCOMPARE(noteA->text(), QStringLiteral("draft A"));
+        QCOMPARE(noteB->text(), QStringLiteral("draft B"));
+        QVERIFY(first.currentSurfaceJson() != second.currentSurfaceJson());
+        qApp->setProperty("a2ui.compositionApiBaseUrl", QVariant());
+        qApp->setProperty("a2ui.compositionApiTimeoutMs", QVariant());
     }
 
     void failedStagingReleasesMonitoringConsumers()

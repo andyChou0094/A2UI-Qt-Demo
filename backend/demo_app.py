@@ -19,10 +19,10 @@ def default_database_path():
 
 
 def create_demo_app(database_path=None, llm_adapter=None, surface_compiler=None,
-                    capability_policy_path=None, catalog_path=None):
+                    capability_policy_path=None, catalog_path=None, composition_observer=None):
     database = Path(database_path) if database_path else default_database_path()
     application = create_agent_app(llm_adapter, surface_compiler, capability_policy_path,
-                                   catalog_path=catalog_path)
+                                   catalog_path=catalog_path, composition_observer=composition_observer)
     modules = application.state.effective_catalog["modules"]
 
     business_modules = {
@@ -31,9 +31,12 @@ def create_demo_app(database_path=None, llm_adapter=None, surface_compiler=None,
     }
     enabled = [business_modules[module] for module in modules if module in business_modules]
 
+    agent_lifespan = application.router.lifespan_context
+
     @asynccontextmanager
     async def lifespan(app):
         async with AsyncExitStack() as stack:
+            await stack.enter_async_context(agent_lifespan(app))
             for _, start in enabled:
                 await stack.enter_async_context(start(app))
             yield

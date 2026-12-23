@@ -1,0 +1,9 @@
+Test project /workspace/build-gcc-9.3.0
+    Start 13: backend_unit
+1/2 Test #13: backend_unit .....................   Passed    0.45 sec
+    Start 14: backend_integration
+2/2 Test #14: backend_integration ..............   Passed    0.07 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.52 sec

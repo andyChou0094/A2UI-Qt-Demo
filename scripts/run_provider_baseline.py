@@ -37,21 +37,6 @@ FAILURE_STAGES = {
 }
 
 
-class TimedAdapter(object):
-    def __init__(self, delegate):
-        self.delegate = delegate
-        self.last_seconds = None
-
-    def generate_layout_plan(self, instruction, current_surface, effective_catalog):
-        started = time.monotonic()
-        try:
-            return self.delegate.generate_layout_plan(
-                instruction, current_surface, effective_catalog
-            )
-        finally:
-            self.last_seconds = time.monotonic() - started
-
-
 def load_corpus(path=CORPUS_PATH):
     corpus = json.loads(Path(path).read_text(encoding="utf-8"))
     samples = corpus.get("samples", [])
@@ -159,9 +144,11 @@ def run(output_path, incomplete_output_path=None):
         raise SystemExit("缺少 FastAPI TestClient 运行环境：{}".format(error))
     config = validate_acceptance_config(config_from_environment())
     corpus = load_corpus()
-    timed_adapter = TimedAdapter(ChatCompletionsLlmAdapter(config))
+    adapter = ChatCompletionsLlmAdapter(config)
+    observed = []
     catalog = json.loads((ROOT / "shared/fixtures/legacy-widget-profile/component-catalog.json").read_text(encoding="utf-8"))
-    application = create_agent_app(timed_adapter, effective_catalog=catalog)
+    application = create_agent_app(adapter, effective_catalog=catalog,
+                                    composition_observer=lambda p, m, o: observed.append(o))
     results = []
     interruption = None
     try:
@@ -170,7 +157,7 @@ def run(output_path, incomplete_output_path=None):
                 current = json.loads(
                     (FIXTURE_ROOT / sample["fixture"]).read_text(encoding="utf-8")
                 )
-                timed_adapter.last_seconds = None
+                observed.clear()
                 started = time.monotonic()
                 response = client.post(
                     "/compose", json={"prompt": sample["prompt"], "currentSurface": current}
@@ -194,7 +181,7 @@ def run(output_path, incomplete_output_path=None):
                     "category": sample["category"],
                     "prompt": sample["prompt"],
                     "currentFixture": sample["fixture"],
-                    "providerSeconds": timed_adapter.last_seconds,
+                    "providerSeconds": observed[0].seconds,
                     "composeSeconds": compose_seconds,
                     "validSurface": valid,
                     "failureStage": None if valid else (
@@ -203,7 +190,7 @@ def run(output_path, incomplete_output_path=None):
                     ),
                     "errorCode": code,
                     "diagnostics": diagnostics,
-                    "rawLayoutPlan": getattr(timed_adapter.delegate, "last_response_content", None),
+                    "rawLayoutPlan": observed[0].response_content,
                     "surface": surface,
                 })
     except KeyboardInterrupt:

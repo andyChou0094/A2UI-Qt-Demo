@@ -1,5 +1,7 @@
 """HTTP composition contract with one LLM call and metadata gating."""
 
+import asyncio
+
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -9,7 +11,7 @@ from backend.agent_service.layout_plan import (
 )
 from backend.agent_service.surface_validator import validate_surface_spec
 from backend.agent_service.llm_adapter import (
-    LAYOUT_CAPABILITY,
+    LAYOUT_CAPABILITY, ProviderObservation,
     validate_composition_envelope,
 )
 from backend.agent_service.metrics import CompositionMetrics
@@ -27,7 +29,7 @@ class ComposeRequest(ClosedModel):
 router = APIRouter(tags=["agent-composition"])
 
 
-def error_response(error, stage=None, reason=None, retryable=None):
+def error_response(error, stage=None, reason=None, retryable=None, status_code=422):
     content = {
         "code": error.code,
         "message": error.diagnostics[0] if error.diagnostics else error.code,
@@ -39,7 +41,7 @@ def error_response(error, stage=None, reason=None, retryable=None):
         content["reason"] = reason
     if retryable is not None:
         content["retryable"] = retryable
-    return JSONResponse(status_code=422, content={"error": content})
+    return JSONResponse(status_code=status_code, content={"error": content})
 
 
 def _intent_uncertain(metrics):
@@ -71,20 +73,49 @@ def _unsupported(metrics, policy, capabilities):
 
 
 @router.post("/compose")
-def compose(payload: ComposeRequest, request: Request):
+async def compose(payload: ComposeRequest, request: Request):
     metrics = CompositionMetrics()
     request.state.composition_metrics = metrics
-    request.app.state.composition_metrics = metrics
+    observation = ProviderObservation()
+    state = request.app.state
+    observer = state.composition_observer
+    # Both admission and release run on the service event loop without suspension.
+    if state.composition_in_flight >= state.composition_capacity:
+        metrics.fail("admission")
+        metrics.first_failure_code = "composition_overloaded"
+        if observer is not None:
+            observer(payload, metrics, observation)
+        return error_response(
+            CompositionError("composition_overloaded", ["Composition service is busy; retry later"]),
+            stage="admission", retryable=True, status_code=429,
+        )
 
+    state.composition_in_flight += 1
+    try:
+        return await _compose(payload, request, metrics, observation)
+    except asyncio.CancelledError:
+        metrics.fail("llm")
+        metrics.first_failure_code = "composition_cancelled"
+        raise
+    finally:
+        try:
+            if observer is not None:
+                observer(payload, metrics, observation)
+        finally:
+            state.composition_in_flight -= 1
+
+
+async def _compose(payload, request, metrics, observation):
     catalog = request.app.state.effective_catalog
     # The adapter owns the only provider call. It returns an untrusted envelope;
     # no rule-based classifier or second model is consulted.
     try:
         with metrics.measure("llm"):
-            envelope = request.app.state.llm_adapter.generate_layout_plan(
+            envelope = await request.app.state.llm_adapter.generate_layout_plan(
                 payload.prompt,
                 payload.currentSurface,
-                catalog,
+                catalog, capability_policy=request.app.state.capability_policy,
+                observation=observation,
             )
     except Exception:
         return _intent_uncertain(metrics)

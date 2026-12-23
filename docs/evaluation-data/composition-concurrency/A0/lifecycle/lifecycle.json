@@ -1,0 +1,69 @@
+{
+  "clientDisconnectedAt": 7487.865237653,
+  "recovery": {
+    "path": "/compose",
+    "method": "POST",
+    "started": 7491.165392115,
+    "finished": 7491.272624352,
+    "status": 200,
+    "body": {
+      "surface": {
+        "version": "0.1",
+        "surfaceId": "main",
+        "root": "layout-1",
+        "nodes": [
+          {
+            "id": "layout-1",
+            "type": "Row",
+            "children": [
+              "calc-1-disconnect-recovery-0"
+            ]
+          },
+          {
+            "id": "calc-1-disconnect-recovery-0",
+            "type": "Calculator"
+          }
+        ]
+      }
+    },
+    "seconds": 0.10723250800037931,
+    "id": "calc-1-disconnect-recovery-0",
+    "expected": "ok",
+    "actual": "ok",
+    "correct": true
+  },
+  "shutdownStartedAt": 7491.294593741,
+  "shutdownResult": {
+    "path": "/compose",
+    "method": "POST",
+    "started": 7491.273963412,
+    "finished": 7493.479317726,
+    "status": 200,
+    "body": {
+      "surface": {
+        "version": "0.1",
+        "surfaceId": "main",
+        "root": "layout-1",
+        "nodes": [
+          {
+            "id": "layout-1",
+            "type": "Row",
+            "children": [
+              "calc-1-shutdown-0"
+            ]
+          },
+          {
+            "id": "calc-1-shutdown-0",
+            "type": "Calculator"
+          }
+        ]
+      }
+    },
+    "seconds": 2.2053544640002656,
+    "id": "calc-1-shutdown-0",
+    "expected": "ok",
+    "actual": "ok",
+    "correct": true
+  },
+  "backendReturnCode": -15
+}

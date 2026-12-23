@@ -1,0 +1,643 @@
+{
+  "historicalRunId": "intent-reliability-20261220T232603Z",
+  "historicalSelectedSampleCount": 32,
+  "historicalSelectedOraclePassed": 31,
+  "historicalSelectedProviderSeconds": {
+    "n": 32,
+    "min": 0.5040454070003761,
+    "mean": 3.1734289566562097,
+    "p50": 2.1310340170000472,
+    "p95": 14.231039137000153,
+    "p99": 19.2768958759998,
+    "max": 19.2768958759998
+  },
+  "currentProviderSeconds": {
+    "n": 32,
+    "min": 0.789860189999672,
+    "mean": 6.74461348653125,
+    "p50": 2.9720613954996224,
+    "p95": 26.07486572000016,
+    "p99": 44.28568968500076,
+    "max": 44.28568968500076
+  },
+  "currentQtEndToEndSeconds": {
+    "n": 32,
+    "min": 0.800452783,
+    "mean": 6.7827937763125,
+    "p50": 3.0145928715,
+    "p95": 26.109692393,
+    "p99": 44.337562282,
+    "max": 44.337562282
+  },
+  "currentAllowedQtEndToEndSeconds": {
+    "n": 22,
+    "min": 1.231695074,
+    "mean": 9.220919579045455,
+    "p50": 6.21321824,
+    "p95": 26.109692393,
+    "p99": 44.337562282,
+    "max": 44.337562282
+  },
+  "currentOverloadQtSeconds": {
+    "n": 8,
+    "min": 0.045375533,
+    "mean": 0.051543985,
+    "p50": 0.0515631145,
+    "p95": 0.058059044,
+    "p99": 0.058059044,
+    "max": 0.058059044
+  },
+  "currentStatusCounts": {
+    "200": 22,
+    "422": 10,
+    "429": 8
+  },
+  "modelIntentEnvelopeValidated": 32,
+  "explicitLayoutsSemanticallyMatched": 16,
+  "explicitLayoutDenominator": 16,
+  "providerAttempts": 32,
+  "zeroCrossRequestInputMismatch": true,
+  "zeroOverloadCalls": true,
+  "zeroStateProtectionViolations": true,
+  "byConcurrency": {
+    "1": {
+      "waves": 2,
+      "arrivals": 2,
+      "modelAdmissions": 2,
+      "waveSeconds": 12.712720024000001,
+      "acceptedThroughputPerSecond": 0.15732274416680725,
+      "providerSeconds": {
+        "n": 2,
+        "min": 0.789860189999672,
+        "mean": 6.308724232500026,
+        "p50": 6.308724232500026,
+        "p95": 11.82758827500038,
+        "p99": 11.82758827500038,
+        "max": 11.82758827500038
+      },
+      "httpSeconds": {
+        "n": 2,
+        "min": 0.7933250770001905,
+        "mean": 6.313020304500242,
+        "p50": 6.313020304500242,
+        "p95": 11.832715532000293,
+        "p99": 11.832715532000293,
+        "max": 11.832715532000293
+      },
+      "qtEndToEndSeconds": {
+        "n": 2,
+        "min": 0.800452783,
+        "mean": 6.324717174500001,
+        "p50": 6.324717174500001,
+        "p95": 11.848981566,
+        "p99": 11.848981566,
+        "max": 11.848981566
+      },
+      "historicalSameSamplesProviderSeconds": {
+        "n": 2,
+        "min": 0.5393600530005642,
+        "mean": 1.8565698775003057,
+        "p50": 1.8565698775003057,
+        "p95": 3.173779702000047,
+        "p99": 3.173779702000047,
+        "max": 3.173779702000047
+      },
+      "businessStateProtected": 2
+    },
+    "2": {
+      "waves": 3,
+      "arrivals": 6,
+      "modelAdmissions": 6,
+      "waveSeconds": 36.355346994,
+      "acceptedThroughputPerSecond": 0.165037621590855,
+      "providerSeconds": {
+        "n": 6,
+        "min": 0.9820778819994302,
+        "mean": 8.273442403333624,
+        "p50": 9.007141189499634,
+        "p95": 14.61294432500108,
+        "p99": 14.61294432500108,
+        "max": 14.61294432500108
+      },
+      "httpSeconds": {
+        "n": 6,
+        "min": 0.9924480499994388,
+        "mean": 8.283040942333779,
+        "p50": 9.015896287500254,
+        "p95": 14.625146243000927,
+        "p99": 14.625146243000927,
+        "max": 14.625146243000927
+      },
+      "qtEndToEndSeconds": {
+        "n": 6,
+        "min": 1.008578503,
+        "mean": 8.300046571666666,
+        "p50": 9.0352342415,
+        "p95": 14.640603069,
+        "p99": 14.640603069,
+        "max": 14.640603069
+      },
+      "historicalSameSamplesProviderSeconds": {
+        "n": 6,
+        "min": 0.6193393829998968,
+        "mean": 3.9952054796668413,
+        "p50": 2.1310340170000472,
+        "p95": 14.231039137000153,
+        "p99": 14.231039137000153,
+        "max": 14.231039137000153
+      },
+      "businessStateProtected": 6
+    },
+    "4": {
+      "waves": 4,
+      "arrivals": 16,
+      "modelAdmissions": 16,
+      "waveSeconds": 46.74902230800001,
+      "acceptedThroughputPerSecond": 0.3422531469125927,
+      "providerSeconds": {
+        "n": 16,
+        "min": 0.8521924099986791,
+        "mean": 5.557116539999811,
+        "p50": 2.676175239499571,
+        "p95": 26.07486572000016,
+        "p99": 26.07486572000016,
+        "max": 26.07486572000016
+      },
+      "httpSeconds": {
+        "n": 16,
+        "min": 0.8675808009993489,
+        "mean": 5.575157160249773,
+        "p50": 2.694949920999534,
+        "p95": 26.0897842710001,
+        "p99": 26.0897842710001,
+        "max": 26.0897842710001
+      },
+      "qtEndToEndSeconds": {
+        "n": 16,
+        "min": 0.880495289,
+        "mean": 5.5959346006875,
+        "p50": 2.713440672,
+        "p95": 26.109692393,
+        "p99": 26.109692393,
+        "max": 26.109692393
+      },
+      "historicalSameSamplesProviderSeconds": {
+        "n": 16,
+        "min": 0.5040454070003761,
+        "mean": 3.3194496342499633,
+        "p50": 2.1222037980001005,
+        "p95": 19.2768958759998,
+        "p99": 19.2768958759998,
+        "max": 19.2768958759998
+      },
+      "businessStateProtected": 16
+    },
+    "8": {
+      "waves": 2,
+      "arrivals": 16,
+      "modelAdmissions": 8,
+      "waveSeconds": 48.801255715,
+      "acceptedThroughputPerSecond": 0.16393020799956684,
+      "providerSeconds": {
+        "n": 8,
+        "min": 0.976855405000606,
+        "mean": 8.081958005500155,
+        "p50": 2.9472321705006834,
+        "p95": 44.28568968500076,
+        "p99": 44.28568968500076,
+        "max": 44.28568968500076
+      },
+      "httpSeconds": {
+        "n": 8,
+        "min": 1.0090010120002262,
+        "mean": 8.112082347500063,
+        "p50": 2.9776865519997955,
+        "p95": 44.31774545799999,
+        "p99": 44.31774545799999,
+        "max": 44.31774545799999
+      },
+      "qtEndToEndSeconds": {
+        "n": 8,
+        "min": 1.02236558,
+        "mean": 8.1330916815,
+        "p50": 3.000462916,
+        "p95": 44.337562282,
+        "p99": 44.337562282,
+        "max": 44.337562282
+      },
+      "historicalSameSamplesProviderSeconds": {
+        "n": 8,
+        "min": 0.5500482979996377,
+        "mean": 2.594269978999705,
+        "p50": 2.338923132999753,
+        "p95": 5.637387275999572,
+        "p99": 5.637387275999572,
+        "max": 5.637387275999572
+      },
+      "businessStateProtected": 16
+    }
+  },
+  "businessProbeSeconds": {
+    "/api/calculations/summary": {
+      "n": 574,
+      "min": 0.0010404559998278273,
+      "mean": 0.0020531083536383518,
+      "p50": 0.0018559045001893537,
+      "p95": 0.003597716999138356,
+      "p99": 0.004719488999398891,
+      "max": 0.007796227999278926
+    },
+    "/health": {
+      "n": 574,
+      "min": 0.0009968859994842205,
+      "mean": 0.0020723662229967174,
+      "p50": 0.001918642000418913,
+      "p95": 0.003182698001182871,
+      "p99": 0.0041442940000706585,
+      "max": 0.005693267999959062
+    }
+  },
+  "providerLongestRequests": [
+    {
+      "id": "PIC-051",
+      "concurrency": 8,
+      "seconds": 44.28568968500076
+    },
+    {
+      "id": "PIC-076",
+      "concurrency": 4,
+      "seconds": 26.07486572000016
+    },
+    {
+      "id": "PIC-109",
+      "concurrency": 2,
+      "seconds": 14.61294432500108
+    },
+    {
+      "id": "PIC-105",
+      "concurrency": 2,
+      "seconds": 14.469733875001111
+    },
+    {
+      "id": "PIC-001",
+      "concurrency": 1,
+      "seconds": 11.82758827500038
+    }
+  ],
+  "cpuSeconds": 2.91,
+  "resourceSampleSeconds": 145.9992553159991,
+  "historicalPairs": [
+    {
+      "id": "PIC-001",
+      "category": "layout",
+      "concurrency": 1,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": true,
+      "historicalProviderSeconds": 3.173779702000047,
+      "currentProviderSeconds": 11.82758827500038,
+      "currentQtEndToEndSeconds": 11.848981566
+    },
+    {
+      "id": "PIC-048",
+      "category": "unsupported_capability",
+      "concurrency": 1,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": null,
+      "historicalProviderSeconds": 0.5393600530005642,
+      "currentProviderSeconds": 0.789860189999672,
+      "currentQtEndToEndSeconds": 0.800452783
+    },
+    {
+      "id": "PIC-012",
+      "category": "layout",
+      "concurrency": 2,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": true,
+      "historicalProviderSeconds": 2.2397328410002046,
+      "currentProviderSeconds": 10.893290895999598,
+      "currentQtEndToEndSeconds": 10.925376552
+    },
+    {
+      "id": "PIC-105",
+      "category": "ambiguous_layout",
+      "concurrency": 2,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": null,
+      "historicalProviderSeconds": 14.231039137000153,
+      "currentProviderSeconds": 14.469733875001111,
+      "currentQtEndToEndSeconds": 14.496671418
+    },
+    {
+      "id": "PIC-027",
+      "category": "layout",
+      "concurrency": 2,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": false,
+      "currentSemanticMatch": true,
+      "historicalProviderSeconds": 2.02233519299989,
+      "currentProviderSeconds": 7.1209914829996706,
+      "currentQtEndToEndSeconds": 7.145091931
+    },
+    {
+      "id": "PIC-090",
+      "category": "unknown_component",
+      "concurrency": 2,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": null,
+      "historicalProviderSeconds": 0.7114547090004635,
+      "currentProviderSeconds": 1.5616159590008465,
+      "currentQtEndToEndSeconds": 1.583957957
+    },
+    {
+      "id": "PIC-054",
+      "category": "non_layout",
+      "concurrency": 2,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": null,
+      "historicalProviderSeconds": 0.6193393829998968,
+      "currentProviderSeconds": 0.9820778819994302,
+      "currentQtEndToEndSeconds": 1.008578503
+    },
+    {
+      "id": "PIC-109",
+      "category": "ambiguous_layout",
+      "concurrency": 2,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": null,
+      "historicalProviderSeconds": 4.147331615000439,
+      "currentProviderSeconds": 14.61294432500108,
+      "currentQtEndToEndSeconds": 14.640603069
+    },
+    {
+      "id": "PIC-016",
+      "category": "layout",
+      "concurrency": 4,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": false,
+      "currentSemanticMatch": true,
+      "historicalProviderSeconds": 6.103854136999871,
+      "currentProviderSeconds": 8.1782565529993,
+      "currentQtEndToEndSeconds": 8.227969476
+    },
+    {
+      "id": "PIC-021",
+      "category": "layout",
+      "concurrency": 4,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": true,
+      "historicalProviderSeconds": 1.274444546000268,
+      "currentProviderSeconds": 2.525205628000549,
+      "currentQtEndToEndSeconds": 2.568247743
+    },
+    {
+      "id": "PIC-106",
+      "category": "ambiguous_layout",
+      "concurrency": 4,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": null,
+      "historicalProviderSeconds": 2.6143138269999326,
+      "currentProviderSeconds": 4.855547926001236,
+      "currentQtEndToEndSeconds": 4.904627072
+    },
+    {
+      "id": "PIC-041",
+      "category": "unsupported_capability",
+      "concurrency": 4,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": null,
+      "historicalProviderSeconds": 0.5040454070003761,
+      "currentProviderSeconds": 1.6382368249996944,
+      "currentQtEndToEndSeconds": 1.679229242
+    },
+    {
+      "id": "PIC-028",
+      "category": "layout",
+      "concurrency": 4,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": true,
+      "historicalProviderSeconds": 0.7471503200004008,
+      "currentProviderSeconds": 1.1878880700005539,
+      "currentQtEndToEndSeconds": 1.231695074
+    },
+    {
+      "id": "PIC-036",
+      "category": "layout",
+      "concurrency": 4,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": true,
+      "historicalProviderSeconds": 3.0797156629996607,
+      "currentProviderSeconds": 5.16985825699885,
+      "currentQtEndToEndSeconds": 5.213124
+    },
+    {
+      "id": "PIC-111",
+      "category": "ambiguous_layout",
+      "concurrency": 4,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": null,
+      "historicalProviderSeconds": 4.608818195999447,
+      "currentProviderSeconds": 9.434106016999067,
+      "currentQtEndToEndSeconds": 9.475402626
+    },
+    {
+      "id": "PIC-091",
+      "category": "unknown_component",
+      "concurrency": 4,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": null,
+      "historicalProviderSeconds": 0.9157950839999103,
+      "currentProviderSeconds": 1.5777059930005635,
+      "currentQtEndToEndSeconds": 1.618937102
+    },
+    {
+      "id": "PIC-058",
+      "category": "layout",
+      "concurrency": 4,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": true,
+      "historicalProviderSeconds": 1.0946727130003637,
+      "currentProviderSeconds": 1.3494438710004033,
+      "currentQtEndToEndSeconds": 1.385403348
+    },
+    {
+      "id": "PIC-067",
+      "category": "layout",
+      "concurrency": 4,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": true,
+      "historicalProviderSeconds": 3.095890755000255,
+      "currentProviderSeconds": 2.827144850998593,
+      "currentQtEndToEndSeconds": 2.858633601
+    },
+    {
+      "id": "PIC-129",
+      "category": "non_layout",
+      "concurrency": 4,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": null,
+      "historicalProviderSeconds": 0.5576798800002507,
+      "currentProviderSeconds": 0.8521924099986791,
+      "currentQtEndToEndSeconds": 0.880495289
+    },
+    {
+      "id": "PIC-049",
+      "category": "unsupported_capability",
+      "concurrency": 4,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": null,
+      "historicalProviderSeconds": 1.7940613339997071,
+      "currentProviderSeconds": 2.335481350999544,
+      "currentQtEndToEndSeconds": 2.363043044
+    },
+    {
+      "id": "PIC-076",
+      "category": "layout",
+      "concurrency": 4,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": true,
+      "historicalProviderSeconds": 19.2768958759998,
+      "currentProviderSeconds": 26.07486572000016,
+      "currentQtEndToEndSeconds": 26.109692393
+    },
+    {
+      "id": "PIC-080",
+      "category": "layout",
+      "concurrency": 4,
+      "historicalOraclePassed": false,
+      "currentOraclePassed": false,
+      "currentSemanticMatch": true,
+      "historicalProviderSeconds": 2.450346262000494,
+      "currentProviderSeconds": 11.39251296799921,
+      "currentQtEndToEndSeconds": 11.435753006
+    },
+    {
+      "id": "PIC-123",
+      "category": "ambiguous_layout",
+      "concurrency": 4,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": null,
+      "historicalProviderSeconds": 3.4230714449995503,
+      "currentProviderSeconds": 7.669037503001164,
+      "currentQtEndToEndSeconds": 7.7068778
+    },
+    {
+      "id": "PIC-100",
+      "category": "unknown_component",
+      "concurrency": 4,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": null,
+      "historicalProviderSeconds": 1.5704387029991267,
+      "currentProviderSeconds": 1.8463806969994039,
+      "currentQtEndToEndSeconds": 1.875822795
+    },
+    {
+      "id": "PIC-029",
+      "category": "layout",
+      "concurrency": 8,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": true,
+      "historicalProviderSeconds": 1.8267212379996636,
+      "currentProviderSeconds": 4.3659715710000455,
+      "currentQtEndToEndSeconds": 4.418265644
+    },
+    {
+      "id": "PIC-079",
+      "category": "layout",
+      "concurrency": 8,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": true,
+      "historicalProviderSeconds": 3.9342337259995475,
+      "currentProviderSeconds": 2.777486401000715,
+      "currentQtEndToEndSeconds": 2.83037369
+    },
+    {
+      "id": "PIC-052",
+      "category": "unsupported_capability",
+      "concurrency": 8,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": null,
+      "historicalProviderSeconds": 0.5500482979996377,
+      "currentProviderSeconds": 1.3023163689995272,
+      "currentQtEndToEndSeconds": 1.356287808
+    },
+    {
+      "id": "PIC-022",
+      "category": "layout",
+      "concurrency": 8,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": true,
+      "historicalProviderSeconds": 1.8140717329997642,
+      "currentProviderSeconds": 2.60317824699996,
+      "currentQtEndToEndSeconds": 2.647981757
+    },
+    {
+      "id": "PIC-051",
+      "category": "layout",
+      "concurrency": 8,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": true,
+      "historicalProviderSeconds": 5.637387275999572,
+      "currentProviderSeconds": 44.28568968500076,
+      "currentQtEndToEndSeconds": 44.337562282
+    },
+    {
+      "id": "PIC-124",
+      "category": "ambiguous_layout",
+      "concurrency": 8,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": null,
+      "historicalProviderSeconds": 3.488614163999955,
+      "currentProviderSeconds": 5.227188425998975,
+      "currentQtEndToEndSeconds": 5.281344549
+    },
+    {
+      "id": "PIC-050",
+      "category": "unsupported_capability",
+      "concurrency": 8,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": null,
+      "historicalProviderSeconds": 0.651958368999658,
+      "currentProviderSeconds": 0.976855405000606,
+      "currentQtEndToEndSeconds": 1.02236558
+    },
+    {
+      "id": "PIC-068",
+      "category": "layout",
+      "concurrency": 8,
+      "historicalOraclePassed": true,
+      "currentOraclePassed": true,
+      "currentSemanticMatch": true,
+      "historicalProviderSeconds": 2.851125027999842,
+      "currentProviderSeconds": 3.116977940000652,
+      "currentQtEndToEndSeconds": 3.170552142
+    }
+  ]
+}

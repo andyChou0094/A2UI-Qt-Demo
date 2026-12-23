@@ -14,6 +14,8 @@
 | [首轮真实评测](../provider-intent-coverage-v1-real-results.json) | 相同语料的独立对照基线 |
 | [统一合同语料](../../shared/evaluation/composition-regressions-v2.json) | 24 条离线合同与故障回归 |
 | [组件市场归档复验](../../artifacts/component-market/archive-recheck-20261223/) | 2026-12-23 受控离线与历史回包重放报告、模块装配及市场/编辑截图证据 |
+| [编排并发模拟](composition-concurrency/) | S0、A1、A0 原始请求、回包与资源探针；单独的故障与恢复证据 |
+| [真实 Provider 多工作台并发闭环](composition-concurrency/real-live-20261223/) | 40 条实际 Qt 请求、32 次真实模型调用、8 条过载；合法率、提交率、时延、资源和历史配对 |
 
 运行统计、判分口径及剩余问题见[验证与评测报告](../verification-and-evaluation.md)。
 

@@ -1,6 +1,7 @@
 """Run and record the seven real-provider natural-language acceptance scenarios."""
 
 import argparse
+import asyncio
 import json
 import os
 import re
@@ -20,7 +21,7 @@ if str(ROOT) not in sys.path:
 
 from backend.agent_service.layout_plan import CompositionError, SurfaceCompiler, parse_layout_plan
 from backend.agent_service.llm_adapter import (
-    ChatCompletionsLlmAdapter,
+    ChatCompletionsLlmAdapter, ProviderObservation,
     config_from_environment,
     validate_composition_envelope,
 )
@@ -232,6 +233,10 @@ def write_report_safely(report, output_path, current_key, state_home=None):
 
 
 def run(output_path):
+    return asyncio.run(_run(output_path))
+
+
+async def _run(output_path):
     config = validate_acceptance_config(config_from_environment())
     adapter = ChatCompletionsLlmAdapter(config)
     catalog = json.loads((ROOT / "shared/fixtures/legacy-widget-profile/component-catalog.json").read_text(encoding="utf-8"))
@@ -239,62 +244,64 @@ def run(output_path):
     policy = load_capability_policy()
     results = []
 
-    for scenario in SCENARIOS:
-        current = load_surface(scenario["fixture"])
-        plan = None
-        envelope = None
-        surface = None
-        error_code = None
-        diagnostics = []
-        raw_content = None
-        try:
-            envelope = adapter.generate_layout_plan(
-                scenario["prompt"],
-                current,
-                catalog,
-            )
-            raw_content = adapter.last_response_content
-            checked = validate_composition_envelope(envelope, policy)
-            if checked["decision"] == "reject":
-                if checked["intentKind"] == "unknown_component":
-                    error_code = "unknown_component"
-                elif checked["intentKind"] == "non_layout":
-                    error_code = "non_layout_request"
+    async with adapter:
+        for scenario in SCENARIOS:
+            current = load_surface(scenario["fixture"])
+            plan = None
+            envelope = None
+            surface = None
+            error_code = None
+            diagnostics = []
+            raw_content = None
+            observation = ProviderObservation()
+            try:
+                envelope = await adapter.generate_layout_plan(
+                    scenario["prompt"],
+                    current,
+                    catalog, observation=observation,
+                )
+                raw_content = observation.response_content
+                checked = validate_composition_envelope(envelope, policy)
+                if checked["decision"] == "reject":
+                    if checked["intentKind"] == "unknown_component":
+                        error_code = "unknown_component"
+                    elif checked["intentKind"] == "non_layout":
+                        error_code = "non_layout_request"
+                    else:
+                        disabled = {item for item in checked["capabilities"] if not policy.enabled(item)}
+                        error_code = "unsupported_layout" if disabled == {
+                            "layout.grid-dock-splitter-wrap-overlay-responsive"
+                        } else "unsupported_capability"
+                    diagnostics = ["rejected by unified intent contract"]
                 else:
-                    disabled = {item for item in checked["capabilities"] if not policy.enabled(item)}
-                    error_code = "unsupported_layout" if disabled == {
-                        "layout.grid-dock-splitter-wrap-overlay-responsive"
-                    } else "unsupported_capability"
-                diagnostics = ["rejected by unified intent contract"]
-            else:
-                plan = parse_layout_plan(checked["plan"])
-                surface = compiler.compile(plan, current)
-        except CompositionError as error:
-            raw_content = adapter.last_response_content
-            error_code = error.code
-            diagnostics = error.diagnostics
+                    plan = parse_layout_plan(checked["plan"])
+                    surface = compiler.compile(plan, current)
+            except CompositionError as error:
+                raw_content = observation.response_content
+                error_code = error.code
+                diagnostics = error.diagnostics
 
-        checks, before, after, new_ids = evaluate(
-            scenario, current, surface, error_code
-        )
-        results.append({
-            "name": scenario["name"],
-            "prompt": scenario["prompt"],
-            "currentFixture": scenario["fixture"],
-            "expected": scenario["expected"],
-            "passed": all(checks),
-            "checks": checks,
-            "rawLayoutPlan": raw_content,
-            "envelope": envelope,
-            "layoutPlan": plan,
-            "compiledSurface": surface,
-            "actualStructure": structure(surface) if surface else None,
-            "stableBusinessIdsBefore": before,
-            "stableBusinessIdsAfter": after,
-            "newBusinessIds": new_ids,
-            "errorCode": error_code,
-            "diagnostics": diagnostics,
-        })
+            checks, before, after, new_ids = evaluate(
+                scenario, current, surface, error_code
+            )
+            results.append({
+                "name": scenario["name"],
+                "prompt": scenario["prompt"],
+                "currentFixture": scenario["fixture"],
+                "expected": scenario["expected"],
+                "passed": all(checks),
+                "checks": checks,
+                "rawLayoutPlan": raw_content,
+                "envelope": envelope,
+                "layoutPlan": plan,
+                "compiledSurface": surface,
+                "actualStructure": structure(surface) if surface else None,
+                "stableBusinessIdsBefore": before,
+                "stableBusinessIdsAfter": after,
+                "newBusinessIds": new_ids,
+                "errorCode": error_code,
+                "diagnostics": diagnostics,
+            })
 
     report = {
         "runAt": datetime.now(timezone.utc).isoformat(),

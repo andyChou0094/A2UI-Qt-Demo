@@ -1,6 +1,6 @@
 # Ubuntu 运行细节
 
-更新日期：2026-12-21
+更新日期：2026-12-23
 
 首次运行见[启动指南](getting-started.md)。本文说明配置、环境和维护边界。
 
@@ -17,10 +17,11 @@
 | `A2UI_LLM_ENDPOINT` | `https://api.deepseek.com/chat/completions` |
 | `A2UI_LLM_MODEL` | `deepseek-flash` |
 | `A2UI_LLM_API_KEY` | 私有 Key |
-| `A2UI_LLM_TIMEOUT_SECONDS` | Provider 默认 90 秒 |
+| `A2UI_LLM_TIMEOUT_SECONDS` | Provider 网络总期限默认 90 秒 |
 | `A2UI_COMPOSITION_TIMEOUT_MS` | Qt 编排默认 120000 毫秒，应大于 Provider 时间换算值 |
+| `A2UI_COMPOSITION_MAX_IN_FLIGHT` | 进程环境专用正整数，默认 4；同时执行的编排容量和连接池上限 |
 
-配置优先级为进程环境（`A2UI_LLM_API_KEY` 优先于兼容的 `deepseek_api`）、私有文件（可用 `A2UI_PROVIDER_CONFIG` 指定）、[示例非敏感参数](../config/provider.local.env.example)。Backend、启动脚本和验收 runner 复用同一配置。私有文件须为普通文件且权限足够严格，Key 仅进后端或验收进程的请求鉴权。
+配置优先级为进程环境（`A2UI_LLM_API_KEY` 优先于兼容的 `deepseek_api`）、私有文件（可用 `A2UI_PROVIDER_CONFIG` 指定）、[示例非敏感参数](../config/provider.local.env.example)。Backend、启动脚本和验收 runner 复用同一配置。私有文件须为普通文件且权限足够严格，Key 仅进后端或验收进程的请求鉴权。编排容量独立于 Provider 私有文件，通过进程环境设置。例如 `A2UI_COMPOSITION_MAX_IN_FLIGHT=4 scripts/start_ubuntu_demo.sh`。默认 4 已通过本地模拟及真实 Provider 并发闭环验证；扩容前依据供应商额度与同语料压测结果决定参数，详见[容量建议](verification-and-evaluation.md#综合收益当前瓶颈与容量建议)。容量占满的工作台可稍后重试；Qt 断开后，服务端在取消或总期限内清理资源。
 
 ## XDG 缓存、业务数据和进程
 

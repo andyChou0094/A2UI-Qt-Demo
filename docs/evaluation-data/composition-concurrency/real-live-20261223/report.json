@@ -1,0 +1,5619 @@
+{
+  "mode": "real-provider-live-qt",
+  "realProviderRequests": 32,
+  "providerAttemptBudget": 32,
+  "peakLocalProviderCalls": 4,
+  "budgetBlocked": 0,
+  "qtProcessExitCode": 0,
+  "overall": {
+    "arrivals": 40,
+    "modelAdmissions": 32,
+    "overloaded": 8,
+    "terminalQt": 40,
+    "statusCounts": {
+      "200": 22,
+      "422": 10,
+      "429": 8
+    },
+    "modelPlanValid": {
+      "numerator": 22,
+      "denominator": 22,
+      "rate": 1.0
+    },
+    "surfaceValid": {
+      "numerator": 22,
+      "denominator": 22,
+      "rate": 1.0
+    },
+    "renderSuccessGivenValidSurface": {
+      "numerator": 22,
+      "denominator": 22,
+      "rate": 1.0
+    },
+    "renderSuccessGivenAllowedAdmission": {
+      "numerator": 22,
+      "denominator": 22,
+      "rate": 1.0
+    },
+    "oraclePassed": {
+      "numerator": 29,
+      "denominator": 32,
+      "rate": 0.90625
+    },
+    "correctRejection": {
+      "numerator": 10,
+      "denominator": 10,
+      "rate": 1.0
+    },
+    "stateProtected": {
+      "numerator": 40,
+      "denominator": 40,
+      "rate": 1.0
+    },
+    "overloadZeroCalls": {
+      "numerator": 8,
+      "denominator": 8,
+      "rate": 1.0
+    },
+    "errorCodes": {
+      "unsupported_capability": 3,
+      "unknown_component": 3,
+      "non_layout_request": 2,
+      "unsupported_layout": 2,
+      "composition_overloaded": 8
+    },
+    "latencySeconds": {
+      "provider": {
+        "count": 32,
+        "p50": 2.9720613954996224,
+        "p95": 26.07486572000016,
+        "max": 44.28568968500076
+      },
+      "httpAccepted": {
+        "count": 32,
+        "p50": 2.995582592999199,
+        "p95": 26.0897842710001,
+        "max": 44.31774545799999
+      },
+      "qtEndToEndAccepted": {
+        "count": 32,
+        "p50": 3.0145928715,
+        "p95": 26.109692393,
+        "max": 44.337562282
+      },
+      "qtEndToEndApplied": {
+        "count": 22,
+        "p50": 6.21321824,
+        "p95": 26.109692393,
+        "max": 44.337562282
+      },
+      "overloadQt": {
+        "count": 8,
+        "p50": 0.0515631145,
+        "p95": 0.058059044,
+        "max": 0.058059044
+      },
+      "renderer": {
+        "count": 22,
+        "p50": 0.005,
+        "p95": 0.007,
+        "max": 0.008
+      },
+      "parser": {
+        "count": 22,
+        "p50": 6.534649946843274e-05,
+        "p95": 0.00010721599937824067,
+        "max": 0.0001474170003348263
+      },
+      "compiler": {
+        "count": 22,
+        "p50": 7.566549902549013e-05,
+        "p95": 0.00014348100012284704,
+        "max": 0.00026337700001022313
+      }
+    }
+  },
+  "byConcurrency": {
+    "1": {
+      "arrivals": 2,
+      "modelAdmissions": 2,
+      "overloaded": 0,
+      "terminalQt": 2,
+      "statusCounts": {
+        "200": 1,
+        "422": 1
+      },
+      "modelPlanValid": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "surfaceValid": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "renderSuccessGivenValidSurface": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "renderSuccessGivenAllowedAdmission": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "oraclePassed": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "correctRejection": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "stateProtected": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "overloadZeroCalls": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "errorCodes": {
+        "unsupported_capability": 1
+      },
+      "latencySeconds": {
+        "provider": {
+          "count": 2,
+          "p50": 6.308724232500026,
+          "p95": 11.82758827500038,
+          "max": 11.82758827500038
+        },
+        "httpAccepted": {
+          "count": 2,
+          "p50": 6.313020304500242,
+          "p95": 11.832715532000293,
+          "max": 11.832715532000293
+        },
+        "qtEndToEndAccepted": {
+          "count": 2,
+          "p50": 6.324717174500001,
+          "p95": 11.848981566,
+          "max": 11.848981566
+        },
+        "qtEndToEndApplied": {
+          "count": 1,
+          "p50": 11.848981566,
+          "p95": 11.848981566,
+          "max": 11.848981566
+        },
+        "overloadQt": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "renderer": {
+          "count": 1,
+          "p50": 0.004,
+          "p95": 0.004,
+          "max": 0.004
+        },
+        "parser": {
+          "count": 1,
+          "p50": 0.00010721599937824067,
+          "p95": 0.00010721599937824067,
+          "max": 0.00010721599937824067
+        },
+        "compiler": {
+          "count": 1,
+          "p50": 7.630099935340695e-05,
+          "p95": 7.630099935340695e-05,
+          "max": 7.630099935340695e-05
+        }
+      }
+    },
+    "2": {
+      "arrivals": 6,
+      "modelAdmissions": 6,
+      "overloaded": 0,
+      "terminalQt": 6,
+      "statusCounts": {
+        "200": 4,
+        "422": 2
+      },
+      "modelPlanValid": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1.0
+      },
+      "surfaceValid": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1.0
+      },
+      "renderSuccessGivenValidSurface": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1.0
+      },
+      "renderSuccessGivenAllowedAdmission": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1.0
+      },
+      "oraclePassed": {
+        "numerator": 5,
+        "denominator": 6,
+        "rate": 0.8333333333333334
+      },
+      "correctRejection": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "stateProtected": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1.0
+      },
+      "overloadZeroCalls": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "errorCodes": {
+        "unknown_component": 1,
+        "non_layout_request": 1
+      },
+      "latencySeconds": {
+        "provider": {
+          "count": 6,
+          "p50": 9.007141189499634,
+          "p95": 14.61294432500108,
+          "max": 14.61294432500108
+        },
+        "httpAccepted": {
+          "count": 6,
+          "p50": 9.015896287500254,
+          "p95": 14.625146243000927,
+          "max": 14.625146243000927
+        },
+        "qtEndToEndAccepted": {
+          "count": 6,
+          "p50": 9.0352342415,
+          "p95": 14.640603069,
+          "max": 14.640603069
+        },
+        "qtEndToEndApplied": {
+          "count": 4,
+          "p50": 12.711023985,
+          "p95": 14.640603069,
+          "max": 14.640603069
+        },
+        "overloadQt": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "renderer": {
+          "count": 4,
+          "p50": 0.006,
+          "p95": 0.007,
+          "max": 0.007
+        },
+        "parser": {
+          "count": 4,
+          "p50": 8.860000070853857e-05,
+          "p95": 0.0001474170003348263,
+          "max": 0.0001474170003348263
+        },
+        "compiler": {
+          "count": 4,
+          "p50": 0.00010859249960049056,
+          "p95": 0.00013894299991079606,
+          "max": 0.00013894299991079606
+        }
+      }
+    },
+    "4": {
+      "arrivals": 16,
+      "modelAdmissions": 16,
+      "overloaded": 0,
+      "terminalQt": 16,
+      "statusCounts": {
+        "200": 11,
+        "422": 5
+      },
+      "modelPlanValid": {
+        "numerator": 11,
+        "denominator": 11,
+        "rate": 1.0
+      },
+      "surfaceValid": {
+        "numerator": 11,
+        "denominator": 11,
+        "rate": 1.0
+      },
+      "renderSuccessGivenValidSurface": {
+        "numerator": 11,
+        "denominator": 11,
+        "rate": 1.0
+      },
+      "renderSuccessGivenAllowedAdmission": {
+        "numerator": 11,
+        "denominator": 11,
+        "rate": 1.0
+      },
+      "oraclePassed": {
+        "numerator": 14,
+        "denominator": 16,
+        "rate": 0.875
+      },
+      "correctRejection": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1.0
+      },
+      "stateProtected": {
+        "numerator": 16,
+        "denominator": 16,
+        "rate": 1.0
+      },
+      "overloadZeroCalls": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "errorCodes": {
+        "unsupported_layout": 1,
+        "unknown_component": 2,
+        "non_layout_request": 1,
+        "unsupported_capability": 1
+      },
+      "latencySeconds": {
+        "provider": {
+          "count": 16,
+          "p50": 2.676175239499571,
+          "p95": 26.07486572000016,
+          "max": 26.07486572000016
+        },
+        "httpAccepted": {
+          "count": 16,
+          "p50": 2.694949920999534,
+          "p95": 26.0897842710001,
+          "max": 26.0897842710001
+        },
+        "qtEndToEndAccepted": {
+          "count": 16,
+          "p50": 2.713440672,
+          "p95": 26.109692393,
+          "max": 26.109692393
+        },
+        "qtEndToEndApplied": {
+          "count": 11,
+          "p50": 5.213124,
+          "p95": 26.109692393,
+          "max": 26.109692393
+        },
+        "overloadQt": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "renderer": {
+          "count": 11,
+          "p50": 0.005,
+          "p95": 0.008,
+          "max": 0.008
+        },
+        "parser": {
+          "count": 11,
+          "p50": 6.500099880213384e-05,
+          "p95": 8.186899867723696e-05,
+          "max": 8.186899867723696e-05
+        },
+        "compiler": {
+          "count": 11,
+          "p50": 7.502999869757332e-05,
+          "p95": 0.00026337700001022313,
+          "max": 0.00026337700001022313
+        }
+      }
+    },
+    "8": {
+      "arrivals": 16,
+      "modelAdmissions": 8,
+      "overloaded": 8,
+      "terminalQt": 16,
+      "statusCounts": {
+        "200": 6,
+        "429": 8,
+        "422": 2
+      },
+      "modelPlanValid": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1.0
+      },
+      "surfaceValid": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1.0
+      },
+      "renderSuccessGivenValidSurface": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1.0
+      },
+      "renderSuccessGivenAllowedAdmission": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1.0
+      },
+      "oraclePassed": {
+        "numerator": 8,
+        "denominator": 8,
+        "rate": 1.0
+      },
+      "correctRejection": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "stateProtected": {
+        "numerator": 16,
+        "denominator": 16,
+        "rate": 1.0
+      },
+      "overloadZeroCalls": {
+        "numerator": 8,
+        "denominator": 8,
+        "rate": 1.0
+      },
+      "errorCodes": {
+        "composition_overloaded": 8,
+        "unsupported_capability": 1,
+        "unsupported_layout": 1
+      },
+      "latencySeconds": {
+        "provider": {
+          "count": 8,
+          "p50": 2.9472321705006834,
+          "p95": 44.28568968500076,
+          "max": 44.28568968500076
+        },
+        "httpAccepted": {
+          "count": 8,
+          "p50": 2.9776865519997955,
+          "p95": 44.31774545799999,
+          "max": 44.31774545799999
+        },
+        "qtEndToEndAccepted": {
+          "count": 8,
+          "p50": 3.000462916,
+          "p95": 44.337562282,
+          "max": 44.337562282
+        },
+        "qtEndToEndApplied": {
+          "count": 6,
+          "p50": 3.794408893,
+          "p95": 44.337562282,
+          "max": 44.337562282
+        },
+        "overloadQt": {
+          "count": 8,
+          "p50": 0.0515631145,
+          "p95": 0.058059044,
+          "max": 0.058059044
+        },
+        "renderer": {
+          "count": 6,
+          "p50": 0.004,
+          "p95": 0.006,
+          "max": 0.006
+        },
+        "parser": {
+          "count": 6,
+          "p50": 5.401250018621795e-05,
+          "p95": 7.556200034741778e-05,
+          "max": 7.556200034741778e-05
+        },
+        "compiler": {
+          "count": 6,
+          "p50": 5.8677000197349116e-05,
+          "p95": 8.311700003105216e-05,
+          "max": 8.311700003105216e-05
+        }
+      }
+    }
+  },
+  "byWave": [
+    {
+      "id": "wave-01",
+      "concurrency": 1,
+      "arrivals": 1,
+      "modelAdmissions": 1,
+      "overloaded": 0,
+      "terminalQt": 1,
+      "statusCounts": {
+        "200": 1
+      },
+      "modelPlanValid": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "surfaceValid": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "renderSuccessGivenValidSurface": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "renderSuccessGivenAllowedAdmission": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "oraclePassed": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "correctRejection": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "stateProtected": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "overloadZeroCalls": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "errorCodes": {},
+      "latencySeconds": {
+        "provider": {
+          "count": 1,
+          "p50": 11.82758827500038,
+          "p95": 11.82758827500038,
+          "max": 11.82758827500038
+        },
+        "httpAccepted": {
+          "count": 1,
+          "p50": 11.832715532000293,
+          "p95": 11.832715532000293,
+          "max": 11.832715532000293
+        },
+        "qtEndToEndAccepted": {
+          "count": 1,
+          "p50": 11.848981566,
+          "p95": 11.848981566,
+          "max": 11.848981566
+        },
+        "qtEndToEndApplied": {
+          "count": 1,
+          "p50": 11.848981566,
+          "p95": 11.848981566,
+          "max": 11.848981566
+        },
+        "overloadQt": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "renderer": {
+          "count": 1,
+          "p50": 0.004,
+          "p95": 0.004,
+          "max": 0.004
+        },
+        "parser": {
+          "count": 1,
+          "p50": 0.00010721599937824067,
+          "p95": 0.00010721599937824067,
+          "max": 0.00010721599937824067
+        },
+        "compiler": {
+          "count": 1,
+          "p50": 7.630099935340695e-05,
+          "p95": 7.630099935340695e-05,
+          "max": 7.630099935340695e-05
+        }
+      },
+      "waveSeconds": 11.893372145,
+      "admittedThroughputPerSecond": 0.08408044310800467
+    },
+    {
+      "id": "wave-02",
+      "concurrency": 1,
+      "arrivals": 1,
+      "modelAdmissions": 1,
+      "overloaded": 0,
+      "terminalQt": 1,
+      "statusCounts": {
+        "422": 1
+      },
+      "modelPlanValid": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "surfaceValid": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "renderSuccessGivenValidSurface": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "renderSuccessGivenAllowedAdmission": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "oraclePassed": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "correctRejection": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "stateProtected": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "overloadZeroCalls": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "errorCodes": {
+        "unsupported_capability": 1
+      },
+      "latencySeconds": {
+        "provider": {
+          "count": 1,
+          "p50": 0.789860189999672,
+          "p95": 0.789860189999672,
+          "max": 0.789860189999672
+        },
+        "httpAccepted": {
+          "count": 1,
+          "p50": 0.7933250770001905,
+          "p95": 0.7933250770001905,
+          "max": 0.7933250770001905
+        },
+        "qtEndToEndAccepted": {
+          "count": 1,
+          "p50": 0.800452783,
+          "p95": 0.800452783,
+          "max": 0.800452783
+        },
+        "qtEndToEndApplied": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "overloadQt": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "renderer": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "parser": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "compiler": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        }
+      },
+      "waveSeconds": 0.819347879,
+      "admittedThroughputPerSecond": 1.2204828078892238
+    },
+    {
+      "id": "wave-03",
+      "concurrency": 2,
+      "arrivals": 2,
+      "modelAdmissions": 2,
+      "overloaded": 0,
+      "terminalQt": 2,
+      "statusCounts": {
+        "200": 2
+      },
+      "modelPlanValid": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "surfaceValid": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "renderSuccessGivenValidSurface": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "renderSuccessGivenAllowedAdmission": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "oraclePassed": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "correctRejection": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "stateProtected": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "overloadZeroCalls": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "errorCodes": {},
+      "latencySeconds": {
+        "provider": {
+          "count": 2,
+          "p50": 12.681512385500355,
+          "p95": 14.469733875001111,
+          "max": 14.469733875001111
+        },
+        "httpAccepted": {
+          "count": 2,
+          "p50": 12.690135090500917,
+          "p95": 14.47865619500044,
+          "max": 14.47865619500044
+        },
+        "qtEndToEndAccepted": {
+          "count": 2,
+          "p50": 12.711023985,
+          "p95": 14.496671418,
+          "max": 14.496671418
+        },
+        "qtEndToEndApplied": {
+          "count": 2,
+          "p50": 12.711023985,
+          "p95": 14.496671418,
+          "max": 14.496671418
+        },
+        "overloadQt": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "renderer": {
+          "count": 2,
+          "p50": 0.006500000000000001,
+          "p95": 0.007,
+          "max": 0.007
+        },
+        "parser": {
+          "count": 2,
+          "p50": 8.860000070853857e-05,
+          "p95": 9.600500015949365e-05,
+          "max": 9.600500015949365e-05
+        },
+        "compiler": {
+          "count": 2,
+          "p50": 0.00010859249960049056,
+          "p95": 0.00010905599992838688,
+          "max": 0.00010905599992838688
+        }
+      },
+      "waveSeconds": 14.539089658,
+      "admittedThroughputPerSecond": 0.13756019441695364
+    },
+    {
+      "id": "wave-04",
+      "concurrency": 2,
+      "arrivals": 2,
+      "modelAdmissions": 2,
+      "overloaded": 0,
+      "terminalQt": 2,
+      "statusCounts": {
+        "200": 1,
+        "422": 1
+      },
+      "modelPlanValid": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "surfaceValid": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "renderSuccessGivenValidSurface": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "renderSuccessGivenAllowedAdmission": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "oraclePassed": {
+        "numerator": 1,
+        "denominator": 2,
+        "rate": 0.5
+      },
+      "correctRejection": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "stateProtected": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "overloadZeroCalls": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "errorCodes": {
+        "unknown_component": 1
+      },
+      "latencySeconds": {
+        "provider": {
+          "count": 2,
+          "p50": 4.3413037210002585,
+          "p95": 7.1209914829996706,
+          "max": 7.1209914829996706
+        },
+        "httpAccepted": {
+          "count": 2,
+          "p50": 4.3501905900002384,
+          "p95": 7.130178588999115,
+          "max": 7.130178588999115
+        },
+        "qtEndToEndAccepted": {
+          "count": 2,
+          "p50": 4.364524943999999,
+          "p95": 7.145091931,
+          "max": 7.145091931
+        },
+        "qtEndToEndApplied": {
+          "count": 1,
+          "p50": 7.145091931,
+          "p95": 7.145091931,
+          "max": 7.145091931
+        },
+        "overloadQt": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "renderer": {
+          "count": 1,
+          "p50": 0.006,
+          "p95": 0.006,
+          "max": 0.006
+        },
+        "parser": {
+          "count": 1,
+          "p50": 7.376000030490104e-05,
+          "p95": 7.376000030490104e-05,
+          "max": 7.376000030490104e-05
+        },
+        "compiler": {
+          "count": 1,
+          "p50": 0.00013894299991079606,
+          "p95": 0.00013894299991079606,
+          "max": 0.00013894299991079606
+        }
+      },
+      "waveSeconds": 7.166568035,
+      "admittedThroughputPerSecond": 0.27907360820861865
+    },
+    {
+      "id": "wave-05",
+      "concurrency": 2,
+      "arrivals": 2,
+      "modelAdmissions": 2,
+      "overloaded": 0,
+      "terminalQt": 2,
+      "statusCounts": {
+        "422": 1,
+        "200": 1
+      },
+      "modelPlanValid": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "surfaceValid": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "renderSuccessGivenValidSurface": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "renderSuccessGivenAllowedAdmission": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "oraclePassed": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "correctRejection": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "stateProtected": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "overloadZeroCalls": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "errorCodes": {
+        "non_layout_request": 1
+      },
+      "latencySeconds": {
+        "provider": {
+          "count": 2,
+          "p50": 7.797511103500256,
+          "p95": 14.61294432500108,
+          "max": 14.61294432500108
+        },
+        "httpAccepted": {
+          "count": 2,
+          "p50": 7.808797146500183,
+          "p95": 14.625146243000927,
+          "max": 14.625146243000927
+        },
+        "qtEndToEndAccepted": {
+          "count": 2,
+          "p50": 7.824590786000001,
+          "p95": 14.640603069,
+          "max": 14.640603069
+        },
+        "qtEndToEndApplied": {
+          "count": 1,
+          "p50": 14.640603069,
+          "p95": 14.640603069,
+          "max": 14.640603069
+        },
+        "overloadQt": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "renderer": {
+          "count": 1,
+          "p50": 0.006,
+          "p95": 0.006,
+          "max": 0.006
+        },
+        "parser": {
+          "count": 1,
+          "p50": 0.0001474170003348263,
+          "p95": 0.0001474170003348263,
+          "max": 0.0001474170003348263
+        },
+        "compiler": {
+          "count": 1,
+          "p50": 9.298599979956634e-05,
+          "p95": 9.298599979956634e-05,
+          "max": 9.298599979956634e-05
+        }
+      },
+      "waveSeconds": 14.649689301,
+      "admittedThroughputPerSecond": 0.13652166669933938
+    },
+    {
+      "id": "wave-06",
+      "concurrency": 4,
+      "arrivals": 4,
+      "modelAdmissions": 4,
+      "overloaded": 0,
+      "terminalQt": 4,
+      "statusCounts": {
+        "200": 3,
+        "422": 1
+      },
+      "modelPlanValid": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "surfaceValid": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "renderSuccessGivenValidSurface": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "renderSuccessGivenAllowedAdmission": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "oraclePassed": {
+        "numerator": 3,
+        "denominator": 4,
+        "rate": 0.75
+      },
+      "correctRejection": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "stateProtected": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1.0
+      },
+      "overloadZeroCalls": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "errorCodes": {
+        "unsupported_layout": 1
+      },
+      "latencySeconds": {
+        "provider": {
+          "count": 4,
+          "p50": 3.6903767770008926,
+          "p95": 8.1782565529993,
+          "max": 8.1782565529993
+        },
+        "httpAccepted": {
+          "count": 4,
+          "p50": 3.7127983529999256,
+          "p95": 8.200556309000604,
+          "max": 8.200556309000604
+        },
+        "qtEndToEndAccepted": {
+          "count": 4,
+          "p50": 3.7364374075000004,
+          "p95": 8.227969476,
+          "max": 8.227969476
+        },
+        "qtEndToEndApplied": {
+          "count": 3,
+          "p50": 4.904627072,
+          "p95": 8.227969476,
+          "max": 8.227969476
+        },
+        "overloadQt": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "renderer": {
+          "count": 3,
+          "p50": 0.006,
+          "p95": 0.006,
+          "max": 0.006
+        },
+        "parser": {
+          "count": 3,
+          "p50": 6.500099880213384e-05,
+          "p95": 8.186899867723696e-05,
+          "max": 8.186899867723696e-05
+        },
+        "compiler": {
+          "count": 3,
+          "p50": 6.754399873898365e-05,
+          "p95": 0.00026337700001022313,
+          "max": 0.00026337700001022313
+        }
+      },
+      "waveSeconds": 8.24857565,
+      "admittedThroughputPerSecond": 0.4849322076593915
+    },
+    {
+      "id": "wave-07",
+      "concurrency": 4,
+      "arrivals": 4,
+      "modelAdmissions": 4,
+      "overloaded": 0,
+      "terminalQt": 4,
+      "statusCounts": {
+        "200": 3,
+        "422": 1
+      },
+      "modelPlanValid": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "surfaceValid": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "renderSuccessGivenValidSurface": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "renderSuccessGivenAllowedAdmission": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "oraclePassed": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1.0
+      },
+      "correctRejection": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "stateProtected": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1.0
+      },
+      "overloadZeroCalls": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "errorCodes": {
+        "unknown_component": 1
+      },
+      "latencySeconds": {
+        "provider": {
+          "count": 4,
+          "p50": 3.373782124999707,
+          "p95": 9.434106016999067,
+          "max": 9.434106016999067
+        },
+        "httpAccepted": {
+          "count": 4,
+          "p50": 3.3953322729994397,
+          "p95": 9.455730970999866,
+          "max": 9.455730970999866
+        },
+        "qtEndToEndAccepted": {
+          "count": 4,
+          "p50": 3.416030551,
+          "p95": 9.475402626,
+          "max": 9.475402626
+        },
+        "qtEndToEndApplied": {
+          "count": 3,
+          "p50": 5.213124,
+          "p95": 9.475402626,
+          "max": 9.475402626
+        },
+        "overloadQt": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "renderer": {
+          "count": 3,
+          "p50": 0.004,
+          "p95": 0.005,
+          "max": 0.005
+        },
+        "parser": {
+          "count": 3,
+          "p50": 5.5792999773984775e-05,
+          "p95": 7.913899935374502e-05,
+          "max": 7.913899935374502e-05
+        },
+        "compiler": {
+          "count": 3,
+          "p50": 7.502999869757332e-05,
+          "p95": 0.00013345199840841815,
+          "max": 0.00013345199840841815
+        }
+      },
+      "waveSeconds": 9.523758018,
+      "admittedThroughputPerSecond": 0.42000227141848406
+    },
+    {
+      "id": "wave-08",
+      "concurrency": 4,
+      "arrivals": 4,
+      "modelAdmissions": 4,
+      "overloaded": 0,
+      "terminalQt": 4,
+      "statusCounts": {
+        "200": 2,
+        "422": 2
+      },
+      "modelPlanValid": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "surfaceValid": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "renderSuccessGivenValidSurface": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "renderSuccessGivenAllowedAdmission": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "oraclePassed": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1.0
+      },
+      "correctRejection": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "stateProtected": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1.0
+      },
+      "overloadZeroCalls": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "errorCodes": {
+        "non_layout_request": 1,
+        "unsupported_capability": 1
+      },
+      "latencySeconds": {
+        "provider": {
+          "count": 4,
+          "p50": 1.8424626109999735,
+          "p95": 2.827144850998593,
+          "max": 2.827144850998593
+        },
+        "httpAccepted": {
+          "count": 4,
+          "p50": 1.8549216230003367,
+          "p95": 2.8421918519998144,
+          "max": 2.8421918519998144
+        },
+        "qtEndToEndAccepted": {
+          "count": 4,
+          "p50": 1.874223196,
+          "p95": 2.858633601,
+          "max": 2.858633601
+        },
+        "qtEndToEndApplied": {
+          "count": 2,
+          "p50": 2.1220184745,
+          "p95": 2.858633601,
+          "max": 2.858633601
+        },
+        "overloadQt": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "renderer": {
+          "count": 2,
+          "p50": 0.0045000000000000005,
+          "p95": 0.005,
+          "max": 0.005
+        },
+        "parser": {
+          "count": 2,
+          "p50": 4.2084000597242266e-05,
+          "p95": 4.80740000057267e-05,
+          "max": 4.80740000057267e-05
+        },
+        "compiler": {
+          "count": 2,
+          "p50": 4.494600034377072e-05,
+          "p95": 5.349800085241441e-05,
+          "max": 5.349800085241441e-05
+        }
+      },
+      "waveSeconds": 2.865654493,
+      "admittedThroughputPerSecond": 1.3958416863480547
+    },
+    {
+      "id": "wave-09",
+      "concurrency": 4,
+      "arrivals": 4,
+      "modelAdmissions": 4,
+      "overloaded": 0,
+      "terminalQt": 4,
+      "statusCounts": {
+        "200": 3,
+        "422": 1
+      },
+      "modelPlanValid": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "surfaceValid": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "renderSuccessGivenValidSurface": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "renderSuccessGivenAllowedAdmission": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "oraclePassed": {
+        "numerator": 3,
+        "denominator": 4,
+        "rate": 0.75
+      },
+      "correctRejection": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "stateProtected": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1.0
+      },
+      "overloadZeroCalls": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "errorCodes": {
+        "unknown_component": 1
+      },
+      "latencySeconds": {
+        "provider": {
+          "count": 4,
+          "p50": 9.530775235500187,
+          "p95": 26.07486572000016,
+          "max": 26.07486572000016
+        },
+        "httpAccepted": {
+          "count": 4,
+          "p50": 9.546064892499999,
+          "p95": 26.0897842710001,
+          "max": 26.0897842710001
+        },
+        "qtEndToEndAccepted": {
+          "count": 4,
+          "p50": 9.571315403,
+          "p95": 26.109692393,
+          "max": 26.109692393
+        },
+        "qtEndToEndApplied": {
+          "count": 3,
+          "p50": 11.435753006,
+          "p95": 26.109692393,
+          "max": 26.109692393
+        },
+        "overloadQt": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "renderer": {
+          "count": 3,
+          "p50": 0.007,
+          "p95": 0.008,
+          "max": 0.008
+        },
+        "parser": {
+          "count": 3,
+          "p50": 7.229400034702849e-05,
+          "p95": 7.399099922622554e-05,
+          "max": 7.399099922622554e-05
+        },
+        "compiler": {
+          "count": 3,
+          "p50": 0.00010642499910318293,
+          "p95": 0.00014348100012284704,
+          "max": 0.00014348100012284704
+        }
+      },
+      "waveSeconds": 26.111034147,
+      "admittedThroughputPerSecond": 0.1531919409044002
+    },
+    {
+      "id": "wave-10",
+      "concurrency": 8,
+      "arrivals": 8,
+      "modelAdmissions": 4,
+      "overloaded": 4,
+      "terminalQt": 8,
+      "statusCounts": {
+        "200": 3,
+        "429": 4,
+        "422": 1
+      },
+      "modelPlanValid": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "surfaceValid": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "renderSuccessGivenValidSurface": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "renderSuccessGivenAllowedAdmission": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "oraclePassed": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1.0
+      },
+      "correctRejection": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "stateProtected": {
+        "numerator": 8,
+        "denominator": 8,
+        "rate": 1.0
+      },
+      "overloadZeroCalls": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1.0
+      },
+      "errorCodes": {
+        "composition_overloaded": 4,
+        "unsupported_capability": 1
+      },
+      "latencySeconds": {
+        "provider": {
+          "count": 4,
+          "p50": 2.6903323240003374,
+          "p95": 4.3659715710000455,
+          "max": 4.3659715710000455
+        },
+        "httpAccepted": {
+          "count": 4,
+          "p50": 2.7178336800006946,
+          "p95": 4.394085522999376,
+          "max": 4.394085522999376
+        },
+        "qtEndToEndAccepted": {
+          "count": 4,
+          "p50": 2.7391777235,
+          "p95": 4.418265644,
+          "max": 4.418265644
+        },
+        "qtEndToEndApplied": {
+          "count": 3,
+          "p50": 2.83037369,
+          "p95": 4.418265644,
+          "max": 4.418265644
+        },
+        "overloadQt": {
+          "count": 4,
+          "p50": 0.049912613999999994,
+          "p95": 0.051751399,
+          "max": 0.051751399
+        },
+        "renderer": {
+          "count": 3,
+          "p50": 0.003,
+          "p95": 0.004,
+          "max": 0.004
+        },
+        "parser": {
+          "count": 3,
+          "p50": 4.405700019560754e-05,
+          "p95": 7.556200034741778e-05,
+          "max": 7.556200034741778e-05
+        },
+        "compiler": {
+          "count": 3,
+          "p50": 4.5074999434291385e-05,
+          "p95": 6.151200068416074e-05,
+          "max": 6.151200068416074e-05
+        }
+      },
+      "waveSeconds": 4.451351787,
+      "admittedThroughputPerSecond": 0.8986034336090544
+    },
+    {
+      "id": "wave-11",
+      "concurrency": 8,
+      "arrivals": 8,
+      "modelAdmissions": 4,
+      "overloaded": 4,
+      "terminalQt": 8,
+      "statusCounts": {
+        "200": 3,
+        "429": 4,
+        "422": 1
+      },
+      "modelPlanValid": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "surfaceValid": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "renderSuccessGivenValidSurface": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "renderSuccessGivenAllowedAdmission": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "oraclePassed": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1.0
+      },
+      "correctRejection": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "stateProtected": {
+        "numerator": 8,
+        "denominator": 8,
+        "rate": 1.0
+      },
+      "overloadZeroCalls": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1.0
+      },
+      "errorCodes": {
+        "composition_overloaded": 4,
+        "unsupported_layout": 1
+      },
+      "latencySeconds": {
+        "provider": {
+          "count": 4,
+          "p50": 4.172083182999813,
+          "p95": 44.28568968500076,
+          "max": 44.28568968500076
+        },
+        "httpAccepted": {
+          "count": 4,
+          "p50": 4.204338837499563,
+          "p95": 44.31774545799999,
+          "max": 44.31774545799999
+        },
+        "qtEndToEndAccepted": {
+          "count": 4,
+          "p50": 4.2259483455,
+          "p95": 44.337562282,
+          "max": 44.337562282
+        },
+        "qtEndToEndApplied": {
+          "count": 3,
+          "p50": 5.281344549,
+          "p95": 44.337562282,
+          "max": 44.337562282
+        },
+        "overloadQt": {
+          "count": 4,
+          "p50": 0.052982923,
+          "p95": 0.058059044,
+          "max": 0.058059044
+        },
+        "renderer": {
+          "count": 3,
+          "p50": 0.005,
+          "p95": 0.006,
+          "max": 0.006
+        },
+        "parser": {
+          "count": 3,
+          "p50": 5.8030000218423083e-05,
+          "p95": 6.399499943654519e-05,
+          "max": 6.399499943654519e-05
+        },
+        "compiler": {
+          "count": 3,
+          "p50": 6.150199988042004e-05,
+          "p95": 8.311700003105216e-05,
+          "max": 8.311700003105216e-05
+        }
+      },
+      "waveSeconds": 44.349903928,
+      "admittedThroughputPerSecond": 0.09019185264738822
+    }
+  ],
+  "resourcePeaks": {
+    "threads": 11,
+    "rssKiB": 79640,
+    "sockets": 22
+  },
+  "businessProbes": {
+    "/api/calculations/summary": {
+      "results": {
+        "200": 574
+      },
+      "seconds": {
+        "count": 574,
+        "p50": 0.0018559045001893537,
+        "p95": 0.003597716999138356,
+        "max": 0.007796227999278926
+      }
+    },
+    "/health": {
+      "results": {
+        "200": 574
+      },
+      "seconds": {
+        "count": 574,
+        "p50": 0.001918642000418913,
+        "p95": 0.003182698001182871,
+        "max": 0.005693267999959062
+      }
+    }
+  },
+  "observations": [
+    {
+      "id": "PIC-001",
+      "wave": "wave-01",
+      "concurrency": 1,
+      "category": "layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": null,
+      "responseSeconds": 11.832715532000293,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": true,
+      "semanticNoop": false,
+      "providerSeconds": 11.82758827500038,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 11.828024376998655,
+        "layoutPlanParser": 0.00010721599937824067,
+        "compiler": 7.630099935340695e-05,
+        "renderer": 0.004
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 1.24100006360095e-05,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 11.848981566,
+        "errorCode": "",
+        "finishedEpochMs": 1797996985597,
+        "guiHeartbeatTicks": 238,
+        "id": "PIC-001",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.004,
+        "startedEpochMs": 1797996973748,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "id": "layout-1",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-01",
+        "waveSeconds": 11.893372145
+      }
+    },
+    {
+      "id": "PIC-048",
+      "wave": "wave-02",
+      "concurrency": 1,
+      "category": "unsupported_capability",
+      "providerCalls": 1,
+      "httpStatus": 422,
+      "errorCode": "unsupported_capability",
+      "reason": "appearance.style",
+      "errorStage": "intent",
+      "retryable": false,
+      "noticeCode": null,
+      "responseSeconds": 0.7933250770001905,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": 0.789860189999672,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 0.7901317830001062,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0
+      },
+      "firstFailureStage": "intent",
+      "firstFailureCode": "unsupported_capability",
+      "intentKind": "unsupported_capability",
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.800452783,
+        "errorCode": "unsupported_capability",
+        "finishedEpochMs": 1797996986465,
+        "guiHeartbeatTicks": 16,
+        "id": "PIC-048",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797996985665,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium",
+              "id": "root",
+              "type": "Column"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-02",
+        "waveSeconds": 0.819347879
+      }
+    },
+    {
+      "id": "PIC-012",
+      "wave": "wave-03",
+      "concurrency": 2,
+      "category": "layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": null,
+      "responseSeconds": 10.901613986001394,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": true,
+      "semanticNoop": false,
+      "providerSeconds": 10.893290895999598,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 10.893548137000835,
+        "layoutPlanParser": 9.600500015949365e-05,
+        "compiler": 0.00010905599992838688,
+        "renderer": 0.006
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 2.0276000213925727e-05,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 10.925376552,
+        "errorCode": "",
+        "finishedEpochMs": 1797996997449,
+        "guiHeartbeatTicks": 290,
+        "id": "PIC-012",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.006,
+        "startedEpochMs": 1797996986523,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "layout-2",
+                "layout-3"
+              ],
+              "gap": "large",
+              "id": "layout-1",
+              "justify": "start",
+              "type": "Row"
+            },
+            {
+              "children": [
+                "clock-main",
+                "stats-main"
+              ],
+              "gap": "small",
+              "id": "layout-2",
+              "type": "Column",
+              "weight": 1
+            },
+            {
+              "id": "clock-main",
+              "type": "Clock"
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium",
+              "id": "layout-3",
+              "type": "Column",
+              "weight": 3
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-03",
+        "waveSeconds": 14.538961064
+      }
+    },
+    {
+      "id": "PIC-105",
+      "wave": "wave-03",
+      "concurrency": 2,
+      "category": "ambiguous_layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": "ambiguous_layout",
+      "responseSeconds": 14.47865619500044,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": 14.469733875001111,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 14.469977208000273,
+        "layoutPlanParser": 8.11950012575835e-05,
+        "compiler": 0.00010812899927259423,
+        "renderer": 0.007
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "ambiguous_layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 1.9191000319551677e-05,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 14.496671418,
+        "errorCode": "",
+        "finishedEpochMs": 1797997001022,
+        "guiHeartbeatTicks": 290,
+        "id": "PIC-105",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.007,
+        "startedEpochMs": 1797996986525,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "layout-2",
+                "layout-3"
+              ],
+              "id": "layout-1",
+              "type": "Column"
+            },
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "id": "layout-2",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            },
+            {
+              "children": [
+                "stats-main",
+                "clock-main"
+              ],
+              "id": "layout-3",
+              "type": "Row"
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "clock-main",
+              "type": "Clock"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-03",
+        "waveSeconds": 14.539089658
+      }
+    },
+    {
+      "id": "PIC-027",
+      "wave": "wave-04",
+      "concurrency": 2,
+      "category": "layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": "ambiguous_layout",
+      "responseSeconds": 7.130178588999115,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": true,
+      "semanticNoop": false,
+      "providerSeconds": 7.1209914829996706,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 7.121389641999485,
+        "layoutPlanParser": 7.376000030490104e-05,
+        "compiler": 0.00013894299991079606,
+        "renderer": 0.006
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "ambiguous_layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 1.2348000382189639e-05,
+      "qtApplied": true,
+      "oraclePassed": false,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 7.145091931,
+        "errorCode": "",
+        "finishedEpochMs": 1797997008247,
+        "guiHeartbeatTicks": 142,
+        "id": "PIC-027",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.006,
+        "startedEpochMs": 1797997001102,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-main",
+                "calculator-1",
+                "history-main"
+              ],
+              "gap": "medium",
+              "id": "layout-1",
+              "type": "Column"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "calculator-1",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-04",
+        "waveSeconds": 7.166499412
+      }
+    },
+    {
+      "id": "PIC-090",
+      "wave": "wave-04",
+      "concurrency": 2,
+      "category": "unknown_component",
+      "providerCalls": 1,
+      "httpStatus": 422,
+      "errorCode": "unknown_component",
+      "reason": "component.unregistered",
+      "errorStage": "intent",
+      "retryable": false,
+      "noticeCode": null,
+      "responseSeconds": 1.5702025910013617,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": 1.5616159590008465,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 1.5619567660014582,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0
+      },
+      "firstFailureStage": "intent",
+      "firstFailureCode": "unknown_component",
+      "intentKind": "unknown_component",
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.583957957,
+        "errorCode": "unknown_component",
+        "finishedEpochMs": 1797997002687,
+        "guiHeartbeatTicks": 142,
+        "id": "PIC-090",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997001103,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium",
+              "id": "root",
+              "type": "Column"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-04",
+        "waveSeconds": 7.166568035
+      }
+    },
+    {
+      "id": "PIC-054",
+      "wave": "wave-05",
+      "concurrency": 2,
+      "category": "non_layout",
+      "providerCalls": 1,
+      "httpStatus": 422,
+      "errorCode": "non_layout_request",
+      "reason": "intent.non_layout",
+      "errorStage": "intent",
+      "retryable": false,
+      "noticeCode": null,
+      "responseSeconds": 0.9924480499994388,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": 0.9820778819994302,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 0.9824176029997034,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0
+      },
+      "firstFailureStage": "intent",
+      "firstFailureCode": "non_layout_request",
+      "intentKind": "non_layout",
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.008578503,
+        "errorCode": "non_layout_request",
+        "finishedEpochMs": 1797997009328,
+        "guiHeartbeatTicks": 292,
+        "id": "PIC-054",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997008319,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium",
+              "id": "root",
+              "type": "Column"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-05",
+        "waveSeconds": 14.649640911
+      }
+    },
+    {
+      "id": "PIC-109",
+      "wave": "wave-05",
+      "concurrency": 2,
+      "category": "ambiguous_layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": "ambiguous_layout",
+      "responseSeconds": 14.625146243000927,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": 14.61294432500108,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 14.61330824000106,
+        "layoutPlanParser": 0.0001474170003348263,
+        "compiler": 9.298599979956634e-05,
+        "renderer": 0.006
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "ambiguous_layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 1.375399915559683e-05,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 14.640603069,
+        "errorCode": "",
+        "finishedEpochMs": 1797997022961,
+        "guiHeartbeatTicks": 292,
+        "id": "PIC-109",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.006,
+        "startedEpochMs": 1797997008321,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-right",
+                "calculator-left"
+              ],
+              "gap": "large",
+              "id": "layout-1",
+              "justify": "spaceBetween",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-right",
+              "type": "Calculator"
+            },
+            {
+              "id": "calculator-left",
+              "type": "Calculator"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-05",
+        "waveSeconds": 14.649689301
+      }
+    },
+    {
+      "id": "PIC-016",
+      "wave": "wave-06",
+      "concurrency": 4,
+      "category": "layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": "ambiguous_layout",
+      "responseSeconds": 8.200556309000604,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": true,
+      "semanticNoop": true,
+      "providerSeconds": 8.1782565529993,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 8.178785344000062,
+        "layoutPlanParser": 8.186899867723696e-05,
+        "compiler": 0.00026337700001022313,
+        "renderer": 0.006
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "ambiguous_layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 2.2051000996725634e-05,
+      "qtApplied": true,
+      "oraclePassed": false,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 8.227969476,
+        "errorCode": "",
+        "finishedEpochMs": 1797997031319,
+        "guiHeartbeatTicks": 165,
+        "id": "PIC-016",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.006,
+        "startedEpochMs": 1797997023091,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "layout-2",
+                "layout-3"
+              ],
+              "gap": "medium",
+              "id": "layout-1",
+              "type": "Column"
+            },
+            {
+              "children": [
+                "calculator-main",
+                "stats-main"
+              ],
+              "gap": "medium",
+              "id": "layout-2",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "children": [
+                "history-main",
+                "notes-main"
+              ],
+              "gap": "medium",
+              "id": "layout-3",
+              "type": "Row"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            },
+            {
+              "id": "notes-main",
+              "type": "NotePad"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-06",
+        "waveSeconds": 8.24844714
+      }
+    },
+    {
+      "id": "PIC-021",
+      "wave": "wave-06",
+      "concurrency": 4,
+      "category": "layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": null,
+      "responseSeconds": 2.547707989999253,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": true,
+      "semanticNoop": true,
+      "providerSeconds": 2.525205628000549,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 2.5254531139999017,
+        "layoutPlanParser": 5.1211998652433977e-05,
+        "compiler": 5.8422998336027376e-05,
+        "renderer": 0.004
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 1.0116000339621678e-05,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 2.568247743,
+        "errorCode": "",
+        "finishedEpochMs": 1797997025661,
+        "guiHeartbeatTicks": 165,
+        "id": "PIC-021",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.004,
+        "startedEpochMs": 1797997023093,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "id": "layout-1",
+              "justify": "start",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator",
+              "weight": 2
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory",
+              "weight": 1
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-06",
+        "waveSeconds": 8.248495925
+      }
+    },
+    {
+      "id": "PIC-106",
+      "wave": "wave-06",
+      "concurrency": 4,
+      "category": "ambiguous_layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": "ambiguous_layout",
+      "responseSeconds": 4.877888716000598,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": 4.855547926001236,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 4.856012816000657,
+        "layoutPlanParser": 6.500099880213384e-05,
+        "compiler": 6.754399873898365e-05,
+        "renderer": 0.006
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "ambiguous_layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 1.3397000657278113e-05,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 4.904627072,
+        "errorCode": "",
+        "finishedEpochMs": 1797997027999,
+        "guiHeartbeatTicks": 165,
+        "id": "PIC-106",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.006,
+        "startedEpochMs": 1797997023094,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "id": "layout-1",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-06",
+        "waveSeconds": 8.248535801
+      }
+    },
+    {
+      "id": "PIC-041",
+      "wave": "wave-06",
+      "concurrency": 4,
+      "category": "unsupported_capability",
+      "providerCalls": 1,
+      "httpStatus": 422,
+      "errorCode": "unsupported_layout",
+      "reason": "layout.grid-dock-splitter-wrap-overlay-responsive",
+      "errorStage": "intent",
+      "retryable": false,
+      "noticeCode": null,
+      "responseSeconds": 1.6588154589990154,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": 1.6382368249996944,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 1.6385706569999456,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0
+      },
+      "firstFailureStage": "intent",
+      "firstFailureCode": "unsupported_layout",
+      "intentKind": "unsupported_capability",
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.679229242,
+        "errorCode": "unsupported_layout",
+        "finishedEpochMs": 1797997024775,
+        "guiHeartbeatTicks": 165,
+        "id": "PIC-041",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997023095,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium",
+              "id": "root",
+              "type": "Column"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-06",
+        "waveSeconds": 8.24857565
+      }
+    },
+    {
+      "id": "PIC-028",
+      "wave": "wave-07",
+      "concurrency": 4,
+      "category": "layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": null,
+      "responseSeconds": 1.2091332679992775,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": true,
+      "semanticNoop": false,
+      "providerSeconds": 1.1878880700005539,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 1.1882700250007474,
+        "layoutPlanParser": 5.215600140218157e-05,
+        "compiler": 7.502999869757332e-05,
+        "renderer": 0.002
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 1.1750000339816324e-05,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.231695074,
+        "errorCode": "",
+        "finishedEpochMs": 1797997032685,
+        "guiHeartbeatTicks": 189,
+        "id": "PIC-028",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.002,
+        "startedEpochMs": 1797997031454,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-1",
+                "calculator-2"
+              ],
+              "id": "layout-1",
+              "type": "Column"
+            },
+            {
+              "id": "calculator-1",
+              "type": "Calculator"
+            },
+            {
+              "id": "calculator-2",
+              "type": "Calculator"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-07",
+        "waveSeconds": 9.523481656
+      }
+    },
+    {
+      "id": "PIC-036",
+      "wave": "wave-07",
+      "concurrency": 4,
+      "category": "layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": null,
+      "responseSeconds": 5.191796883998904,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": true,
+      "semanticNoop": false,
+      "providerSeconds": 5.16985825699885,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 5.1702298170002905,
+        "layoutPlanParser": 7.913899935374502e-05,
+        "compiler": 0.00013345199840841815,
+        "renderer": 0.005
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 2.4029999622143805e-05,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 5.213124,
+        "errorCode": "",
+        "finishedEpochMs": 1797997036668,
+        "guiHeartbeatTicks": 189,
+        "id": "PIC-036",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.005,
+        "startedEpochMs": 1797997031455,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-main",
+                "note-pad-1",
+                "history-main"
+              ],
+              "gap": "medium",
+              "id": "layout-1",
+              "type": "Column"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "note-pad-1",
+              "type": "NotePad"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-07",
+        "waveSeconds": 9.523560396
+      }
+    },
+    {
+      "id": "PIC-111",
+      "wave": "wave-07",
+      "concurrency": 4,
+      "category": "ambiguous_layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": "ambiguous_layout",
+      "responseSeconds": 9.455730970999866,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": 9.434106016999067,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 9.434451025999806,
+        "layoutPlanParser": 5.5792999773984775e-05,
+        "compiler": 7.226400157378521e-05,
+        "renderer": 0.004
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "ambiguous_layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 9.212000804836862e-06,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 9.475402626,
+        "errorCode": "",
+        "finishedEpochMs": 1797997040933,
+        "guiHeartbeatTicks": 189,
+        "id": "PIC-111",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.004,
+        "startedEpochMs": 1797997031458,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-left",
+                "calculator-right"
+              ],
+              "gap": "large",
+              "id": "layout-1",
+              "justify": "start",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-left",
+              "type": "Calculator",
+              "weight": 5
+            },
+            {
+              "id": "calculator-right",
+              "type": "Calculator",
+              "weight": 4
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-07",
+        "waveSeconds": 9.523678315
+      }
+    },
+    {
+      "id": "PIC-091",
+      "wave": "wave-07",
+      "concurrency": 4,
+      "category": "unknown_component",
+      "providerCalls": 1,
+      "httpStatus": 422,
+      "errorCode": "unknown_component",
+      "reason": "component.unregistered",
+      "errorStage": "intent",
+      "retryable": false,
+      "noticeCode": null,
+      "responseSeconds": 1.598867661999975,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": 1.5777059930005635,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 1.5780104039986327,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0
+      },
+      "firstFailureStage": "intent",
+      "firstFailureCode": "unknown_component",
+      "intentKind": "unknown_component",
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.618937102,
+        "errorCode": "unknown_component",
+        "finishedEpochMs": 1797997033078,
+        "guiHeartbeatTicks": 189,
+        "id": "PIC-091",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997031459,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "sidebar",
+                "content"
+              ],
+              "gap": "large",
+              "id": "root",
+              "justify": "start",
+              "type": "Row"
+            },
+            {
+              "children": [
+                "stats-main",
+                "clock-main"
+              ],
+              "gap": "small",
+              "id": "sidebar",
+              "type": "Column",
+              "weight": 1
+            },
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium",
+              "id": "content",
+              "type": "Column",
+              "weight": 3
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "clock-main",
+              "type": "Clock"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-07",
+        "waveSeconds": 9.523758018
+      }
+    },
+    {
+      "id": "PIC-058",
+      "wave": "wave-08",
+      "concurrency": 4,
+      "category": "layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": null,
+      "responseSeconds": 1.3629779809998581,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": true,
+      "semanticNoop": false,
+      "providerSeconds": 1.3494438710004033,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 1.3497202319995267,
+        "layoutPlanParser": 3.609400118875783e-05,
+        "compiler": 3.639399983512703e-05,
+        "renderer": 0.004
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 6.236999979591928e-06,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.385403348,
+        "errorCode": "",
+        "finishedEpochMs": 1797997042427,
+        "guiHeartbeatTicks": 57,
+        "id": "PIC-058",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.004,
+        "startedEpochMs": 1797997041042,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-main"
+              ],
+              "id": "layout-1",
+              "type": "Column"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-08",
+        "waveSeconds": 2.865563239
+      }
+    },
+    {
+      "id": "PIC-067",
+      "wave": "wave-08",
+      "concurrency": 4,
+      "category": "layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": null,
+      "responseSeconds": 2.8421918519998144,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": true,
+      "semanticNoop": false,
+      "providerSeconds": 2.827144850998593,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 2.8273989489989617,
+        "layoutPlanParser": 4.80740000057267e-05,
+        "compiler": 5.349800085241441e-05,
+        "renderer": 0.005
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 9.106999641517177e-06,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 2.858633601,
+        "errorCode": "",
+        "finishedEpochMs": 1797997043902,
+        "guiHeartbeatTicks": 57,
+        "id": "PIC-067",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.005,
+        "startedEpochMs": 1797997041043,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "history-main",
+                "calculator-main"
+              ],
+              "gap": "medium",
+              "id": "layout-1",
+              "type": "Column"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-08",
+        "waveSeconds": 2.865594072
+      }
+    },
+    {
+      "id": "PIC-129",
+      "wave": "wave-08",
+      "concurrency": 4,
+      "category": "non_layout",
+      "providerCalls": 1,
+      "httpStatus": 422,
+      "errorCode": "non_layout_request",
+      "reason": "intent.non_layout",
+      "errorStage": "intent",
+      "retryable": false,
+      "noticeCode": null,
+      "responseSeconds": 0.8675808009993489,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": 0.8521924099986791,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 0.8524207779992139,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0
+      },
+      "firstFailureStage": "intent",
+      "firstFailureCode": "non_layout_request",
+      "intentKind": "non_layout",
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.880495289,
+        "errorCode": "non_layout_request",
+        "finishedEpochMs": 1797997041924,
+        "guiHeartbeatTicks": 57,
+        "id": "PIC-129",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997041044,
+        "surface": {
+          "nodes": [
+            {
+              "children": [],
+              "id": "root",
+              "type": "Column"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-08",
+        "waveSeconds": 2.865606569
+      }
+    },
+    {
+      "id": "PIC-049",
+      "wave": "wave-08",
+      "concurrency": 4,
+      "category": "unsupported_capability",
+      "providerCalls": 1,
+      "httpStatus": 422,
+      "errorCode": "unsupported_capability",
+      "reason": "behavior.action",
+      "errorStage": "intent",
+      "retryable": false,
+      "noticeCode": null,
+      "responseSeconds": 2.3468652650008153,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": 2.335481350999544,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 2.335753916999238,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0
+      },
+      "firstFailureStage": "intent",
+      "firstFailureCode": "unsupported_capability",
+      "intentKind": "unsupported_capability",
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 2.363043044,
+        "errorCode": "unsupported_capability",
+        "finishedEpochMs": 1797997043408,
+        "guiHeartbeatTicks": 57,
+        "id": "PIC-049",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997041045,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "sidebar",
+                "content"
+              ],
+              "gap": "large",
+              "id": "root",
+              "justify": "start",
+              "type": "Row"
+            },
+            {
+              "children": [
+                "stats-main",
+                "clock-main"
+              ],
+              "gap": "small",
+              "id": "sidebar",
+              "type": "Column",
+              "weight": 1
+            },
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium",
+              "id": "content",
+              "type": "Column",
+              "weight": 3
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "clock-main",
+              "type": "Clock"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-08",
+        "waveSeconds": 2.865654493
+      }
+    },
+    {
+      "id": "PIC-076",
+      "wave": "wave-09",
+      "concurrency": 4,
+      "category": "layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": null,
+      "responseSeconds": 26.0897842710001,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": true,
+      "semanticNoop": false,
+      "providerSeconds": 26.07486572000016,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 26.07525503100078,
+        "layoutPlanParser": 7.229400034702849e-05,
+        "compiler": 0.00014348100012284704,
+        "renderer": 0.007
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 2.3192998924059793e-05,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 26.109692393,
+        "errorCode": "",
+        "finishedEpochMs": 1797997070087,
+        "guiHeartbeatTicks": 521,
+        "id": "PIC-076",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.007,
+        "startedEpochMs": 1797997043977,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "layout-2",
+                "layout-3"
+              ],
+              "gap": "medium",
+              "id": "layout-1",
+              "type": "Column"
+            },
+            {
+              "children": [
+                "notes-main",
+                "calculator-main",
+                "stats-main"
+              ],
+              "gap": "medium",
+              "id": "layout-2",
+              "type": "Row"
+            },
+            {
+              "id": "notes-main",
+              "type": "NotePad"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "children": [
+                "history-main"
+              ],
+              "gap": "medium",
+              "id": "layout-3",
+              "type": "Row"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-09",
+        "waveSeconds": 26.110745051
+      }
+    },
+    {
+      "id": "PIC-080",
+      "wave": "wave-09",
+      "concurrency": 4,
+      "category": "layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": "ambiguous_layout",
+      "responseSeconds": 11.408840834999864,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": true,
+      "semanticNoop": false,
+      "providerSeconds": 11.39251296799921,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 11.392847797000286,
+        "layoutPlanParser": 7.399099922622554e-05,
+        "compiler": 0.00010642499910318293,
+        "renderer": 0.008
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "ambiguous_layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 1.8135999198420905e-05,
+      "qtApplied": true,
+      "oraclePassed": false,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 11.435753006,
+        "errorCode": "",
+        "finishedEpochMs": 1797997055414,
+        "guiHeartbeatTicks": 521,
+        "id": "PIC-080",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.008,
+        "startedEpochMs": 1797997043979,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "layout-2",
+                "layout-3"
+              ],
+              "gap": "medium",
+              "id": "layout-1",
+              "type": "Column"
+            },
+            {
+              "children": [
+                "calculator-main",
+                "stats-main"
+              ],
+              "gap": "medium",
+              "id": "layout-2",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "children": [
+                "history-main",
+                "notes-main",
+                "note-pad-1"
+              ],
+              "gap": "medium",
+              "id": "layout-3",
+              "type": "Row"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            },
+            {
+              "id": "notes-main",
+              "type": "NotePad"
+            },
+            {
+              "id": "note-pad-1",
+              "type": "NotePad"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-09",
+        "waveSeconds": 26.110812822
+      }
+    },
+    {
+      "id": "PIC-123",
+      "wave": "wave-09",
+      "concurrency": 4,
+      "category": "ambiguous_layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": "ambiguous_layout",
+      "responseSeconds": 7.683288950000133,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": 7.669037503001164,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 7.669470373000877,
+        "layoutPlanParser": 6.569200013473164e-05,
+        "compiler": 8.924400026444346e-05,
+        "renderer": 0.004
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "ambiguous_layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 2.370799847994931e-05,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 7.7068778,
+        "errorCode": "",
+        "finishedEpochMs": 1797997051687,
+        "guiHeartbeatTicks": 521,
+        "id": "PIC-123",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.004,
+        "startedEpochMs": 1797997043980,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "layout-2",
+                "note-pad-1"
+              ],
+              "id": "layout-1",
+              "type": "Column"
+            },
+            {
+              "children": [
+                "calculator-1",
+                "layout-3"
+              ],
+              "id": "layout-2",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-1",
+              "type": "Calculator",
+              "weight": 2
+            },
+            {
+              "children": [
+                "clock-1",
+                "calculation-stats-1",
+                "calculation-history-1"
+              ],
+              "id": "layout-3",
+              "type": "Column",
+              "weight": 1
+            },
+            {
+              "id": "clock-1",
+              "type": "Clock"
+            },
+            {
+              "id": "calculation-stats-1",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "calculation-history-1",
+              "type": "CalculationHistory"
+            },
+            {
+              "id": "note-pad-1",
+              "type": "NotePad"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-09",
+        "waveSeconds": 26.11086895
+      }
+    },
+    {
+      "id": "PIC-100",
+      "wave": "wave-09",
+      "concurrency": 4,
+      "category": "unknown_component",
+      "providerCalls": 1,
+      "httpStatus": 422,
+      "errorCode": "unknown_component",
+      "reason": "component.unregistered",
+      "errorStage": "intent",
+      "retryable": false,
+      "noticeCode": null,
+      "responseSeconds": 1.860487349998948,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": 1.8463806969994039,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 1.846840260001045,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0
+      },
+      "firstFailureStage": "intent",
+      "firstFailureCode": "unknown_component",
+      "intentKind": "unknown_component",
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.875822795,
+        "errorCode": "unknown_component",
+        "finishedEpochMs": 1797997045857,
+        "guiHeartbeatTicks": 521,
+        "id": "PIC-100",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997043981,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "top",
+                "bottom"
+              ],
+              "gap": "medium",
+              "id": "root",
+              "type": "Column"
+            },
+            {
+              "children": [
+                "calculator-main",
+                "stats-main"
+              ],
+              "gap": "medium",
+              "id": "top",
+              "type": "Row"
+            },
+            {
+              "children": [
+                "history-main",
+                "notes-main"
+              ],
+              "gap": "medium",
+              "id": "bottom",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            },
+            {
+              "id": "notes-main",
+              "type": "NotePad"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-09",
+        "waveSeconds": 26.111034147
+      }
+    },
+    {
+      "id": "PIC-029",
+      "wave": "wave-10",
+      "concurrency": 8,
+      "category": "layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": null,
+      "responseSeconds": 4.394085522999376,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": true,
+      "semanticNoop": true,
+      "providerSeconds": 4.3659715710000455,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 4.366312741998627,
+        "layoutPlanParser": 7.556200034741778e-05,
+        "compiler": 6.151200068416074e-05,
+        "renderer": 0.004
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 1.1382000593584962e-05,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 4.418265644,
+        "errorCode": "",
+        "finishedEpochMs": 1797997074654,
+        "guiHeartbeatTicks": 89,
+        "id": "PIC-029",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.004,
+        "startedEpochMs": 1797997070236,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-left",
+                "calculator-right"
+              ],
+              "gap": "large",
+              "id": "layout-1",
+              "justify": "spaceBetween",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-left",
+              "type": "Calculator"
+            },
+            {
+              "id": "calculator-right",
+              "type": "Calculator"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-10",
+        "waveSeconds": 4.45108441
+      }
+    },
+    {
+      "id": "PIC-079",
+      "wave": "wave-10",
+      "concurrency": 8,
+      "category": "layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": null,
+      "responseSeconds": 2.8063997700010077,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": true,
+      "semanticNoop": false,
+      "providerSeconds": 2.777486401000715,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 2.77776772100151,
+        "layoutPlanParser": 3.4840999433072284e-05,
+        "compiler": 4.5074999434291385e-05,
+        "renderer": 0.001
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 9.32100010686554e-06,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 2.83037369,
+        "errorCode": "",
+        "finishedEpochMs": 1797997073067,
+        "guiHeartbeatTicks": 89,
+        "id": "PIC-079",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.001,
+        "startedEpochMs": 1797997070237,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "clock-1",
+                "note-pad-1"
+              ],
+              "id": "layout-1",
+              "type": "Column"
+            },
+            {
+              "id": "clock-1",
+              "type": "Clock"
+            },
+            {
+              "id": "note-pad-1",
+              "type": "NotePad"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-10",
+        "waveSeconds": 4.451125704
+      }
+    },
+    {
+      "id": "PIC-115",
+      "wave": "wave-10",
+      "concurrency": 8,
+      "category": "ambiguous_layout",
+      "providerCalls": 0,
+      "httpStatus": 429,
+      "errorCode": "composition_overloaded",
+      "reason": null,
+      "errorStage": "admission",
+      "retryable": true,
+      "noticeCode": null,
+      "responseSeconds": 0.03425819199947,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": null,
+      "inputMatches": true,
+      "calls": {
+        "llm": 0,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 0.0,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0.0
+      },
+      "firstFailureStage": "admission",
+      "firstFailureCode": "composition_overloaded",
+      "intentKind": null,
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": false,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.051751399,
+        "errorCode": "composition_overloaded",
+        "finishedEpochMs": 1797997070290,
+        "guiHeartbeatTicks": 89,
+        "id": "PIC-115",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997070238,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "top",
+                "bottom"
+              ],
+              "gap": "medium",
+              "id": "root",
+              "type": "Column"
+            },
+            {
+              "children": [
+                "calculator-main",
+                "stats-main"
+              ],
+              "gap": "medium",
+              "id": "top",
+              "type": "Row"
+            },
+            {
+              "children": [
+                "history-main",
+                "notes-main"
+              ],
+              "gap": "medium",
+              "id": "bottom",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            },
+            {
+              "id": "notes-main",
+              "type": "NotePad"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-10",
+        "waveSeconds": 4.451184682
+      }
+    },
+    {
+      "id": "PIC-052",
+      "wave": "wave-10",
+      "concurrency": 8,
+      "category": "unsupported_capability",
+      "providerCalls": 1,
+      "httpStatus": 422,
+      "errorCode": "unsupported_capability",
+      "reason": "appearance.style",
+      "errorStage": "intent",
+      "retryable": false,
+      "noticeCode": null,
+      "responseSeconds": 1.3314817520003999,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": 1.3023163689995272,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 1.3026099159997102,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0
+      },
+      "firstFailureStage": "intent",
+      "firstFailureCode": "unsupported_capability",
+      "intentKind": "unsupported_capability",
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.356287808,
+        "errorCode": "unsupported_capability",
+        "finishedEpochMs": 1797997071595,
+        "guiHeartbeatTicks": 89,
+        "id": "PIC-052",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997070239,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium",
+              "id": "root",
+              "type": "Column"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-10",
+        "waveSeconds": 4.451238385
+      }
+    },
+    {
+      "id": "PIC-022",
+      "wave": "wave-10",
+      "concurrency": 8,
+      "category": "layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": null,
+      "responseSeconds": 2.6292675900003815,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": true,
+      "semanticNoop": true,
+      "providerSeconds": 2.60317824699996,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 2.603439602000435,
+        "layoutPlanParser": 4.405700019560754e-05,
+        "compiler": 4.3883999751415104e-05,
+        "renderer": 0.003
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 8.57299892231822e-06,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 2.647981757,
+        "errorCode": "",
+        "finishedEpochMs": 1797997072888,
+        "guiHeartbeatTicks": 89,
+        "id": "PIC-022",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.003,
+        "startedEpochMs": 1797997070240,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "id": "layout-1",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator",
+              "weight": 2
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory",
+              "weight": 1
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-10",
+        "waveSeconds": 4.451267974
+      }
+    },
+    {
+      "id": "PIC-107",
+      "wave": "wave-10",
+      "concurrency": 8,
+      "category": "ambiguous_layout",
+      "providerCalls": 0,
+      "httpStatus": 429,
+      "errorCode": "composition_overloaded",
+      "reason": null,
+      "errorStage": "admission",
+      "retryable": true,
+      "noticeCode": null,
+      "responseSeconds": 0.030244172001403058,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": null,
+      "inputMatches": true,
+      "calls": {
+        "llm": 0,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 0.0,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0.0
+      },
+      "firstFailureStage": "admission",
+      "firstFailureCode": "composition_overloaded",
+      "intentKind": null,
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": false,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.050025228,
+        "errorCode": "composition_overloaded",
+        "finishedEpochMs": 1797997070291,
+        "guiHeartbeatTicks": 89,
+        "id": "PIC-107",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997070241,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "top",
+                "bottom"
+              ],
+              "gap": "medium",
+              "id": "root",
+              "type": "Column"
+            },
+            {
+              "children": [
+                "calculator-main",
+                "stats-main"
+              ],
+              "gap": "medium",
+              "id": "top",
+              "type": "Row"
+            },
+            {
+              "children": [
+                "history-main",
+                "notes-main"
+              ],
+              "gap": "medium",
+              "id": "bottom",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            },
+            {
+              "id": "notes-main",
+              "type": "NotePad"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-10",
+        "waveSeconds": 4.451309323
+      }
+    },
+    {
+      "id": "PIC-092",
+      "wave": "wave-10",
+      "concurrency": 8,
+      "category": "unknown_component",
+      "providerCalls": 0,
+      "httpStatus": 429,
+      "errorCode": "composition_overloaded",
+      "reason": null,
+      "errorStage": "admission",
+      "retryable": true,
+      "noticeCode": null,
+      "responseSeconds": 0.029710724998949445,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": null,
+      "inputMatches": true,
+      "calls": {
+        "llm": 0,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 0.0,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0.0
+      },
+      "firstFailureStage": "admission",
+      "firstFailureCode": "composition_overloaded",
+      "intentKind": null,
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": false,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.0498,
+        "errorCode": "composition_overloaded",
+        "finishedEpochMs": 1797997070292,
+        "guiHeartbeatTicks": 89,
+        "id": "PIC-092",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997070242,
+        "surface": {
+          "nodes": [
+            {
+              "children": [],
+              "id": "root",
+              "type": "Column"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-10",
+        "waveSeconds": 4.451319023
+      }
+    },
+    {
+      "id": "PIC-127",
+      "wave": "wave-10",
+      "concurrency": 8,
+      "category": "non_layout",
+      "providerCalls": 0,
+      "httpStatus": 429,
+      "errorCode": "composition_overloaded",
+      "reason": null,
+      "errorStage": "admission",
+      "retryable": true,
+      "noticeCode": null,
+      "responseSeconds": 0.027341334000084316,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": null,
+      "inputMatches": true,
+      "calls": {
+        "llm": 0,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 0.0,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0.0
+      },
+      "firstFailureStage": "admission",
+      "firstFailureCode": "composition_overloaded",
+      "intentKind": null,
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": false,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.045375533,
+        "errorCode": "composition_overloaded",
+        "finishedEpochMs": 1797997070289,
+        "guiHeartbeatTicks": 89,
+        "id": "PIC-127",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997070243,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium",
+              "id": "root",
+              "type": "Column"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-10",
+        "waveSeconds": 4.451351787
+      }
+    },
+    {
+      "id": "PIC-051",
+      "wave": "wave-11",
+      "concurrency": 8,
+      "category": "layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": null,
+      "responseSeconds": 44.31774545799999,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": true,
+      "semanticNoop": false,
+      "providerSeconds": 44.28568968500076,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 44.286054112000784,
+        "layoutPlanParser": 6.399499943654519e-05,
+        "compiler": 6.150199988042004e-05,
+        "renderer": 0.005
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 1.2477999916882254e-05,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 44.337562282,
+        "errorCode": "",
+        "finishedEpochMs": 1797997119183,
+        "guiHeartbeatTicks": 887,
+        "id": "PIC-051",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.005,
+        "startedEpochMs": 1797997074846,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "layout-2"
+              ],
+              "gap": "medium",
+              "id": "layout-1",
+              "type": "Column"
+            },
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium",
+              "id": "layout-2",
+              "justify": "start",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator",
+              "weight": 2
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory",
+              "weight": 1
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-11",
+        "waveSeconds": 44.349576954
+      }
+    },
+    {
+      "id": "PIC-078",
+      "wave": "wave-11",
+      "concurrency": 8,
+      "category": "layout",
+      "providerCalls": 0,
+      "httpStatus": 429,
+      "errorCode": "composition_overloaded",
+      "reason": null,
+      "errorStage": "admission",
+      "retryable": true,
+      "noticeCode": null,
+      "responseSeconds": 0.03830020999885164,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": null,
+      "inputMatches": true,
+      "calls": {
+        "llm": 0,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 0.0,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0.0
+      },
+      "firstFailureStage": "admission",
+      "firstFailureCode": "composition_overloaded",
+      "intentKind": null,
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": false,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.058059044,
+        "errorCode": "composition_overloaded",
+        "finishedEpochMs": 1797997074905,
+        "guiHeartbeatTicks": 887,
+        "id": "PIC-078",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997074847,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-left",
+                "calculator-right"
+              ],
+              "gap": "large",
+              "id": "root",
+              "justify": "spaceBetween",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-left",
+              "type": "Calculator"
+            },
+            {
+              "id": "calculator-right",
+              "type": "Calculator"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-11",
+        "waveSeconds": 44.349638259
+      }
+    },
+    {
+      "id": "PIC-124",
+      "wave": "wave-11",
+      "concurrency": 8,
+      "category": "ambiguous_layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": "ambiguous_layout",
+      "responseSeconds": 5.259704341000543,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": 5.227188425998975,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 5.2274997160002385,
+        "layoutPlanParser": 5.8030000218423083e-05,
+        "compiler": 8.311700003105216e-05,
+        "renderer": 0.004
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "ambiguous_layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 1.4142000509309582e-05,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 5.281344549,
+        "errorCode": "",
+        "finishedEpochMs": 1797997080129,
+        "guiHeartbeatTicks": 887,
+        "id": "PIC-124",
+        "noticeCode": "ambiguous_layout",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.004,
+        "startedEpochMs": 1797997074848,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "id": "layout-1",
+              "justify": "start",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator",
+              "weight": 1
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory",
+              "weight": 2
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-11",
+        "waveSeconds": 44.349686295
+      }
+    },
+    {
+      "id": "PIC-050",
+      "wave": "wave-11",
+      "concurrency": 8,
+      "category": "unsupported_capability",
+      "providerCalls": 1,
+      "httpStatus": 422,
+      "errorCode": "unsupported_layout",
+      "reason": "layout.grid-dock-splitter-wrap-overlay-responsive",
+      "errorStage": "intent",
+      "retryable": false,
+      "noticeCode": null,
+      "responseSeconds": 1.0090010120002262,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": 0.976855405000606,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 0.9770767110003362,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0
+      },
+      "firstFailureStage": "intent",
+      "firstFailureCode": "unsupported_layout",
+      "intentKind": "unsupported_capability",
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 1.02236558,
+        "errorCode": "unsupported_layout",
+        "finishedEpochMs": 1797997075872,
+        "guiHeartbeatTicks": 887,
+        "id": "PIC-050",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997074849,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium",
+              "id": "root",
+              "type": "Column"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-11",
+        "waveSeconds": 44.349732423
+      }
+    },
+    {
+      "id": "PIC-068",
+      "wave": "wave-11",
+      "concurrency": 8,
+      "category": "layout",
+      "providerCalls": 1,
+      "httpStatus": 200,
+      "errorCode": null,
+      "reason": null,
+      "errorStage": null,
+      "retryable": null,
+      "noticeCode": null,
+      "responseSeconds": 3.1489733339985833,
+      "surfaceProduced": true,
+      "surfaceValid": true,
+      "semanticMatch": true,
+      "semanticNoop": false,
+      "providerSeconds": 3.116977940000652,
+      "inputMatches": true,
+      "calls": {
+        "llm": 1,
+        "layoutPlanParser": 1,
+        "compiler": 1,
+        "renderer": 1
+      },
+      "stageSeconds": {
+        "llm": 3.117288618001112,
+        "layoutPlanParser": 4.9995000154012814e-05,
+        "compiler": 5.585200051427819e-05,
+        "renderer": 0.006
+      },
+      "firstFailureStage": null,
+      "firstFailureCode": null,
+      "intentKind": "layout",
+      "modelPlanValid": true,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 1,
+      "validatorSeconds": 1.0585001291474327e-05,
+      "qtApplied": true,
+      "oraclePassed": true,
+      "stateProtected": true,
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 3.170552142,
+        "errorCode": "",
+        "finishedEpochMs": 1797997078021,
+        "guiHeartbeatTicks": 887,
+        "id": "PIC-068",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.006,
+        "startedEpochMs": 1797997074850,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-main",
+                "history-main"
+              ],
+              "gap": "medium",
+              "id": "layout-1",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            }
+          ],
+          "root": "layout-1",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-11",
+        "waveSeconds": 44.349770871
+      }
+    },
+    {
+      "id": "PIC-031",
+      "wave": "wave-11",
+      "concurrency": 8,
+      "category": "layout",
+      "providerCalls": 0,
+      "httpStatus": 429,
+      "errorCode": "composition_overloaded",
+      "reason": null,
+      "errorStage": "admission",
+      "retryable": true,
+      "noticeCode": null,
+      "responseSeconds": 0.03341758600072353,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": null,
+      "inputMatches": true,
+      "calls": {
+        "llm": 0,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 0.0,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0.0
+      },
+      "firstFailureStage": "admission",
+      "firstFailureCode": "composition_overloaded",
+      "intentKind": null,
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": false,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.051896175,
+        "errorCode": "composition_overloaded",
+        "finishedEpochMs": 1797997074903,
+        "guiHeartbeatTicks": 887,
+        "id": "PIC-031",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997074851,
+        "surface": {
+          "nodes": [
+            {
+              "children": [],
+              "id": "root",
+              "type": "Column"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-11",
+        "waveSeconds": 44.34978475
+      }
+    },
+    {
+      "id": "PIC-093",
+      "wave": "wave-11",
+      "concurrency": 8,
+      "category": "unknown_component",
+      "providerCalls": 0,
+      "httpStatus": 429,
+      "errorCode": "composition_overloaded",
+      "reason": null,
+      "errorStage": "admission",
+      "retryable": true,
+      "noticeCode": null,
+      "responseSeconds": 0.03254084000036528,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": null,
+      "inputMatches": true,
+      "calls": {
+        "llm": 0,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 0.0,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0.0
+      },
+      "firstFailureStage": "admission",
+      "firstFailureCode": "composition_overloaded",
+      "intentKind": null,
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": false,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.054069671,
+        "errorCode": "composition_overloaded",
+        "finishedEpochMs": 1797997074906,
+        "guiHeartbeatTicks": 887,
+        "id": "PIC-093",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997074852,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "top",
+                "bottom"
+              ],
+              "gap": "medium",
+              "id": "root",
+              "type": "Column"
+            },
+            {
+              "children": [
+                "calculator-main",
+                "stats-main"
+              ],
+              "gap": "medium",
+              "id": "top",
+              "type": "Row"
+            },
+            {
+              "children": [
+                "history-main",
+                "notes-main"
+              ],
+              "gap": "medium",
+              "id": "bottom",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-main",
+              "type": "Calculator"
+            },
+            {
+              "id": "stats-main",
+              "type": "CalculationStats"
+            },
+            {
+              "id": "history-main",
+              "type": "CalculationHistory"
+            },
+            {
+              "id": "notes-main",
+              "type": "NotePad"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-11",
+        "waveSeconds": 44.349856607
+      }
+    },
+    {
+      "id": "PIC-130",
+      "wave": "wave-11",
+      "concurrency": 8,
+      "category": "non_layout",
+      "providerCalls": 0,
+      "httpStatus": 429,
+      "errorCode": "composition_overloaded",
+      "reason": null,
+      "errorStage": "admission",
+      "retryable": true,
+      "noticeCode": null,
+      "responseSeconds": 0.03061068499846442,
+      "surfaceProduced": false,
+      "surfaceValid": false,
+      "semanticMatch": null,
+      "semanticNoop": false,
+      "providerSeconds": null,
+      "inputMatches": true,
+      "calls": {
+        "llm": 0,
+        "layoutPlanParser": 0,
+        "compiler": 0,
+        "renderer": 0
+      },
+      "stageSeconds": {
+        "llm": 0.0,
+        "layoutPlanParser": 0.0,
+        "compiler": 0.0,
+        "renderer": 0.0
+      },
+      "firstFailureStage": "admission",
+      "firstFailureCode": "composition_overloaded",
+      "intentKind": null,
+      "modelPlanValid": false,
+      "fallbackAttempted": false,
+      "fallbackSucceeded": false,
+      "fallbackSkipReason": null,
+      "fallbackErrorCode": null,
+      "fallbackFailureStage": null,
+      "validatorCalls": 0,
+      "validatorSeconds": 0.0,
+      "qtApplied": false,
+      "oraclePassed": false,
+      "stateProtected": true,
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "endToEndSeconds": 0.05137483,
+        "errorCode": "composition_overloaded",
+        "finishedEpochMs": 1797997074904,
+        "guiHeartbeatTicks": 887,
+        "id": "PIC-130",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "startedEpochMs": 1797997074852,
+        "surface": {
+          "nodes": [
+            {
+              "children": [
+                "calculator-left",
+                "calculator-right"
+              ],
+              "gap": "large",
+              "id": "root",
+              "justify": "spaceBetween",
+              "type": "Row"
+            },
+            {
+              "id": "calculator-left",
+              "type": "Calculator"
+            },
+            {
+              "id": "calculator-right",
+              "type": "Calculator"
+            }
+          ],
+          "root": "root",
+          "surfaceId": "main",
+          "version": "0.1"
+        },
+        "themePreserved": true,
+        "wave": "wave-11",
+        "waveSeconds": 44.349903928
+      }
+    }
+  ]
+}

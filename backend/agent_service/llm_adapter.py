@@ -1,10 +1,11 @@
 """Single-call LLM adapter and closed composition envelope helpers."""
 
+import asyncio
 import json
 import math
 import time
 from collections import namedtuple
-from urllib.request import Request, urlopen
+
 
 from backend.agent_service.capability_policy import load_capability_policy
 from backend.agent_service.layout_plan import CompositionError
@@ -202,20 +203,52 @@ def validate_composition_envelope(payload, capability_policy=None):
     }
 
 
-class ChatCompletionsLlmAdapter(object):
-    def __init__(self, config):
-        self.config = config
-        self.last_response_content = None
-        self.last_response_model = None
-        self.last_request_settings = None
-        self.last_seconds = None
+def _redact_audit(value, api_key):
+    if isinstance(value, str):
+        return value.replace(api_key, "[redacted]")
+    if isinstance(value, list):
+        return [_redact_audit(item, api_key) for item in value]
+    if isinstance(value, dict):
+        return {_redact_audit(key, api_key): _redact_audit(item, api_key)
+                for key, item in value.items()}
+    return value
 
-    def generate_layout_plan(self, user_instruction, current_surface, effective_catalog,
-                             capability_policy=None):
-        """Perform exactly one provider call and return the raw composition envelope."""
-        self.last_response_content = None
-        self.last_response_model = None
-        self.last_request_settings = None
+
+class ProviderObservation:
+    def __init__(self):
+        self.response_content = None
+        self.response_model = None
+        self.request_settings = None
+        self.seconds = None
+
+
+class ChatCompletionsLlmAdapter:
+    def __init__(self, config, transport=None):
+        self.config = config
+        self.transport = transport
+        self.client = None
+        self.max_connections = 4
+
+    async def __aenter__(self):
+        import httpx2
+
+        self.client = httpx2.AsyncClient(
+            transport=self.transport, timeout=httpx2.Timeout(self.config.timeout_seconds),
+            limits=httpx2.Limits(max_connections=self.max_connections,
+                                max_keepalive_connections=self.max_connections),
+        )
+        return self
+
+    async def __aexit__(self, *exc):
+        try:
+            await self.client.aclose()
+        finally:
+            self.client = None
+
+    async def generate_layout_plan(self, user_instruction, current_surface, effective_catalog,
+                                   capability_policy=None, observation=None):
+        """Perform exactly one provider call with a request-owned observation."""
+        observation = observation if observation is not None else ProviderObservation()
         started = time.monotonic()
         policy = capability_policy or load_capability_policy()
         messages = build_constrained_messages(
@@ -227,37 +260,40 @@ class ChatCompletionsLlmAdapter(object):
             "response_format": {"type": "json_object"},
             "temperature": 0,
         }
-        self.last_request_settings = {name: payload.get(name) for name in
-                                      ("model", "temperature", "thinking", "reasoning_effort", "response_format")}
-        request = Request(
-            self.config.endpoint,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Authorization": "Bearer " + self.config.api_key,
-                "Content-Type": "application/json",
-            },
+        observation.request_settings = _redact_audit(
+            {name: payload.get(name) for name in
+             ("model", "temperature", "thinking", "reasoning_effort", "response_format")},
+            self.config.api_key,
         )
         try:
-            response = urlopen(request, timeout=self.config.timeout_seconds)
-            body = json.loads(response.read().decode("utf-8"))
+            response = await asyncio.wait_for(
+                self.client.post(
+                    self.config.endpoint, json=payload,
+                    headers={"Authorization": "Bearer " + self.config.api_key},
+                ),
+                timeout=self.config.timeout_seconds,
+            )
+            response.raise_for_status()
+            body = response.json()
             model = body.get("model")
-            self.last_response_model = model if isinstance(model, str) and model else None
+            if isinstance(model, str) and model:
+                observation.response_model = model.replace(self.config.api_key, "[redacted]")
             content = body["choices"][0]["message"]["content"]
-            self.last_response_content = content
+            observation.response_content = _redact_audit(content, self.config.api_key)
             return _decode_content(content)
         except CompositionError:
             raise
         except Exception as error:
-            raise CompositionError("intent_uncertain", [str(error)])
+            raise CompositionError("intent_uncertain", [type(error).__name__]) from error
         finally:
-            self.last_seconds = time.monotonic() - started
+            observation.seconds = time.monotonic() - started
 
     generate_composition = generate_layout_plan
 
 
-class UnavailableLlmAdapter(object):
-    def generate_layout_plan(self, user_instruction, current_surface, effective_catalog,
-                             capability_policy=None):
+class UnavailableLlmAdapter:
+    async def generate_layout_plan(self, user_instruction, current_surface, effective_catalog,
+                                   capability_policy=None, observation=None):
         raise CompositionError("intent_uncertain", ["LLM provider is not configured"])
 
     generate_composition = generate_layout_plan

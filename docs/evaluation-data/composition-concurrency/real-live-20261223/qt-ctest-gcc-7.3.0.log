@@ -1,0 +1,7 @@
+Test project /workspace/build-gcc-7.3.0
+    Start 5: frontend_surface_batch_rendering
+1/1 Test #5: frontend_surface_batch_rendering ...   Passed    1.36 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.36 sec
