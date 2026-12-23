@@ -10,7 +10,7 @@
 - 新增独立的环境监测演示模块，包含 `MonitoringPointList`、`EnvironmentOverview`、`EnvironmentTrend`、`AlarmList`、`AlarmDetail`，通过有界模拟监测数据、定时查询、纯前端选中状态及后端告警确认展示不同联动场景。所有模块与组件均可选。
 - 优化通用宿主及 Demo 组件视觉和交互，提供清晰可辨的组件边界、数据新鲜度、操作及异常反馈。由可信布局预设资源提供计算、监测、混合和空白工作台示例，保持单一通用工作台定位。
 - 建立 `WorkspaceController`，统一 AI、导入、默认布局及可信预设的 SurfaceSpec 提交、版本管理、诊断和原子渲染入口，不变更现有布局 DSL 或扩大 Agent 业务能力。
-- 沉淀开发者接入指南、最小工厂与 Adapter 示例、独立及混合模块装配、组件联动、生命周期和布局提交验收证据。后续组件市场、鼠标拖拽编辑及异步任务展望见[下一步工作清单](../../../docs/next-development-tasks.md)，另行立项。
+- 沉淀开发者接入指南、最小工厂与 Adapter 示例、独立及混合模块装配、组件联动、生命周期和布局提交验收证据。后续组件市场、鼠标拖拽编辑及异步任务展望见[下一步工作清单](../../../../docs/next-development-tasks.md)，另行立项。
 
 ## Capabilities
 

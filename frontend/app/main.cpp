@@ -14,6 +14,7 @@
 #include <QDir>
 #include <QFile>
 #include <QMessageBox>
+#include <QPushButton>
 #include <QTimer>
 #include <QUrl>
 
@@ -93,7 +94,7 @@ int main(int argc, char *argv[])
         qCritical("%s", qPrintable(error));
         return 1;
     }
-    a2ui::HostShell dynamicWindow(registry, a2ui::SurfaceValidator(catalog.multiplicity));
+    a2ui::HostShell dynamicWindow(registry, a2ui::SurfaceValidator(catalog.multiplicity), catalog);
     if (!dynamicWindow.restoreDefaultSurface()) {
         QMessageBox::critical(0, QStringLiteral("初始化失败"),
                               QStringLiteral("初始动态 Surface 无法应用"));
@@ -104,6 +105,13 @@ int main(int argc, char *argv[])
     const int height = qEnvironmentVariableIntValue("A2UI_DEMO_SCREENSHOT_HEIGHT", &heightOk);
     dynamicWindow.resize(widthOk && width > 0 ? width : 900, heightOk && height > 0 ? height : 700);
     dynamicWindow.show();
+    if (qEnvironmentVariableIsSet("A2UI_DEMO_OPEN_MARKET")
+            && dynamicWindow.marketToggleButton()) {
+        dynamicWindow.marketToggleButton()->click();
+    }
+    if (qEnvironmentVariableIsSet("A2UI_DEMO_OPEN_LAYOUT_EDIT")) {
+        dynamicWindow.setLayoutEditing(true);
+    }
 
     const QByteArray screenshotDirectory = qgetenv("A2UI_DEMO_SCREENSHOT_DIR");
     if (!screenshotDirectory.isEmpty()) {

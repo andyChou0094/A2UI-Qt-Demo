@@ -107,3 +107,150 @@ QWidget#businessCard QPushButton:disabled { color: #687482; background: #EDF2F5;
 QWidget#businessCard QPushButton[primary="true"] { background: #276C8A; color: white; }
 QWidget#businessCard QPushButton[primary="true"]:disabled { background: #D7DDE4; color: #687482; }
 QListWidget::item:selected { background: #276C8A; color: white; }
+
+/* Component market */
+QWidget#componentMarketPanel {
+    background: transparent;
+    border-top: 1px solid #354656;
+    padding-top: 6px;
+}
+QWidget#componentMarketPanel QLineEdit#marketSearchInput {
+    background: #222D38;
+    color: #F5F7FA;
+    border: 1px solid #667483;
+    border-radius: 4px;
+    padding: 6px 8px;
+}
+QWidget#componentMarketPanel QComboBox#marketModuleFilter {
+    background: #222D38;
+    color: #F5F7FA;
+    border: 1px solid #667483;
+    border-radius: 4px;
+    padding: 5px 8px;
+}
+QWidget#componentMarketPanel QComboBox#marketModuleFilter QAbstractItemView {
+    background: #222D38;
+    color: #F5F7FA;
+    selection-background-color: #276C8A;
+}
+QScrollArea#marketScrollArea {
+    background: transparent;
+    border: 0;
+}
+QWidget#marketContent {
+    background: transparent;
+}
+QLabel#marketStatusLabel {
+    background: transparent;
+    color: #B8C2CE;
+    padding: 2px 0;
+}
+QLabel#marketStatusLabel[state="notice"] {
+    color: #F2C48D;
+}
+QLabel#marketStatusLabel[state="busy"] {
+    color: #9EC5D5;
+}
+QLabel#marketModuleTitle, QLabel#marketSectionTitle {
+    background: transparent;
+    color: #F5F7FA;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 6px 0 2px 0;
+}
+QLabel#marketEmptyState {
+    background: transparent;
+    color: #B8C2CE;
+    padding: 10px 2px;
+}
+QFrame#marketComponentCard, QFrame#marketPresetCard {
+    background: #263441;
+    border: 1px solid #3B4B5A;
+    border-radius: 6px;
+}
+QLabel#marketComponentName, QLabel#marketPresetName {
+    background: transparent;
+    color: #F5F7FA;
+    font-weight: 600;
+}
+QLabel#marketComponentType, QLabel#marketPresetType {
+    background: transparent;
+    color: #9EC5D5;
+    font-family: "Noto Sans Mono CJK SC", "Noto Sans Mono", monospace;
+    font-size: 12px;
+}
+QLabel#marketComponentDescription, QLabel#marketPresetDescription,
+QLabel#marketPresetComponents, QLabel#marketPresetNote {
+    background: transparent;
+    color: #B8C2CE;
+}
+QLabel#marketComponentState, QLabel#marketPresetState {
+    background: transparent;
+    color: #D7DDE4;
+    font-size: 12px;
+}
+QWidget#componentMarketPanel QFrame#marketComponentCard QPushButton,
+QWidget#componentMarketPanel QFrame#marketPresetCard QPushButton {
+    min-height: 24px;
+    background: #2F4253;
+    color: #F5F7FA;
+    border: 1px solid #516474;
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+QWidget#componentMarketPanel QFrame#marketComponentCard QPushButton:hover,
+QWidget#componentMarketPanel QFrame#marketPresetCard QPushButton:hover {
+    background: #3A5265;
+    border-color: #4A95B1;
+}
+QWidget#componentMarketPanel QFrame#marketComponentCard QPushButton[primary="true"],
+QWidget#componentMarketPanel QFrame#marketPresetCard QPushButton[primary="true"] {
+    background: #276C8A;
+    border-color: #3C86A5;
+}
+QWidget#componentMarketPanel QFrame#marketComponentCard QPushButton[primary="true"]:hover,
+QWidget#componentMarketPanel QFrame#marketPresetCard QPushButton[primary="true"]:hover {
+    background: #2E7C9E;
+}
+QWidget#componentMarketPanel QFrame#marketComponentCard QPushButton:disabled,
+QWidget#componentMarketPanel QFrame#marketPresetCard QPushButton:disabled {
+    background: #222D38;
+    color: #687482;
+    border: 1px dashed #4A5765;
+}
+
+/* Layout editing decorations */
+QWidget#layoutEditHandle {
+    background: rgba(25, 46, 59, 235);
+    border: 1px solid #4A95B1;
+    border-radius: 5px;
+}
+QWidget#layoutEditHandle QPushButton {
+    min-height: 20px;
+    font-size: 12px;
+    background: #263441;
+    color: #F5F7FA;
+    border: 1px solid #516474;
+    border-radius: 3px;
+    padding: 2px 6px;
+}
+QWidget#layoutEditHandle QPushButton:hover {
+    background: #2E7C9E;
+    border-color: #4A95B1;
+}
+QWidget#layoutEditHandle QPushButton#layoutDeleteHandle:hover {
+    background: #8C3A42;
+    border-color: #B44048;
+}
+
+QScrollArea#workspaceControlScroll {
+    background: #192E3B;
+    border: 0;
+    padding: 0;
+}
+QWidget#workspaceControlViewport {
+    background: #192E3B;
+}
+QWidget#workspaceControlContent {
+    background: #192E3B;
+}

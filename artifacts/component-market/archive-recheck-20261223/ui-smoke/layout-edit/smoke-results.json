@@ -1,0 +1,122 @@
+[
+  {
+    "profile": "default",
+    "scale": "1.00",
+    "size": [
+      900,
+      700
+    ],
+    "preset": "default",
+    "modules": [
+      "calculation",
+      "local_tools",
+      "monitoring"
+    ],
+    "catalogSha256": "74e587a877da27405c477c8af854bfa18f2eb927b6ce16d7919ffdd19fdf583c",
+    "screenshot": "default/1.00-900x700-default/dynamic-host.png",
+    "warnings": [
+      "Warning: Ignoring XDG_SESSION_TYPE=wayland on Gnome. Use QT_QPA_PLATFORM=wayland to run on Wayland anyway.",
+      "This plugin does not support propagateSizeHints()"
+    ]
+  },
+  {
+    "profile": "default",
+    "scale": "1.25",
+    "size": [
+      900,
+      700
+    ],
+    "preset": "default",
+    "modules": [
+      "calculation",
+      "local_tools",
+      "monitoring"
+    ],
+    "catalogSha256": "74e587a877da27405c477c8af854bfa18f2eb927b6ce16d7919ffdd19fdf583c",
+    "screenshot": "default/1.25-900x700-default/dynamic-host.png",
+    "warnings": [
+      "Warning: Ignoring XDG_SESSION_TYPE=wayland on Gnome. Use QT_QPA_PLATFORM=wayland to run on Wayland anyway.",
+      "This plugin does not support propagateSizeHints()"
+    ]
+  },
+  {
+    "profile": "default",
+    "scale": "1.50",
+    "size": [
+      900,
+      700
+    ],
+    "preset": "default",
+    "modules": [
+      "calculation",
+      "local_tools",
+      "monitoring"
+    ],
+    "catalogSha256": "74e587a877da27405c477c8af854bfa18f2eb927b6ce16d7919ffdd19fdf583c",
+    "screenshot": "default/1.50-900x700-default/dynamic-host.png",
+    "warnings": [
+      "Warning: Ignoring XDG_SESSION_TYPE=wayland on Gnome. Use QT_QPA_PLATFORM=wayland to run on Wayland anyway.",
+      "This plugin does not support propagateSizeHints()"
+    ]
+  },
+  {
+    "profile": "default",
+    "scale": "1.00",
+    "size": [
+      1280,
+      800
+    ],
+    "preset": "default",
+    "modules": [
+      "calculation",
+      "local_tools",
+      "monitoring"
+    ],
+    "catalogSha256": "74e587a877da27405c477c8af854bfa18f2eb927b6ce16d7919ffdd19fdf583c",
+    "screenshot": "default/1.00-1280x800-default/dynamic-host.png",
+    "warnings": [
+      "Warning: Ignoring XDG_SESSION_TYPE=wayland on Gnome. Use QT_QPA_PLATFORM=wayland to run on Wayland anyway.",
+      "This plugin does not support propagateSizeHints()"
+    ]
+  },
+  {
+    "profile": "default",
+    "scale": "1.25",
+    "size": [
+      900,
+      700
+    ],
+    "preset": "sidebar",
+    "modules": [
+      "calculation",
+      "local_tools",
+      "monitoring"
+    ],
+    "catalogSha256": "74e587a877da27405c477c8af854bfa18f2eb927b6ce16d7919ffdd19fdf583c",
+    "screenshot": "default/1.25-900x700-sidebar/dynamic-host.png",
+    "warnings": [
+      "Warning: Ignoring XDG_SESSION_TYPE=wayland on Gnome. Use QT_QPA_PLATFORM=wayland to run on Wayland anyway.",
+      "This plugin does not support propagateSizeHints()"
+    ]
+  },
+  {
+    "profile": "default",
+    "scale": "1.50",
+    "size": [
+      900,
+      700
+    ],
+    "preset": "nested-2x2",
+    "modules": [
+      "calculation",
+      "local_tools",
+      "monitoring"
+    ],
+    "catalogSha256": "74e587a877da27405c477c8af854bfa18f2eb927b6ce16d7919ffdd19fdf583c",
+    "screenshot": "default/1.50-900x700-nested-2x2/dynamic-host.png",
+    "warnings": [
+      "Warning: Ignoring XDG_SESSION_TYPE=wayland on Gnome. Use QT_QPA_PLATFORM=wayland to run on Wayland anyway.",
+      "This plugin does not support propagateSizeHints()"
+    ]
+  }
+]

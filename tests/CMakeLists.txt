@@ -199,3 +199,26 @@ target_compile_definitions(a2ui_test_widget_modules PRIVATE A2UI_SOURCE_DIR="${C
 target_link_libraries(a2ui_test_widget_modules PRIVATE a2ui_app_shell
     a2ui_feature_monitoring a2ui_feature_calculation a2ui_feature_local_tools Qt5::Test)
 add_test(NAME frontend_widget_modules COMMAND a2ui_test_widget_modules)
+
+add_executable(a2ui_test_layout_plan_builder frontend/test_layout_plan_builder.cpp)
+target_compile_definitions(a2ui_test_layout_plan_builder PRIVATE A2UI_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+target_link_libraries(a2ui_test_layout_plan_builder PRIVATE
+    a2ui_build_contract
+    a2ui_composition
+    Qt5::Core
+    Qt5::Test
+)
+add_test(NAME frontend_layout_plan_builder COMMAND a2ui_test_layout_plan_builder)
+
+add_executable(a2ui_test_component_market frontend/test_component_market.cpp)
+target_compile_definitions(a2ui_test_component_market PRIVATE A2UI_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+target_link_libraries(a2ui_test_component_market PRIVATE
+    a2ui_app_shell
+    a2ui_build_contract
+    a2ui_composition
+    Qt5::Core
+    Qt5::Network
+    Qt5::Test
+    Qt5::Widgets
+)
+add_test(NAME frontend_component_market COMMAND a2ui_test_component_market)

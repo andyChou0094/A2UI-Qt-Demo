@@ -1,0 +1,50 @@
+{
+  "version": "0.1",
+  "root": {
+    "kind": "layout",
+    "type": "Column",
+    "children": [
+      {
+        "kind": "layout",
+        "type": "Row",
+        "children": [
+          {
+            "kind": "layout",
+            "type": "Column",
+            "children": [
+              {
+                "kind": "layout",
+                "type": "Row",
+                "children": [
+                  {
+                    "kind": "layout",
+                    "type": "Column",
+                    "children": [
+                      {
+                        "kind": "layout",
+                        "type": "Row",
+                        "children": [
+                          {
+                            "kind": "layout",
+                            "type": "Column",
+                            "children": [
+                              {
+                                "kind": "existing",
+                                "type": "Calculator",
+                                "id": "calculator-main"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

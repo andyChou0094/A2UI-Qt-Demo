@@ -1,0 +1,21 @@
+{
+  "version": "0.1",
+  "root": {
+    "kind": "layout",
+    "type": "Row",
+    "children": [
+      {
+        "kind": "existing",
+        "type": "Calculator",
+        "id": "calculator-left"
+      },
+      {
+        "kind": "existing",
+        "type": "Calculator",
+        "id": "calculator-right"
+      }
+    ],
+    "gap": "large",
+    "justify": "spaceBetween"
+  }
+}

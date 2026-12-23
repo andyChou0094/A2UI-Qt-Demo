@@ -1,6 +1,8 @@
 add_library(a2ui_app_shell STATIC
     HostShell.cpp
     HostShell.h
+    ComponentMarketPanel.cpp
+    ComponentMarketPanel.h
     Theme.cpp
     Theme.h
     theme.qrc

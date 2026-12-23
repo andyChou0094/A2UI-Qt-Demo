@@ -63,6 +63,15 @@ bool ComponentCatalog::load(ComponentCatalog *catalog, QString *error)
             return false;
         }
         result.multiplicity.insert(type, component.value("multiple").toBool());
+        ComponentDescription description;
+        description.type = type;
+        description.displayName = component.value("displayName").toString();
+        description.module = component.value("module").toString();
+        description.version = component.value("version").toString();
+        description.description = component.value("description").toString();
+        description.multiple = component.value("multiple").toBool();
+        description.layoutHints = component.value("layoutHints").toObject();
+        result.components.append(description);
     }
     *catalog = result;
     return true;

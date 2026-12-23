@@ -4,7 +4,7 @@
 
 ## 原规划基础与使用方式
 
-本文保留前一轮规划的历史优先级、边界和验收条件，供后续扩展参考。当前开发任务及实施顺序统一见[当前开发任务清单](current-development-tasks.md)。[技术架构](technical-architecture.md)描述现有实现，[评测报告](verification-and-evaluation.md)保存量化证据，[后续扩展方向](evolution-and-scaling-plan.md)保留可扩展能力及实现思路。
+本文保留前一轮规划的历史优先级、边界和验收条件，供后续扩展参考。当前开发任务及实施顺序统一见[下一步工作清单](next-development-tasks.md)。[技术架构](technical-architecture.md)描述现有实现，[评测报告](verification-and-evaluation.md)保存量化证据，[后续扩展方向](evolution-and-scaling-plan.md)保留可扩展能力及实现思路。
 
 能力门控、统一单次 LLM 调用及五类语料的首轮验收已归档。[`improve-provider-output-reliability`](../openspec/changes/archive/2026-12-21-improve-provider-output-reliability/) 已按用户确认验收通过并归档。明确/模糊的标注规则需要业务评审，数据集更新和真实重新评测暂缓。
 

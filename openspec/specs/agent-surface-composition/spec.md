@@ -42,11 +42,15 @@ LayoutPlan Fixture 与 LLM 生成的 LayoutPlan SHALL 经过同一个 Surface Co
 - **THEN** 确定性 LayoutPlan Fixture 仍可验证稳定 ID、同类型多实例、校验及完整 SurfaceSpec 生成
 
 ### Requirement: 编排 API 与业务 API 隔离
-即使运行在同一个 FastAPI 进程中，编排端点与 SQLite-backed Mock Calculation Business API 也 SHALL 使用相互独立的模块、Router、客户端和数据访问依赖；`/compose` SHALL NOT 导入或调用计算记录数据访问层。
+即使运行在同一个 FastAPI 进程中，编排端点与 SQLite-backed Mock Calculation Business API 及其他已装配业务模块（包括监测）也 SHALL 使用相互独立的模块、Router、客户端及数据访问依赖。Agent Service SHALL 根据已启用组件的有效 Catalog 编排布局，`/compose` SHALL NOT 导入或调用任何具体业务模块数据访问层或处理业务操作。
 
 #### Scenario: 编排链路没有计算记录请求权限
 - **WHEN** `/compose` 处理任意 Prompt
 - **THEN** 它既不生成也不执行 `/api/calculations*` endpoint、HTTP method 或 request body
+
+#### Scenario: 监测业务操作不由编排执行
+- **WHEN** 自然语言要求确认告警、改变监测数据或执行未开放业务 Action
+- **THEN** 按既有能力门控拒绝，编排服务不执行监测业务写入或查询数据层
 
 ### Requirement: `/compose` 先校验统一意图元数据再解析原 LayoutPlan
 
@@ -114,3 +118,30 @@ Agent Service SHALL 在最多一次 LLM 调用中获取原 LayoutPlan 及顶层 
 
 - **WHEN** current Surface 无效、备用计划也未通过校验、Provider 无法可靠分类或 Qt Renderer 应用失败
 - **THEN** 系统返回对应明确错误并显示中文可操作引导，保留最后有效页面；请求 SHALL NOT 因失败而应用未验证计划、自动恢复默认页面或伪造已满足请求的成功提示
+
+### Requirement: 编排链路使用同一有效 Catalog
+一次 `/compose` 请求 SHALL 使用可信应用装配提供的同一有效 Catalog 定义，供模型识别、LayoutPlan 校验、稳定 ID 编译、SurfaceSpec 校验及受控备用计划共同使用。文档导入、导出和默认校验 SHALL 使用当前有效 Catalog。拒绝未注册类型的引导与实际可用组件相符。
+
+#### Scenario: 单模块环境请求其他模块组件
+- **WHEN** 编排服务仅启用监测模块，模型请求创建未启用的计算组件
+- **THEN** 该请求按同一有效 Catalog 被模型门控或后续类型校验拒绝，错误引导反映实际可用模块组件
+
+### Requirement: 确定性手动 LayoutPlan 编译接口
+
+Backend SHALL 提供 `POST /surface/compile` 接收封闭的 `{currentSurface, plan}` 请求，遵循现有 LayoutPlan 和 SurfaceSpec v0.1 合同。接口 SHALL 以启动时的有效 Catalog 和 Capability Policy 对当前布局与目标计划实施校验，使用既有 Surface Compiler 分配新实例 ID、复用 `existing` ID，并执行目标 Surface 校验后返回 `{surface}`。接口 SHALL 不调用 LLM、读取业务数据或执行业务写入；不支持的类型、能力、字段、复杂度或实例约束 SHALL 返回现有结构化错误诊断。可用于组件市场点击添加和手动拖拽编辑中的候选生成。
+
+#### Scenario: 无 Provider 的确定性编译
+- **WHEN** 用户从有效空 Surface 或已有 Surface 提交合法计划
+- **THEN** Backend 在零 LLM 调用条件下返回合法、确定性的完整 SurfaceSpec，原 `/compose` 及文档 API 行为兼容
+
+#### Scenario: 计划引用未注册类型、重复身份或关闭能力
+- **WHEN** 手动计划包含未授权组件、超出多实例限制、非法 `existing` 引用、协议外字段或未启用布局能力
+- **THEN** 校验拒绝并返回结构化错误，响应不包含可提交 Surface，业务数据层无访问
+
+#### Scenario: Catalog 摘要不一致或当前 Surface 无效
+- **WHEN** 可信 Qt 客户端携带的 Catalog 摘要与 Backend 不一致，或当前布局未通过校验
+- **THEN** 接口返回明确不一致或非法当前布局诊断，不生成目标
+
+#### Scenario: 手动编辑计划保持身份并确定性编译
+- **WHEN** 手动拖拽、移动、删除或构造嵌套布局后，Qt 提交由当前 Surface 转换并修改的目标计划
+- **THEN** 接口复用同一 Compiler、Catalog、Policy 与 Validator，为 `new` 业务叶分配稳定 ID、保留 `existing` 业务 ID 与受控属性，并在无 LLM 调用的条件下返回完整目标

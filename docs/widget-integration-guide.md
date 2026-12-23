@@ -145,7 +145,7 @@ docker run --rm -e QT_QPA_PLATFORM=offscreen -v "$PWD:/workspace"   a2ui-qt-tool
 
 ### 4.1 后续异步编排的协议衔接
 
-**目前** `/compose` 为 FastAPI 同步端点，由线程池执行单次 LLM 阻塞调用；Qt 通过网络异步等待完整 Surface。业务组件的定时读取与自身 Service 独立于编排。WorkspaceController 为每次布局请求保存 `Request{identity, revision}`，其中 identity 为本地请求身份，revision 为发起时的有效布局版本。收到候选后仅在身份仍有效且 revision 未变化时进入同一个原子提交入口。
+**目前** `/compose` 为 FastAPI 同步端点，由线程池执行单次 LLM 阻塞调用；Qt 通过网络异步等待完整 Surface。业务组件的定时读取与自身 Service 独立于编排。市场点击添加与手动编辑通过 `SurfaceCompileClient` 进入确定性编译链路，预设经文档校验。WorkspaceController 为每次布局请求保存 `Request{identity, revision}`，其中 identity 为本地请求身份，revision 为发起时的有效布局版本。收到候选后仅在身份仍有效且 revision 未变化时进入同一个原子提交入口。
 
 后续引入原生异步编排任务时，应把任务身份、会话身份、基准版本、任务状态、取消/超时和请求结果放在任务 API 的传输与控制上下文。服务端任务使用发起时的 Catalog、Policy、当前 Surface 快照编译候选；客户端根据任务身份关联本地 Request，交给同一 WorkspaceController。后台任务成功只说明候选已生成，工作台成功仍以 Renderer 实际提交为准。
 

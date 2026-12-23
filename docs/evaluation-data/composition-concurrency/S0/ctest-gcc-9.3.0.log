@@ -1,0 +1,39 @@
+Test project /workspace/build-gcc-9.3.0
+      Start  1: frontend_build_contract
+ 1/17 Test  #1: frontend_build_contract ............   Passed    0.07 sec
+      Start  2: frontend_widget_registry
+ 2/17 Test  #2: frontend_widget_registry ...........   Passed    0.14 sec
+      Start  3: frontend_surface_validator
+ 3/17 Test  #3: frontend_surface_validator .........   Passed    0.02 sec
+      Start  4: frontend_surface_renderer
+ 4/17 Test  #4: frontend_surface_renderer ..........   Passed    0.02 sec
+      Start  5: frontend_surface_batch_rendering
+ 5/17 Test  #5: frontend_surface_batch_rendering ...   Passed    1.25 sec
+      Start  6: frontend_host_shell
+ 6/17 Test  #6: frontend_host_shell ................   Passed    0.59 sec
+      Start  7: frontend_reconciliation_state
+ 7/17 Test  #7: frontend_reconciliation_state ......   Passed    0.04 sec
+      Start  8: frontend_composition_client
+ 8/17 Test  #8: frontend_composition_client ........   Passed    0.08 sec
+      Start  9: frontend_surface_document_client
+ 9/17 Test  #9: frontend_surface_document_client ...   Passed    0.02 sec
+      Start 10: frontend_demo_widgets
+10/17 Test #10: frontend_demo_widgets ..............   Passed    2.46 sec
+      Start 11: frontend_calculator
+11/17 Test #11: frontend_calculator ................   Passed    0.02 sec
+      Start 12: frontend_calculation_service
+12/17 Test #12: frontend_calculation_service .......   Passed    0.12 sec
+      Start 13: backend_unit
+13/17 Test #13: backend_unit .......................   Passed    0.44 sec
+      Start 14: backend_integration
+14/17 Test #14: backend_integration ................   Passed    0.09 sec
+      Start 15: frontend_widget_modules
+15/17 Test #15: frontend_widget_modules ............   Passed   11.11 sec
+      Start 16: frontend_layout_plan_builder
+16/17 Test #16: frontend_layout_plan_builder .......   Passed    0.01 sec
+      Start 17: frontend_component_market
+17/17 Test #17: frontend_component_market ..........   Passed    0.83 sec
+
+100% tests passed, 0 tests failed out of 17
+
+Total Test time (real) =  17.33 sec

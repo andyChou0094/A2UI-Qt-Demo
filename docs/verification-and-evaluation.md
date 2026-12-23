@@ -1,6 +1,6 @@
 # 验证与评测报告
 
-更新日期：2026-12-22（Asia/Shanghai）
+更新日期：2026-12-23（Asia/Shanghai）
 
 ## 当前结论
 
@@ -27,6 +27,45 @@
 本轮完整代码审查发现并修复了工厂误销毁、非 GUI 线程/重入应用、过期候选、监测重启、计算写入归属、畸形文档校验及可扩展组件 ID 等问题。新增的检查记录直接工厂及遗留 Adapter 通过独立接入认证，详见[代码审查报告](widget-integration-review.md)。
 
 评测数据位于 [widget-integration](evaluation-data/widget-integration/)，截图与运行摘要位于 [artifacts/widget-integration](../artifacts/widget-integration/)。已有 Qt 工具链容器 Python 缺少 FastAPI 的依赖用例仍按原约定跳过，完整 Backend 测试使用独立 Linux Python 环境。
+
+## 组件市场与手动编辑离线验收（2026-12-22）
+
+本轮在组件模块化基线之上完成并归档 [`add-component-market`](../openspec/changes/archive/2026-12-23-add-component-market/) 的 27 项任务，新增组件市场、可信预设、`POST /surface/compile` 和手动布局编辑；未新增真实 Provider 请求。UI 证据位于 [artifacts/component-market](../artifacts/component-market/)。
+
+| 验证目标 | 结果 |
+|---|---|
+| Linux Backend 单元 / 集成 | 108/108、45/45 |
+| Qt 5.12.8 双 GCC CTest | GCC 7.3.0、9.3.0 各 17/17 |
+| 确定性计划编译 | 合法空/现有/权重布局、重复允许类型、单实例拒绝、未注册/非法计划/协议外字段、能力策略拒绝、零 Provider 调用、无业务数据访问、Catalog 摘要 409 |
+| 组件市场与预设 | 组件描述与模块分组、名称/类型/用途搜索、模块过滤、零模块/无匹配/单实例状态、预设索引与可用性、预设应用失败保护 |
+| 手动编辑 | 与 Backend 共享转换 Fixture 一致、点击默认落点、同容器排序、跨容器移动、边缘插入、正交嵌套、删除、根业务叶、no-op、非法来源、受控 MIME 载荷、落点几何解析 |
+| 手动编辑与 AI 兼容 | 顺序提交、QWidget 身份与输入状态保持、失败/过期保留页面、编排执行期间禁用手动编辑、手动编辑后 `/compose` 的 `currentSurface` 与最新有效 DSL 一致 |
+| 冻结语料离线回放 | 受控 envelope 合同 140/140；历史真实回包重放 138/140（PIC-057、PIC-080 已知分类差异）；历史故障回归 3/3；报告见 [offline-replay.json](../artifacts/component-market/offline-replay.json) |
+| UI 与可达性 | 组件市场展开与布局编辑入口、拖拽来源状态、900×700 截图；控制区采用可滚动容器以保持窄高度可达；三档缩放、五类代表 DSL 与单窗口截图冒烟通过 |
+| 源码策略、生成物与 OpenSpec strict | 通过 |
+
+确定性编译与手动编辑的跨语言转换合同固定在同一组 Surface→LayoutPlan Fixture；Backend 测试验证当前 Surface 校验、能力推导和目标编译，Qt 测试验证转换、计划构造与提交前状态保护。组件市场测试通过受控 HTTP 回包覆盖点击添加、预设导入、编译失败和过期结果；手动编辑测试覆盖控件实例复用、当前 DSL 同步和编排互斥。组件边缘拖拽缩放按 SurfaceSpec v0.1 的尺寸语义复核后暂缓，限制与后续评估条件见[归档设计决策 9](../openspec/changes/archive/2026-12-23-add-component-market/design.md#9-组件边缘拖拽缩放暂不纳入本轮)。
+
+真实 Provider 冻结 140 条结果保持 138/140，本轮评测不新增供应商请求；原 140 条真实回包、监测语料和历史离线证据继续独立保存。
+
+### 归档前复验（2026-12-23）
+
+在当前组件市场实现上重新执行 Backend 测试、双 GCC 构建及 CTest、冻结语料完整离线回放，并使用 Linux Qt/ICU 运行缓存及独立本地 Backend 复验业务模块装配与市场/编辑界面。OpenSpec 工件全部完成、任务 27/27、Change strict 校验及 15 项主规格 strict 校验均通过。业务验收满足本轮 MVP，Change 已归档并同步主规格。
+
+| 复验项 | 本次结果 |
+|---|---|
+| Linux Backend 单元与集成 | 108/108、45/45 |
+| GCC 7.3.0 / GCC 9.3.0 完整 CTest | 各 17/17 |
+| 受控离线回放（HTTP + Qt） | 140/140，其中允许类实际 Qt 应用 85/85，状态保护 140/140 |
+| 原真实回包完整重放 | 138/140，复现 PIC-057、PIC-080 两个既有分类差异；历史故障回归 3/3 |
+| 各 profile 实际 Backend/Qt 冒烟 | 22/22，覆盖六个 profile、100/125/150% 缩放及代表性布局 |
+| 默认 profile 展开市场 / 布局编辑 | 各 6/6 截图冒烟，覆盖 900×700 三档缩放、1280×800 和代表性嵌套布局；宿主运行环境中文可读 |
+| 源码策略 / Ubuntu 启动预检 | 通过，默认端口 8000 被已有进程占用，改用 18763 预检通过 |
+| OpenSpec | `add-component-market` strict 通过，27/27，主规格 15/15 |
+
+归档复验的原始离线报告和 UI 截图保存在 [archive-recheck-20261223](../artifacts/component-market/archive-recheck-20261223/)，其中 [离线重放](../artifacts/component-market/archive-recheck-20261223/offline-replay.json)、[模块装配](../artifacts/component-market/archive-recheck-20261223/ui-smoke/smoke-results.json)、[市场](../artifacts/component-market/archive-recheck-20261223/ui-smoke/market/smoke-results.json) 和[编辑](../artifacts/component-market/archive-recheck-20261223/ui-smoke/layout-edit/smoke-results.json)分别保留执行记录。本次离线报告的 `implementationSha256` 与前一日一致，仍为 `7f08f378953ea097e256171afa5db89e44e02db2032f6e77679bd08dea01a398`。
+
+复验以 Qt 自动化交互、落点解析/计划构造合同和截图冒烟覆盖手动编辑，未另行执行桌面真鼠标完整拖拽体验；历史真实 Provider 回包用于离线重放，本次真实 Provider 请求为 0。真实网络语义、原生异步并发容量与多轮会话表现仍由后续专项验收提供证据。
 
 ## 改造前验证覆盖
 
@@ -163,10 +202,10 @@ python3 scripts/run_composition_regression.py \
   --qt-replay-command "$qt_replay_command" --output /tmp/intent-offline.json
 ```
 
-组件模块化的完整离线重放在上述命令增加 `--full-offline`；新监测语料使用 `python3 scripts/run_monitoring_composition.py --qt-replay-command "$qt_replay_command" --output /tmp/monitoring-offline.json`。真实本地模块装配与截图使用 `scripts/run_widget_profile_smoke.py --qt <ELF> --runtime <Qt运行目录> --output <证据目录>`。
+组件模块化的完整离线重放在上述命令增加 `--full-offline`；新监测语料使用 `python3 scripts/run_monitoring_composition.py --qt-replay-command "$qt_replay_command" --output /tmp/monitoring-offline.json`。真实本地模块装配与截图使用 `scripts/run_widget_profile_smoke.py --qt <ELF> --runtime <Qt运行目录> --output <证据目录>`。组件市场与手动编辑合同随标准命令执行，也可在构建目录定向运行 `ctest -R "frontend_layout_plan_builder|frontend_component_market|frontend_host_shell"`；Backend 确定性编译测试包含在单元和集成套件中。
 
 真实 runner 使用同一入口和本地 Provider 配置，额外要求 `--real --confirm-real-provider --max-real-requests 140`、独立 `--run-id` 和新输出文件。此次数据集重新评审及新增真实请求暂缓。命令用于记录实验方法。
 
 ## 证据边界与后续方向
 
-目前证据支持 Demo 范围内的合法编排、状态保留与安全拒绝。五类样本和两次单轮真实运行尚未覆盖真实存量组件、生产权限、多用户并发及长期时延分布。当前完整合规性和业务语义表现支持保留本轮方案。已确认的开发安排见[当前开发任务清单](current-development-tasks.md)，评测判据及数据集的进一步优化保留于[后续扩展方向](evolution-and-scaling-plan.md)。
+目前证据支持 Demo 范围内的合法编排、状态保留与安全拒绝。五类样本和两次单轮真实运行尚未覆盖真实存量组件、生产权限、多用户并发及长期时延分布。当前完整合规性和业务语义表现支持保留本轮方案。已确认的开发安排见[下一步工作清单](next-development-tasks.md)，评测判据及数据集的进一步优化保留于[后续扩展方向](evolution-and-scaling-plan.md)。

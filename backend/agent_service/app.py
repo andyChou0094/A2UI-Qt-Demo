@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from backend.agent_service.capability_policy import load_capability_policy
+from backend.agent_service.compile_router import router as compile_router
 from backend.agent_service.layout_plan import SurfaceCompiler
 from backend.agent_service.llm_adapter import adapter_from_environment
 from backend.agent_service.metrics import CompositionMetrics
@@ -42,5 +43,6 @@ def create_agent_app(llm_adapter=None, surface_compiler=None, capability_policy_
         return await call_next(request)
 
     application.include_router(router)
+    application.include_router(compile_router)
     application.include_router(surface_document_router)
     return application

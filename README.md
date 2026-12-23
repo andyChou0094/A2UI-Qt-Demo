@@ -8,8 +8,10 @@
 - 重排时复用业务 QWidget，保留同一实例的输入、草稿、计时等状态。计算记录经后端持久化并由历史和统计组件独立读取；环境监测支持模拟温湿度、趋势、共享选择和告警确认。
 - 支持 SurfaceSpec 导入、导出和恢复默认。任何未通过校验或无法提交的目标均保留最后有效页面。
 - 对关闭能力、未注册组件及非编排请求提供可解释的拒绝。模糊请求可应用合法模型布局。模型计划非法时，在当前有业务组件的条件下尝试受控备用布局。
+- 通用工作台提供可折叠组件市场：按模块浏览、搜索已启用组件并显示用途、实例限制和可添加状态；支持点击添加、从市场拖入，以及可应用的计算、工具、监测、混合、兼容和空白预设。
+- 手动布局编辑通过显式入口、拖拽把手和落点/方向预览完成同容器排序、跨容器移动、边缘插入、正交嵌套和删除；不直接修改活动 QWidget 树，失败保留最后有效页面和业务状态。模型编排请求执行期间禁用手动编辑，手动编辑成功后当前 Surface DSL 同步到后续 AI 请求。
 
-当前开放能力限定在有效 Catalog 授权的组件和布局范围内，任意样式、脚本、业务 Action、外部数据请求、Grid/Dock/Splitter 等尚未开放。真实存量 QWidget 的嵌入、状态、依赖及业务权限仍需逐类认证。
+当前开放能力限定在有效 Catalog 授权的组件和布局范围内，任意样式、脚本、业务 Action、外部数据请求、Grid/Dock/Splitter 等尚未开放；组件边缘拖拽缩放也尚未开放，尺寸仍由 Row/Column 权重与业务 QWidget 自身尺寸策略决定。真实存量 QWidget 的嵌入、状态、依赖及业务权限仍需逐类认证。
 
 ## 方案概览
 
@@ -23,7 +25,7 @@ LLM（单次调用：意图元数据 + LayoutPlan）
 服务端校验 → Qt 独立校验 → QWidget 复用与原子提交
 ```
 
-两层 DSL 隔离模型规划与原生对象身份。Renderer 使用稳定 ID 和组件类型复用既有对象，WidgetRegistry 决定实际可创建的受信任组件。完整机制、字段和示例见[技术架构](docs/technical-architecture.md)。
+组件市场点击添加和手动编辑从当前有效 Surface 构造目标 LayoutPlan，经 `POST /surface/compile` 确定性编译并进入同一个 WorkspaceController 提交入口，不调用模型；手动编辑与模型编排互斥，成功后当前布局 DSL 同步到下一次 AI 请求。两层 DSL 隔离模型规划与原生对象身份。Renderer 使用稳定 ID 和组件类型复用既有对象，WidgetRegistry 决定实际可创建的受信任组件。完整机制、字段和示例见[技术架构](docs/technical-architecture.md)。
 
 ## 快速体验
 
@@ -39,13 +41,15 @@ scripts/start_ubuntu_demo.sh
 
 ## 当前验证结论
 
-2026-12-22 组件模块化验收结果见[验证与评测报告](docs/verification-and-evaluation.md)。原冻结 140 条真实 Provider 与 Qt 联合评测结果仍为 138/140，本轮执行离线兼容重放及新监测语料，未增加真实 Provider 请求。
+2026-12-22 组件模块化及组件市场/手动编辑验收、2026-12-23 归档前复验结果见[验证与评测报告](docs/verification-and-evaluation.md)。归档前复验 Backend 单元 108/108、集成 45/45，双 GCC CTest 各 17/17，冻结语料受控离线回放 140/140，历史真实回包重放 138/140；未增加真实 Provider 请求，原冻结 140 条真实 Provider 与 Qt 联合评测结果仍为 138/140。
 
 评测口径、前后对照、原始回包与可复现入口统一见[验证与评测报告](docs/verification-and-evaluation.md)。
 
 ## 当前开发任务
 
-当前开发以[当前开发任务清单](docs/current-development-tasks.md)为准，优先完成[组件模块化接入与通用工作台架构改造](openspec/changes/standardize-widget-integration/)。验收后推进[下一步工作清单](docs/next-development-tasks.md)中的组件市场、手动拖拽布局编辑及异步编排任务。外部 MQ 与长期记忆暂缓。
+[组件模块化接入与通用工作台架构改造](openspec/changes/archive/2026-12-22-standardize-widget-integration/)（30/30）和[组件市场与手动拖拽布局编辑](openspec/changes/archive/2026-12-23-add-component-market/)（27/27）均已通过验收并归档，相关主规格已同步。当前交付情况见[开发状态](docs/development-status.md)。
+
+下一阶段依次推进**异步化改造（含并发模拟测试）、会话管理及持久化、对话短期记忆**，业务范围、实施步骤及验收条件统一见[下一步工作清单](docs/next-development-tasks.md)。
 
 ## 文档地图
 
@@ -54,7 +58,7 @@ scripts/start_ubuntu_demo.sh
 | 业务能力、协议、组件职责和算法 | [技术架构](docs/technical-architecture.md) · [组件接入指南](docs/widget-integration-guide.md) · [代码审查报告](docs/widget-integration-review.md) |
 | 结论、覆盖、缺陷和真实评测证据 | [验证与评测报告](docs/verification-and-evaluation.md) · [评测数据索引](docs/evaluation-data/README.md) |
 | 构建、配置、操作与常见问题 | [Ubuntu 启动指南](docs/getting-started.md) · [运行细节](docs/ubuntu-runtime.md) · [工具链矩阵](docs/toolchain-matrix.md) |
-| 当前开发进度 | [开发状态](docs/development-status.md) |
+| 当前开发进度与下一阶段计划 | [开发状态](docs/development-status.md) · [下一步工作清单](docs/next-development-tasks.md) |
 | 方案说明与答辩 | [面试答辩与证据口径](docs/interview-defense-guide.md) |
 | 决策依据、历史和行为合同 | [生成式 UI 布局模型调研](docs/research/generative-ui-layout-comparison.md) · [ADR](docs/adr/) · [OpenSpec 主规格](openspec/specs/) · [OpenSpec 归档](openspec/changes/archive/) · [早期 A2UI 调研](A2UI调研.md) |
 

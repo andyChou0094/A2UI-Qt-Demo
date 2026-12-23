@@ -1,33 +1,34 @@
 # 技术架构
 
-更新日期：2026-12-22
+更新日期：2026-12-23
 
 ## 业务目标与架构
 
 存量 QWidget 同时承载显示、内部布局、局部状态、信号槽与 Service 调用。项目将动态工作台组织与这些既有业务职责隔离，允许 Agent 重排和增删已批准的完整业务组件。开发者维护 Catalog、工厂和能力策略，Qt 自身继续管理业务对象与几何布局。
 
 ```text
-HostShell（Prompt + 当前 Surface）
-    │ POST /compose
-    ▼
-Agent Service
-    ├─ Effective Catalog / Capability Policy
-    ├─ LLM Adapter → 意图元数据门控
-    ├─ LayoutPlan Parser / Validator → Surface Compiler
-    └─ SurfaceSpec Validator
-    │ 完整 Surface + 可选 notice 或结构化错误
-    ▼
-CompositionClient → WorkspaceController → Qt Validator → Renderer / Reconciliation
-                                         │
-                                   WidgetRegistry
-                                         ▼
-                 已启用业务模块的 QWidget 工厂
+AI Prompt + 当前 Surface                 组件市场添加 / 手动编辑
+       │ POST /compose                     │ LayoutPlanBuilder
+       │                                   │ POST /surface/compile
+       ▼                                   ▼
+LLM Adapter → 意图元数据门控            从计划推导所需能力
+       └───────────┬─────────────────────┘
+                   ▼
+    Effective Catalog / Capability Policy
+    LayoutPlan 校验 → Surface Compiler → SurfaceSpec 校验
+                   │ 完整候选 Surface
+                   ▼
+         WorkspaceController ← 文档校验 / 可信默认布局
+                   ▼
+         Qt Validator → Renderer / Reconciliation
+                   ▼
+         WidgetRegistry → 已装配业务 QWidget
 ```
 
 | 模块 | 职责与实现位置 |
 |---|---|
-| HostShell / CompositionClient / WorkspaceController | Prompt、候选结果、唯一有效 Surface、布局版本、诊断与文档操作（`frontend/app/`、`frontend/composition/`） |
-| Backend Agent Service | 模型调用、元数据门控、计划校验、编译、服务端文档 API（`backend/agent_service/`） |
+| HostShell / ComponentMarketPanel / CompositionClient / SurfaceCompileClient / WorkspaceController | Prompt、组件市场与预设、拖拽布局编辑、候选结果、唯一有效 Surface、布局版本、诊断与文档操作（`frontend/app/`、`frontend/composition/`） |
+| Backend Agent Service | 模型调用、元数据门控、计划校验、编译、确定性计划编译 API、服务端文档 API（`backend/agent_service/`） |
 | Catalog / Policy / Schema | 共享的组件、能力和交换合同（`shared/catalog/`、`shared/protocol/`、`shared/schema/`） |
 | Qt Validator / Renderer / Registry | 对目标独立校验，通过可信工厂构建候选树并提交（`frontend/composition/`、`frontend/component_registry/`） |
 | Qt 业务模块 | 本地工具、计算、监测组件及各自 Service（`frontend/features/`） |
@@ -83,6 +84,27 @@ Python 与 Qt Validator 均检查封闭字段、类型、实例数量、节点�
 
 详见 [SurfaceSpec Schema](../shared/schema/surface-spec-v0.schema.json)、[布局语义](../shared/protocol/layout-semantics.md)及[合同 Fixture](../shared/fixtures/surface-spec/)。
 
+### 组件市场与手动布局编辑
+
+Qt `ComponentCatalog` 保留同次加载的只读组件描述、布局提示与实例限制；组件市场直接消费该快照，按模块分组显示名称、类型、用途和可添加状态，不另行查询运行时元数据。单实例组件已存在时市场禁用重复添加并提示先移除；未启用或未注册类型不会出现在可用集合。预设索引为[本地可信资源](../shared/layout-presets/index.json)，每项映射到受信任 SurfaceSpec；市场在应用前校验资源与当前 Catalog，缺少类型时显示不可用原因。预设包含计算、工具、监测、混合、兼容和空白，应用时经 `/surface/import` 校验完整 Surface 与统一提交。
+
+`LayoutPlanBuilder` 从当前有效 Surface 转换完整目标计划，保留容器属性、子项顺序及业务叶的 `existing` ID/type/weight。点击添加默认在空容器或根 Column 末尾追加新叶；非空根 Row 或根业务叶由外层 Column 包裹，原布局作为第一子项，新叶作为第二子项。新叶只携带授权的 `kind=new` 和 `type`。
+
+`SurfaceCompileClient` 提交 `POST /surface/compile`，执行以下封闭合同。
+
+| 项目 | 合同 |
+|---|---|
+| 请求 | `{currentSurface, plan}`，采用既有 Catalog 摘要请求头及两种 v0.1 DSL |
+| 校验与编译 | 当前 Surface Validator → LayoutPlan Parser/Validator → `plan_capabilities` → SurfaceCompiler → 目标 Surface Validator |
+| 所需能力 | `existing` 使用 `component.select`，新增或移除业务叶使用 `component.add-remove`，布局节点使用 `layout.row-column`，受控几何字段使用 `layout.gap-align-justify-weight` |
+| 返回 | 完整 `{surface}` 或既有结构化错误；Catalog 摘要不一致返回 409，非法目标或关闭能力拒绝 |
+
+该接口复用当前 Catalog 与 Policy，零 LLM 调用、零业务数据层访问。Compiler 分配新业务 ID，保留 `existing` 业务 ID。双语言 Surface→LayoutPlan 行为以[共享 Fixture](../shared/fixtures/layout-plan/from-surface/) 约束。
+
+手动布局编辑由 HostShell 的显式“布局编辑”入口、宿主维护的拖拽把手和落点叠加层完成。拖动载荷限定为内部 MIME 中的 `new` 组件类型或 `existing` 业务组件身份，目标位置由当前有效布局的节点几何命中；拖动预览和取消不修改活动 QWidget 树或业务状态，释放后构造目标计划再编译。支持同容器排序、跨容器移动、边缘插入、正交 Row/Column 嵌套、追加和删除业务叶，不移动布局容器。取消、同位置释放或无效落点不提交；删除保留其他合法容器及属性，嵌套时按确定性规则把被包裹叶子的 `weight` 转移到新容器。实际提交、互斥与版本保护见下文。
+
+组件边缘拖拽缩放不在当前 SurfaceSpec v0.1 表达范围内：DSL 没有像素尺寸字段，`weight` 仅控制 Row/Column 主轴相对伸展，跨轴尺寸和自由尺寸需扩展协议并逐类认证真实 QWidget 的尺寸策略；相对权重调整的可行性及限制见[归档设计决策 9](../openspec/changes/archive/2026-12-23-add-component-market/design.md#9-组件边缘拖拽缩放暂不纳入本轮)，后续按明确业务需要评估。
+
 ## QWidget 几何布局与身份保护
 
 ### 布局字段与 Qt 映射
@@ -135,7 +157,7 @@ HTTP、模型、校验或暂存失败时活动 Surface 保持不变，HostShell 
 
 ### 工作台提交与文档
 
-WorkspaceController 在 GUI 线程维护有效 Surface、来源和递增版本。编排目前在 Backend 同步线程池调用 LLM，Qt 非阻塞等待 HTTP；请求身份与基准版本属于控制上下文，后续异步任务接口继续交付同一候选并复用提交检查。参见[异步编排协议衔接](widget-integration-guide.md#41-后续异步编排的协议衔接)。编排与文档客户端交付候选及请求身份、基准版本，Controller 检查提交资格并调用 Renderer；只有实际应用成功才更新有效 JSON、来源及版本。导出使用当前有效 JSON。默认恢复采用 profile 对应的可信预设资源。
+WorkspaceController 在 GUI 线程维护有效 Surface、来源和递增版本。编排目前在 Backend 同步线程池调用 LLM，Qt 非阻塞等待 HTTP；请求身份与基准版本属于控制上下文，后续异步任务接口继续交付同一候选并复用提交检查。参见[异步编排协议衔接](widget-integration-guide.md#41-后续异步编排的协议衔接)。编排、手动编辑、组件添加及文档客户端交付完整候选与 `Request{identity, revision}`；Controller 检查请求身份、基准版本及 GUI 线程提交资格后调用 Renderer。只有实际应用成功才更新有效 JSON、来源及版本。导出使用当前有效 JSON。默认恢复采用 profile 对应的可信预设资源。组件市场点击添加、可信预设和手动编辑都必须经该入口更新有效 JSON；AI 编排请求始终读取该 JSON 作为 `currentSurface`，前端不维护另一份布局 DSL。模型编排、确定性编译和文档请求执行期间布局操作互斥，禁用 AI 编排、市场添加、拖拽、预设、导入、导出及默认恢复；业务组件内部交互与独立 API 继续运行。成功、失败或过期后恢复操作入口。
 
 ### 文档与业务服务
 
@@ -146,6 +168,6 @@ WorkspaceController 在 GUI 线程维护有效 Surface、来源和递增版本�
 
 ## 当前边界
 
-当前只处理单一 `main` Surface、三个可选模块内的十类 Demo QWidget、Row/Column 与受控布局属性。任意样式、Grid/Dock/Splitter、重叠、响应式断点、动态业务逻辑等均未开放。真实存量 QWidget 的 GUI 线程、parent/reparent、依赖 ABI、业务权限、复杂 native 控件与生产级并发仍需认证或扩展。
+当前只处理单一 `main` Surface、三个可选模块内的十类 Demo QWidget、Row/Column 与受控布局属性。任意样式、Grid/Dock/Splitter、重叠、响应式断点、动态业务逻辑等均未开放。SurfaceSpec v0.1 不提供 `width/height` 等像素尺寸字段，组件尺寸由布局权重与业务 QWidget 自身尺寸策略共同决定；组件边缘拖拽缩放需另行评估协议扩展。真实存量 QWidget 的 GUI 线程、parent/reparent、依赖 ABI、业务权限、复杂 native 控件与生产级并发仍需认证或扩展。
 
-当前能力的可验证结论见[评测报告](verification-and-evaluation.md)，业务需求与演进模式见[后续扩展方向](evolution-and-scaling-plan.md)。
+当前编排任务原生异步执行、会话及对话布局的持久化、会话内短期记忆属于[下一步工作清单](next-development-tasks.md)中的待实施能力。当前能力的可验证结论见[评测报告](verification-and-evaluation.md)。

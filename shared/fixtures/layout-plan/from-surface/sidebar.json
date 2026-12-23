@@ -1,0 +1,47 @@
+{
+  "version": "0.1",
+  "root": {
+    "kind": "layout",
+    "type": "Row",
+    "children": [
+      {
+        "kind": "layout",
+        "type": "Column",
+        "children": [
+          {
+            "kind": "existing",
+            "type": "CalculationStats",
+            "id": "stats-main"
+          },
+          {
+            "kind": "existing",
+            "type": "Clock",
+            "id": "clock-main"
+          }
+        ],
+        "gap": "small",
+        "weight": 1
+      },
+      {
+        "kind": "layout",
+        "type": "Column",
+        "children": [
+          {
+            "kind": "existing",
+            "type": "Calculator",
+            "id": "calculator-main"
+          },
+          {
+            "kind": "existing",
+            "type": "CalculationHistory",
+            "id": "history-main"
+          }
+        ],
+        "gap": "medium",
+        "weight": 3
+      }
+    ],
+    "gap": "large",
+    "justify": "start"
+  }
+}

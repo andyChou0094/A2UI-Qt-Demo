@@ -1,6 +1,10 @@
 add_library(a2ui_composition STATIC
     CompositionClient.cpp
     CompositionClient.h
+    SurfaceCompileClient.cpp
+    SurfaceCompileClient.h
+    LayoutPlanBuilder.cpp
+    LayoutPlanBuilder.h
     SurfaceDocumentClient.cpp
     SurfaceDocumentClient.h
     WorkspaceController.cpp

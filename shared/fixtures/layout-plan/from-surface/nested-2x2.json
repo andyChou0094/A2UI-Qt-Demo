@@ -1,0 +1,44 @@
+{
+  "version": "0.1",
+  "root": {
+    "kind": "layout",
+    "type": "Column",
+    "children": [
+      {
+        "kind": "layout",
+        "type": "Row",
+        "children": [
+          {
+            "kind": "existing",
+            "type": "Calculator",
+            "id": "calculator-main"
+          },
+          {
+            "kind": "existing",
+            "type": "CalculationStats",
+            "id": "stats-main"
+          }
+        ],
+        "gap": "medium"
+      },
+      {
+        "kind": "layout",
+        "type": "Row",
+        "children": [
+          {
+            "kind": "existing",
+            "type": "CalculationHistory",
+            "id": "history-main"
+          },
+          {
+            "kind": "existing",
+            "type": "NotePad",
+            "id": "notes-main"
+          }
+        ],
+        "gap": "medium"
+      }
+    ],
+    "gap": "medium"
+  }
+}

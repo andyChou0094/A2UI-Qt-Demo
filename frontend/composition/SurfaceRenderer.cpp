@@ -259,6 +259,14 @@ SurfaceApplyResult SurfaceRenderer::apply(const QByteArray &surfaceJson)
     }
     activeLeaves_ = committedLeaves;
     activeTypes_ = targetTypes;
+    activeWidgets_.clear();
+    const QList<QWidget *> widgets = host_->findChildren<QWidget *>();
+    for (QWidget *widget : widgets) {
+        const QString widgetNodeId = widget->property("a2uiNodeId").toString();
+        if (!widgetNodeId.isEmpty() && !activeWidgets_.contains(widgetNodeId)) {
+            activeWidgets_.insert(widgetNodeId, widget);
+        }
+    }
     buildLeaves_.clear();
     buildPlaceholders_.clear();
     buildReuseIds_.clear();
@@ -272,6 +280,20 @@ SurfaceApplyResult SurfaceRenderer::apply(const QByteArray &surfaceJson)
 QWidget *SurfaceRenderer::activeSurface() const
 {
     return activeSurface_.data();
+}
+
+QWidget *SurfaceRenderer::nodeWidget(const QString &nodeId) const
+{
+    return activeWidgets_.value(nodeId).data();
+}
+
+QMap<QString, QWidget *> SurfaceRenderer::nodeWidgets() const
+{
+    QMap<QString, QWidget *> result;
+    for (auto it = activeWidgets_.constBegin(); it != activeWidgets_.constEnd(); ++it) {
+        result.insert(it.key(), it.value().data());
+    }
+    return result;
 }
 
 QWidget *SurfaceRenderer::buildNode(const QString &nodeId,

@@ -1,0 +1,20 @@
+{
+  "version": "0.1",
+  "root": {
+    "kind": "layout",
+    "type": "Column",
+    "children": [
+      {
+        "kind": "existing",
+        "type": "Calculator",
+        "id": "calculator-main"
+      },
+      {
+        "kind": "existing",
+        "type": "CalculationHistory",
+        "id": "history-main"
+      }
+    ],
+    "gap": "medium"
+  }
+}

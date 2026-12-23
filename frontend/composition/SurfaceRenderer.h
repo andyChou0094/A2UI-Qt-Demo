@@ -43,6 +43,8 @@ public:
 
     SurfaceApplyResult apply(const QByteArray &surfaceJson);
     QWidget *activeSurface() const;
+    QWidget *nodeWidget(const QString &nodeId) const;
+    QMap<QString, QWidget *> nodeWidgets() const;
 
 private:
     QWidget *buildNode(const QString &nodeId,
@@ -64,6 +66,7 @@ private:
     QMap<QString, QWidget *> buildLeaves_;
     QMap<QString, QWidget *> buildPlaceholders_;
     QSet<QString> buildReuseIds_;
+    QMap<QString, QPointer<QWidget>> activeWidgets_;
 };
 
 } // namespace a2ui

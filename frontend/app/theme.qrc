@@ -8,5 +8,6 @@
     <file alias="presets/monitoring.json">../../shared/layout-presets/monitoring.json</file>
     <file alias="presets/mixed.json">../../shared/layout-presets/mixed.json</file>
     <file alias="presets/empty.json">../../shared/layout-presets/empty.json</file>
+    <file alias="presets/index.json">../../shared/layout-presets/index.json</file>
   </qresource>
 </RCC>

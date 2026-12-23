@@ -1,6 +1,6 @@
 # 评测数据索引
 
-更新日期：2026-12-21
+更新日期：2026-12-23
 
 
 组件模块化验收数据（2026-12-22）保存在 [widget-integration](widget-integration/) 下，其中 `legacy-intent-offline.json` 包含 140 条受控假回包与原真实 envelope 离线重放、`legacy-unified-offline.json` 保留 24 条统一合同结果、`monitoring-offline.json` 记录独立监测语料九条 HTTP/Qt 结果。判分与结果见[验证与评测报告](../verification-and-evaluation.md#组件模块化离线验收2026-12-22)。
@@ -13,6 +13,7 @@
 | [最新真实复验](../provider-output-reliability-real-results.json) | 实际模型响应、调用参数、HTTP 回包与 Qt 结果 |
 | [首轮真实评测](../provider-intent-coverage-v1-real-results.json) | 相同语料的独立对照基线 |
 | [统一合同语料](../../shared/evaluation/composition-regressions-v2.json) | 24 条离线合同与故障回归 |
+| [组件市场归档复验](../../artifacts/component-market/archive-recheck-20261223/) | 2026-12-23 受控离线与历史回包重放报告、模块装配及市场/编辑截图证据 |
 
 运行统计、判分口径及剩余问题见[验证与评测报告](../verification-and-evaluation.md)。
 

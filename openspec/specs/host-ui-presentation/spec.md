@@ -70,7 +70,7 @@
 - **THEN** 界面给出明确结果且不修改当前 Surface，不产生被误认为成功的残缺文件
 
 ### Requirement: 用户可恢复可信默认排版
-系统 SHALL 以单一受控默认 SurfaceSpec 来源提供 `GET /surface/default` 接口、前端恢复方法和“恢复默认排版”按钮；默认文档 SHALL 经过与导入相同的校验和事务式应用。恢复默认 SHALL 只改变 Surface 布局和实例集合，不重置无关业务数据；失败时 SHALL 保留当前页面。
+系统 SHALL 以可信部署配置选择的单一默认 SurfaceSpec 来源提供 `GET /surface/default` 接口、前端恢复方法和“恢复默认排版”按钮；默认文档 SHALL 与已启用 Catalog 一致，允许配置合法空布局。默认文档 SHALL 经过与导入相同的校验和事务式应用。恢复默认 SHALL 只改变 Surface 布局和实例集合，不重置无关业务数据；失败时 SHALL 保留当前页面。计算记录、监测或混合布局仅为可信预设，通用宿主不要求任何业务域组件固定存在。
 
 #### Scenario: 从模型或导入布局恢复默认
 - **WHEN** 当前页面已被编排或导入改变且用户确认“恢复默认排版”
@@ -80,11 +80,15 @@
 - **WHEN** 默认文档缺失、无效或 Renderer 无法完成暂存构建
 - **THEN** 系统显示恢复失败诊断并保留当前页面，不回退到传统示例窗口或空白窗口
 
+#### Scenario: 配置合法空默认布局
+- **WHEN** 可信部署明确选择合法空容器作为默认 Surface
+- **THEN** 工作台可呈现空业务区域并继续使用通用编排、导入与导出入口
+
 ### Requirement: 五类业务组件具有一致且可辨识的视觉层级
-`Calculator`、`CalculationHistory`、`CalculationStats`、`Clock` 和 `NotePad` SHALL 在动态 Surface 中具有应用维护的中文标题、清晰边界、一致内边距和层级，并 SHALL 在合法 Row/Column 组合下使用宿主定义的合理最小尺寸、伸缩策略和内容对齐；这些展示信息 SHALL NOT 来自 Catalog 或编排产物，也 SHALL NOT 改变组件职责、业务请求、稳定 ID、QObject 身份或本地状态。
+`Calculator`、`CalculationHistory`、`CalculationStats`、`Clock` 和 `NotePad` 及新增 Demo 监测组件 SHALL 在动态 Surface 中具有应用维护的中文标题、清晰边界、一致内边距和层级，并 SHALL 在合法 Row/Column 组合下使用组件和宿主定义的合理最小尺寸、伸缩策略和内容对齐；受信任的用户可读名称可由组件元数据提供，具体样式、几何约束及控件表现 SHALL 由应用和业务组件维护，编排产物不可指定。视觉改进 SHALL NOT 改变组件职责、业务请求、稳定 ID、QObject 身份或本地状态。监测数据、更新时间、正常和告警、等待、过期及失败状态应具有可辨识的文字及视觉反馈。
 
 #### Scenario: 初始动态界面包含五类组件
-- **WHEN** 初始 Surface 在 900×700 动态窗口中应用
+- **WHEN** 包含原五类组件的可信计算工具布局在 900×700 动态窗口中应用
 - **THEN** 五类组件可通过中文标题和视觉边界快速区分，主要控件保持清晰可用
 
 #### Scenario: 组件被动态重排
@@ -94,6 +98,10 @@
 #### Scenario: 合法 DSL 产生窄列或深层嵌套
 - **WHEN** 批量生成的合法 Row/Column Surface 使业务组件可用宽度变窄或内容超出舞台视口
 - **THEN** 组件内部控件仍具有有效几何和可辨识层级，无法同时容纳的内容由 Surface 滚动承接，不出现重叠、负尺寸或不可访问的主要操作
+
+#### Scenario: 不同模块混排时状态表达清晰
+- **WHEN** 环境概览、告警列表、计算和笔记组件同时存在，监测数据产生告警或连接过期
+- **THEN** 各组件的视觉边界与标题可辨识，业务状态通过明确文字及视觉层级反馈，通用宿主标题不限制业务域
 
 ### Requirement: 诊断区域默认紧凑且信息完整
 动态 HostShell SHALL 以默认折叠或等效的紧凑方式呈现诊断区域，并在折叠状态保留最新结果摘要；用户 SHALL 能展开查看完整诊断历史。诊断区 SHALL 有上限，SHALL NOT 持续挤占主 Surface 的主要空间。
