@@ -1,0 +1,35 @@
+{
+  "arrivals": 144,
+  "accepted": 120,
+  "overloaded": 24,
+  "validSurfaces": 108,
+  "mixedFaultResponses": 12,
+  "correctHTTP": 144,
+  "actualBusinessCalls": 300,
+  "correctBusinessCalls": 300,
+  "recoveries": 15,
+  "capacity": 8,
+  "peakLocalInFlight": 8,
+  "peakProvider": 8,
+  "providerCallsIncludingWarmupAndRecovery": 136,
+  "observationsIncludingWarmupAndRecovery": 160,
+  "peakThreads": 3,
+  "peakRssKiB": 63396,
+  "peakSockets": 26,
+  "initialResources": {
+    "at": 11743.648647636,
+    "threads": 1,
+    "rssKiB": 16032,
+    "sockets": 0,
+    "cpuTicks": 2
+  },
+  "finalResources": {
+    "at": 11781.497642279,
+    "threads": 3,
+    "rssKiB": 63396,
+    "sockets": 11,
+    "cpuTicks": 167
+  },
+  "finalLocalInFlight": 0,
+  "problems": []
+}

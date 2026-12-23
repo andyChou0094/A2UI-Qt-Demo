@@ -1,0 +1,58 @@
+{
+  "QtRequests": 64,
+  "rendered": 48,
+  "correctRejection": 16,
+  "stateProtected": 64,
+  "latencySeconds": {
+    "n": 64,
+    "p50": 1.865514,
+    "p95": 2.033038,
+    "p99": 2.037238,
+    "p100": 2.037238
+  },
+  "rendererSeconds": {
+    "n": 48,
+    "p50": 0.003,
+    "p95": 0.004,
+    "p99": 0.004,
+    "p100": 0.004
+  },
+  "waveInfo": [
+    {
+      "wave": "qt-mixed",
+      "seconds": 2.079704337,
+      "heartbeatTicks": 37,
+      "requests": 32
+    },
+    {
+      "wave": "qt-synchronized",
+      "seconds": 2.064989249,
+      "heartbeatTicks": 32,
+      "requests": 32
+    }
+  ],
+  "capacity": 32,
+  "peakLocalInFlight": 32,
+  "peakProvider": 32,
+  "providerCallsIncludingWarmupAndRecovery": 67,
+  "observationsIncludingWarmupAndRecovery": 67,
+  "peakThreads": 31,
+  "peakRssKiB": 70072,
+  "peakSockets": 131,
+  "initialResources": {
+    "at": 11931.849270402,
+    "threads": 1,
+    "rssKiB": 22064,
+    "sockets": 0,
+    "cpuTicks": 4
+  },
+  "finalResources": {
+    "at": 11945.062423409,
+    "threads": 31,
+    "rssKiB": 70072,
+    "sockets": 31,
+    "cpuTicks": 103
+  },
+  "finalLocalInFlight": 0,
+  "problems": []
+}

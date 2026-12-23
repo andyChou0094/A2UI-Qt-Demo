@@ -1,0 +1,89 @@
+{
+  "catalogVersion": "0.2",
+  "modules": [
+    "calculation",
+    "local_tools"
+  ],
+  "defaultPreset": "legacy",
+  "components": [
+    {
+      "type": "CalculationHistory",
+      "version": "1.0",
+      "description": "查询最近计算记录并提供备注修改和删除操作。",
+      "multiple": true,
+      "allowedDisplayFields": [],
+      "layoutHints": {
+        "roles": [
+          "list",
+          "detail"
+        ],
+        "preferredAxis": "vertical"
+      },
+      "displayName": "计算历史",
+      "module": "calculation"
+    },
+    {
+      "type": "CalculationStats",
+      "version": "1.0",
+      "description": "展示计算记录总数和最新记录摘要。",
+      "multiple": true,
+      "allowedDisplayFields": [],
+      "layoutHints": {
+        "roles": [
+          "summary"
+        ],
+        "preferredAxis": "either"
+      },
+      "displayName": "计算统计",
+      "module": "calculation"
+    },
+    {
+      "type": "Calculator",
+      "version": "1.0",
+      "description": "使用预定义按钮完成本地四则运算并持久化成功结果。",
+      "multiple": true,
+      "allowedDisplayFields": [],
+      "layoutHints": {
+        "roles": [
+          "input",
+          "primary"
+        ],
+        "preferredAxis": "either"
+      },
+      "displayName": "计算器",
+      "module": "calculation"
+    },
+    {
+      "type": "Clock",
+      "version": "1.0",
+      "description": "展示持续更新且保持运行状态的本地时钟。",
+      "multiple": true,
+      "allowedDisplayFields": [],
+      "layoutHints": {
+        "roles": [
+          "status",
+          "compact"
+        ],
+        "preferredAxis": "horizontal"
+      },
+      "displayName": "时钟",
+      "module": "local_tools"
+    },
+    {
+      "type": "NotePad",
+      "version": "1.0",
+      "description": "保存尚未提交的本地文本编辑状态。",
+      "multiple": true,
+      "allowedDisplayFields": [],
+      "layoutHints": {
+        "roles": [
+          "editor",
+          "detail"
+        ],
+        "preferredAxis": "vertical"
+      },
+      "displayName": "笔记",
+      "module": "local_tools"
+    }
+  ]
+}

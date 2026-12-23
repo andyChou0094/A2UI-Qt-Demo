@@ -1,0 +1,4849 @@
+[
+  {
+    "id": "calc-0-warmup-0",
+    "prompt": "0/warmup/0",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-0-warmup-0",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-0-warmup-0",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 0.1,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-0",
+    "prompt": "1/qt-synchronized/0",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-0",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-0",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-1",
+    "prompt": "1/qt-synchronized/0",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-1",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-1",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-2",
+    "prompt": "1/qt-synchronized/1",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-2",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-2",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-3",
+    "prompt": "1/qt-synchronized/1",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-3",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-3",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-4",
+    "prompt": "1/qt-synchronized/2",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-4",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-4",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-5",
+    "prompt": "1/qt-synchronized/2",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-5",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-5",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-6",
+    "prompt": "1/qt-synchronized/3",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-6",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-6",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-7",
+    "prompt": "1/qt-synchronized/3",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-7",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-7",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-8",
+    "prompt": "1/qt-synchronized/4",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-8",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-8",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-9",
+    "prompt": "1/qt-synchronized/4",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-9",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-9",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-10",
+    "prompt": "1/qt-synchronized/5",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-10",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-10",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-11",
+    "prompt": "1/qt-synchronized/5",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-11",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-11",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-12",
+    "prompt": "1/qt-synchronized/6",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-12",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-12",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-13",
+    "prompt": "1/qt-synchronized/6",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-13",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-13",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-14",
+    "prompt": "1/qt-synchronized/7",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-14",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-14",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-15",
+    "prompt": "1/qt-synchronized/7",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-15",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-15",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-16",
+    "prompt": "1/qt-synchronized/8",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-16",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-16",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-17",
+    "prompt": "1/qt-synchronized/8",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-17",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-17",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-18",
+    "prompt": "1/qt-synchronized/9",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-18",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-18",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-19",
+    "prompt": "1/qt-synchronized/9",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-19",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-19",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-20",
+    "prompt": "1/qt-synchronized/10",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-20",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-20",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-21",
+    "prompt": "1/qt-synchronized/10",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-21",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-21",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-22",
+    "prompt": "1/qt-synchronized/11",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-22",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-22",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-23",
+    "prompt": "1/qt-synchronized/11",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-23",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-23",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-24",
+    "prompt": "1/qt-synchronized/12",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-24",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-24",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-25",
+    "prompt": "1/qt-synchronized/12",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-25",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-25",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-26",
+    "prompt": "1/qt-synchronized/13",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-26",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-26",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-27",
+    "prompt": "1/qt-synchronized/13",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-27",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-27",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-28",
+    "prompt": "1/qt-synchronized/14",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-28",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-28",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-29",
+    "prompt": "1/qt-synchronized/14",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-29",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-29",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-30",
+    "prompt": "1/qt-synchronized/15",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-30",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-30",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-31",
+    "prompt": "1/qt-synchronized/15",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-31",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-31",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-32",
+    "prompt": "1/qt-synchronized/16",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-32",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-32",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-33",
+    "prompt": "1/qt-synchronized/16",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-33",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-33",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-34",
+    "prompt": "1/qt-synchronized/17",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-34",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-34",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-35",
+    "prompt": "1/qt-synchronized/17",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-35",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-35",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-36",
+    "prompt": "1/qt-synchronized/18",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-36",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-36",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-37",
+    "prompt": "1/qt-synchronized/18",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-37",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-37",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-38",
+    "prompt": "1/qt-synchronized/19",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-38",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-38",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-39",
+    "prompt": "1/qt-synchronized/19",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-39",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-39",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-40",
+    "prompt": "1/qt-synchronized/20",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-40",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-40",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-41",
+    "prompt": "1/qt-synchronized/20",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-41",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-41",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-42",
+    "prompt": "1/qt-synchronized/21",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-42",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-42",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-43",
+    "prompt": "1/qt-synchronized/21",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-43",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-43",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-44",
+    "prompt": "1/qt-synchronized/22",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-44",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-44",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-45",
+    "prompt": "1/qt-synchronized/22",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-45",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-45",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-46",
+    "prompt": "1/qt-synchronized/23",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-46",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-46",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-47",
+    "prompt": "1/qt-synchronized/23",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-47",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-47",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-48",
+    "prompt": "1/qt-synchronized/24",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-48",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-48",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-49",
+    "prompt": "1/qt-synchronized/24",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-49",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-49",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-50",
+    "prompt": "1/qt-synchronized/25",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-50",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-50",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-51",
+    "prompt": "1/qt-synchronized/25",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-51",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-51",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-52",
+    "prompt": "1/qt-synchronized/26",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-52",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-52",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-53",
+    "prompt": "1/qt-synchronized/26",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-53",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-53",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-54",
+    "prompt": "1/qt-synchronized/27",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-54",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-54",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-55",
+    "prompt": "1/qt-synchronized/27",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-55",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-55",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-56",
+    "prompt": "1/qt-synchronized/28",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-56",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-56",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-57",
+    "prompt": "1/qt-synchronized/28",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-57",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-57",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-58",
+    "prompt": "1/qt-synchronized/29",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-58",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-58",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-59",
+    "prompt": "1/qt-synchronized/29",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-59",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-59",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-60",
+    "prompt": "1/qt-synchronized/30",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-60",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-60",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-61",
+    "prompt": "1/qt-synchronized/30",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-61",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-61",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-62",
+    "prompt": "1/qt-synchronized/31",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-62",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-62",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-63",
+    "prompt": "1/qt-synchronized/31",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-63",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-63",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.5,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-synchronized-recovery-0",
+    "prompt": "1/qt-synchronized-recovery/0",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-synchronized-recovery-0",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-synchronized-recovery-0",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 0.1,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-0",
+    "prompt": "1/qt-mixed/0",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-0",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-0",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.8,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-1",
+    "prompt": "1/qt-mixed/0",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-1",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-1",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.6,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-2",
+    "prompt": "1/qt-mixed/1",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-2",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-2",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.4,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-3",
+    "prompt": "1/qt-mixed/1",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-3",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-3",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.2,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-4",
+    "prompt": "1/qt-mixed/2",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-4",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-4",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.8,
+    "fault": "reject",
+    "expected": "unsupported_capability"
+  },
+  {
+    "id": "calc-1-qt-mixed-5",
+    "prompt": "1/qt-mixed/2",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-5",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-5",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.6,
+    "fault": "malformed",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-6",
+    "prompt": "1/qt-mixed/3",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-6",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-6",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.4,
+    "fault": "disconnect",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-7",
+    "prompt": "1/qt-mixed/3",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-7",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-7",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.2,
+    "fault": "429",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-8",
+    "prompt": "1/qt-mixed/4",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-8",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-8",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.8,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-9",
+    "prompt": "1/qt-mixed/4",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-9",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-9",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.6,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-10",
+    "prompt": "1/qt-mixed/5",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-10",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-10",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.4,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-11",
+    "prompt": "1/qt-mixed/5",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-11",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-11",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.2,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-12",
+    "prompt": "1/qt-mixed/6",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-12",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-12",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.8,
+    "fault": "reject",
+    "expected": "unsupported_capability"
+  },
+  {
+    "id": "calc-1-qt-mixed-13",
+    "prompt": "1/qt-mixed/6",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-13",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-13",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.6,
+    "fault": "malformed",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-14",
+    "prompt": "1/qt-mixed/7",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-14",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-14",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.4,
+    "fault": "disconnect",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-15",
+    "prompt": "1/qt-mixed/7",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-15",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-15",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.2,
+    "fault": "429",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-16",
+    "prompt": "1/qt-mixed/8",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-16",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-16",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.8,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-17",
+    "prompt": "1/qt-mixed/8",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-17",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-17",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.6,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-18",
+    "prompt": "1/qt-mixed/9",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-18",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-18",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.4,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-19",
+    "prompt": "1/qt-mixed/9",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-19",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-19",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.2,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-20",
+    "prompt": "1/qt-mixed/10",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-20",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-20",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.8,
+    "fault": "reject",
+    "expected": "unsupported_capability"
+  },
+  {
+    "id": "calc-1-qt-mixed-21",
+    "prompt": "1/qt-mixed/10",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-21",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-21",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.6,
+    "fault": "malformed",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-22",
+    "prompt": "1/qt-mixed/11",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-22",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-22",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.4,
+    "fault": "disconnect",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-23",
+    "prompt": "1/qt-mixed/11",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-23",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-23",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.2,
+    "fault": "429",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-24",
+    "prompt": "1/qt-mixed/12",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-24",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-24",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.8,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-25",
+    "prompt": "1/qt-mixed/12",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-25",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-25",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.6,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-26",
+    "prompt": "1/qt-mixed/13",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-26",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-26",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.4,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-27",
+    "prompt": "1/qt-mixed/13",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-27",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-27",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.2,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-28",
+    "prompt": "1/qt-mixed/14",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-28",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-28",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.8,
+    "fault": "reject",
+    "expected": "unsupported_capability"
+  },
+  {
+    "id": "calc-1-qt-mixed-29",
+    "prompt": "1/qt-mixed/14",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-29",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-29",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.6,
+    "fault": "malformed",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-30",
+    "prompt": "1/qt-mixed/15",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-30",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-30",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.4,
+    "fault": "disconnect",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-31",
+    "prompt": "1/qt-mixed/15",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-31",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-31",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.2,
+    "fault": "429",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-32",
+    "prompt": "1/qt-mixed/16",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-32",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-32",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.8,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-33",
+    "prompt": "1/qt-mixed/16",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-33",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-33",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.6,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-34",
+    "prompt": "1/qt-mixed/17",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-34",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-34",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.4,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-35",
+    "prompt": "1/qt-mixed/17",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-35",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-35",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.2,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-36",
+    "prompt": "1/qt-mixed/18",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-36",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-36",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.8,
+    "fault": "reject",
+    "expected": "unsupported_capability"
+  },
+  {
+    "id": "calc-1-qt-mixed-37",
+    "prompt": "1/qt-mixed/18",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-37",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-37",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.6,
+    "fault": "malformed",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-38",
+    "prompt": "1/qt-mixed/19",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-38",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-38",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.4,
+    "fault": "disconnect",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-39",
+    "prompt": "1/qt-mixed/19",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-39",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-39",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.2,
+    "fault": "429",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-40",
+    "prompt": "1/qt-mixed/20",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-40",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-40",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.8,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-41",
+    "prompt": "1/qt-mixed/20",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-41",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-41",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.6,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-42",
+    "prompt": "1/qt-mixed/21",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-42",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-42",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.4,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-43",
+    "prompt": "1/qt-mixed/21",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-43",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-43",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.2,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-44",
+    "prompt": "1/qt-mixed/22",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-44",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-44",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.8,
+    "fault": "reject",
+    "expected": "unsupported_capability"
+  },
+  {
+    "id": "calc-1-qt-mixed-45",
+    "prompt": "1/qt-mixed/22",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-45",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-45",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.6,
+    "fault": "malformed",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-46",
+    "prompt": "1/qt-mixed/23",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-46",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-46",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.4,
+    "fault": "disconnect",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-47",
+    "prompt": "1/qt-mixed/23",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-47",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-47",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.2,
+    "fault": "429",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-48",
+    "prompt": "1/qt-mixed/24",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-48",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-48",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.8,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-49",
+    "prompt": "1/qt-mixed/24",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-49",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-49",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.6,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-50",
+    "prompt": "1/qt-mixed/25",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-50",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-50",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.4,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-51",
+    "prompt": "1/qt-mixed/25",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-51",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-51",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.2,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-52",
+    "prompt": "1/qt-mixed/26",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-52",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-52",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.8,
+    "fault": "reject",
+    "expected": "unsupported_capability"
+  },
+  {
+    "id": "calc-1-qt-mixed-53",
+    "prompt": "1/qt-mixed/26",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-53",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-53",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.6,
+    "fault": "malformed",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-54",
+    "prompt": "1/qt-mixed/27",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-54",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-54",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.4,
+    "fault": "disconnect",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-55",
+    "prompt": "1/qt-mixed/27",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-55",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-55",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.2,
+    "fault": "429",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-56",
+    "prompt": "1/qt-mixed/28",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-56",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-56",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.8,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-57",
+    "prompt": "1/qt-mixed/28",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-57",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-57",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.6,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-58",
+    "prompt": "1/qt-mixed/29",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-58",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-58",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.4,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-59",
+    "prompt": "1/qt-mixed/29",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-59",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-59",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.2,
+    "fault": "ok",
+    "expected": "ok"
+  },
+  {
+    "id": "calc-1-qt-mixed-60",
+    "prompt": "1/qt-mixed/30",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-60",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-60",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.8,
+    "fault": "reject",
+    "expected": "unsupported_capability"
+  },
+  {
+    "id": "calc-1-qt-mixed-61",
+    "prompt": "1/qt-mixed/30",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-61",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-61",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.6,
+    "fault": "malformed",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-62",
+    "prompt": "1/qt-mixed/31",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-62",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-62",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 1.4,
+    "fault": "disconnect",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-63",
+    "prompt": "1/qt-mixed/31",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-63",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-63",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Column",
+    "delay": 1.2,
+    "fault": "429",
+    "expected": "intent_uncertain"
+  },
+  {
+    "id": "calc-1-qt-mixed-recovery-0",
+    "prompt": "1/qt-mixed-recovery/0",
+    "surface": {
+      "version": "0.1",
+      "surfaceId": "main",
+      "root": "root",
+      "nodes": [
+        {
+          "id": "root",
+          "type": "Column",
+          "children": [
+            "calc-1-qt-mixed-recovery-0",
+            "history-main",
+            "stats-main"
+          ],
+          "gap": "medium"
+        },
+        {
+          "id": "calc-1-qt-mixed-recovery-0",
+          "type": "Calculator"
+        },
+        {
+          "id": "history-main",
+          "type": "CalculationHistory"
+        },
+        {
+          "id": "stats-main",
+          "type": "CalculationStats"
+        }
+      ]
+    },
+    "layout": "Row",
+    "delay": 0.1,
+    "fault": "ok",
+    "expected": "ok"
+  }
+]

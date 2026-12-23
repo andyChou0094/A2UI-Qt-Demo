@@ -1,0 +1,600 @@
+{
+  "burst": {
+    "requests": 384,
+    "outcomes": {
+      "ok": 192,
+      "composition_overloaded": 192
+    },
+    "correct": 384,
+    "businessCorrect": 60,
+    "businessRequests": 60,
+    "recoveryCorrect": 3,
+    "providerCalls": 192,
+    "callCountViolations": [],
+    "acceptedSeconds": {
+      "n": 192,
+      "p50": 2.329204,
+      "p95": 2.377989,
+      "p99": 2.384878,
+      "p100": 2.386839
+    },
+    "overloadSeconds": {
+      "n": 192,
+      "p50": 0.132338,
+      "p95": 0.153187,
+      "p99": 0.157082,
+      "p100": 0.161578
+    },
+    "businessSeconds": {
+      "n": 60,
+      "p50": 0.002809,
+      "p95": 0.008591,
+      "p99": 0.017263,
+      "p100": 0.017263
+    },
+    "businessByApiSeconds": {
+      "GET /api/calculations": {
+        "n": 6,
+        "p50": 0.004197,
+        "p95": 0.007137,
+        "p99": 0.007137,
+        "p100": 0.007137
+      },
+      "GET /api/calculations/summary": {
+        "n": 6,
+        "p50": 0.002673,
+        "p95": 0.003413,
+        "p99": 0.003413,
+        "p100": 0.003413
+      },
+      "GET /api/monitoring/snapshot": {
+        "n": 6,
+        "p50": 0.00208,
+        "p95": 0.003006,
+        "p99": 0.003006,
+        "p100": 0.003006
+      },
+      "GET /health": {
+        "n": 6,
+        "p50": 0.003317,
+        "p95": 0.017263,
+        "p99": 0.017263,
+        "p100": 0.017263
+      },
+      "PATCH /api/calculations/:id": {
+        "n": 6,
+        "p50": 0.005215,
+        "p95": 0.008591,
+        "p99": 0.008591,
+        "p100": 0.008591
+      },
+      "POST /api/calculations": {
+        "n": 6,
+        "p50": 0.006673,
+        "p95": 0.009808,
+        "p99": 0.009808,
+        "p100": 0.009808
+      },
+      "POST /api/monitoring/alarms/:id/acknowledge": {
+        "n": 6,
+        "p50": 0.002349,
+        "p95": 0.003768,
+        "p99": 0.003768,
+        "p100": 0.003768
+      },
+      "POST /surface/compile": {
+        "n": 6,
+        "p50": 0.002716,
+        "p95": 0.003273,
+        "p99": 0.003273,
+        "p100": 0.003273
+      },
+      "POST /surface/export": {
+        "n": 6,
+        "p50": 0.001864,
+        "p95": 0.002986,
+        "p99": 0.002986,
+        "p100": 0.002986
+      },
+      "POST /surface/import": {
+        "n": 6,
+        "p50": 0.001691,
+        "p95": 0.002326,
+        "p99": 0.002326,
+        "p100": 0.002326
+      }
+    },
+    "acceptedThroughput": 26.903605980955458,
+    "cpuTicks": 81,
+    "peakLocalInFlight": 64,
+    "peakProvider": 64,
+    "peakThreads": 3,
+    "peakSockets": 195,
+    "peakRssKiB": 81504,
+    "loopLagMs": {
+      "n": 144,
+      "p50": 0.406378,
+      "p95": 10.111686,
+      "p99": 28.714011,
+      "p100": 35.961144
+    }
+  },
+  "mixed": {
+    "requests": 192,
+    "outcomes": {
+      "ok": 96,
+      "unsupported_capability": 24,
+      "intent_uncertain": 72
+    },
+    "correct": 192,
+    "businessCorrect": 60,
+    "businessRequests": 60,
+    "recoveryCorrect": 3,
+    "providerCalls": 192,
+    "callCountViolations": [],
+    "acceptedSeconds": {
+      "n": 192,
+      "p50": 1.519864,
+      "p95": 1.904076,
+      "p99": 1.913798,
+      "p100": 1.924469
+    },
+    "overloadSeconds": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "p100": null
+    },
+    "businessSeconds": {
+      "n": 60,
+      "p50": 0.002689,
+      "p95": 0.009591,
+      "p99": 0.013423,
+      "p100": 0.013423
+    },
+    "businessByApiSeconds": {
+      "GET /api/calculations": {
+        "n": 6,
+        "p50": 0.003373,
+        "p95": 0.007166,
+        "p99": 0.007166,
+        "p100": 0.007166
+      },
+      "GET /api/calculations/summary": {
+        "n": 6,
+        "p50": 0.002399,
+        "p95": 0.003812,
+        "p99": 0.003812,
+        "p100": 0.003812
+      },
+      "GET /api/monitoring/snapshot": {
+        "n": 6,
+        "p50": 0.002678,
+        "p95": 0.003728,
+        "p99": 0.003728,
+        "p100": 0.003728
+      },
+      "GET /health": {
+        "n": 6,
+        "p50": 0.002336,
+        "p95": 0.003003,
+        "p99": 0.003003,
+        "p100": 0.003003
+      },
+      "PATCH /api/calculations/:id": {
+        "n": 6,
+        "p50": 0.005817,
+        "p95": 0.008703,
+        "p99": 0.008703,
+        "p100": 0.008703
+      },
+      "POST /api/calculations": {
+        "n": 6,
+        "p50": 0.009591,
+        "p95": 0.013423,
+        "p99": 0.013423,
+        "p100": 0.013423
+      },
+      "POST /api/monitoring/alarms/:id/acknowledge": {
+        "n": 6,
+        "p50": 0.002479,
+        "p95": 0.006513,
+        "p99": 0.006513,
+        "p100": 0.006513
+      },
+      "POST /surface/compile": {
+        "n": 6,
+        "p50": 0.00249,
+        "p95": 0.002992,
+        "p99": 0.002992,
+        "p100": 0.002992
+      },
+      "POST /surface/export": {
+        "n": 6,
+        "p50": 0.001884,
+        "p95": 0.002945,
+        "p99": 0.002945,
+        "p100": 0.002945
+      },
+      "POST /surface/import": {
+        "n": 6,
+        "p50": 0.00176,
+        "p95": 0.002681,
+        "p99": 0.002681,
+        "p100": 0.002681
+      }
+    },
+    "acceptedThroughput": 33.36878936365697,
+    "cpuTicks": 64,
+    "peakLocalInFlight": 64,
+    "peakProvider": 64,
+    "peakThreads": 3,
+    "peakSockets": 133,
+    "peakRssKiB": 77888,
+    "loopLagMs": {
+      "n": 118,
+      "p50": 0.411332,
+      "p95": 4.966958,
+      "p99": 14.576436,
+      "p100": 27.195848
+    }
+  },
+  "reverse": {
+    "requests": 192,
+    "outcomes": {
+      "ok": 192
+    },
+    "correct": 192,
+    "businessCorrect": 60,
+    "businessRequests": 60,
+    "recoveryCorrect": 3,
+    "providerCalls": 192,
+    "callCountViolations": [],
+    "acceptedSeconds": {
+      "n": 192,
+      "p50": 1.345025,
+      "p95": 1.947169,
+      "p99": 1.956134,
+      "p100": 1.956147
+    },
+    "overloadSeconds": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "p100": null
+    },
+    "businessSeconds": {
+      "n": 60,
+      "p50": 0.002668,
+      "p95": 0.009146,
+      "p99": 0.01027,
+      "p100": 0.01027
+    },
+    "businessByApiSeconds": {
+      "GET /api/calculations": {
+        "n": 6,
+        "p50": 0.003201,
+        "p95": 0.006721,
+        "p99": 0.006721,
+        "p100": 0.006721
+      },
+      "GET /api/calculations/summary": {
+        "n": 6,
+        "p50": 0.002138,
+        "p95": 0.003423,
+        "p99": 0.003423,
+        "p100": 0.003423
+      },
+      "GET /api/monitoring/snapshot": {
+        "n": 6,
+        "p50": 0.002668,
+        "p95": 0.002969,
+        "p99": 0.002969,
+        "p100": 0.002969
+      },
+      "GET /health": {
+        "n": 6,
+        "p50": 0.002934,
+        "p95": 0.003579,
+        "p99": 0.003579,
+        "p100": 0.003579
+      },
+      "PATCH /api/calculations/:id": {
+        "n": 6,
+        "p50": 0.005445,
+        "p95": 0.01027,
+        "p99": 0.01027,
+        "p100": 0.01027
+      },
+      "POST /api/calculations": {
+        "n": 6,
+        "p50": 0.005786,
+        "p95": 0.009506,
+        "p99": 0.009506,
+        "p100": 0.009506
+      },
+      "POST /api/monitoring/alarms/:id/acknowledge": {
+        "n": 6,
+        "p50": 0.002205,
+        "p95": 0.002706,
+        "p99": 0.002706,
+        "p100": 0.002706
+      },
+      "POST /surface/compile": {
+        "n": 6,
+        "p50": 0.003036,
+        "p95": 0.00334,
+        "p99": 0.00334,
+        "p100": 0.00334
+      },
+      "POST /surface/export": {
+        "n": 6,
+        "p50": 0.001268,
+        "p95": 0.001996,
+        "p99": 0.001996,
+        "p100": 0.001996
+      },
+      "POST /surface/import": {
+        "n": 6,
+        "p50": 0.001745,
+        "p95": 0.002279,
+        "p99": 0.002279,
+        "p100": 0.002279
+      }
+    },
+    "acceptedThroughput": 33.08250587464621,
+    "cpuTicks": 71,
+    "peakLocalInFlight": 64,
+    "peakProvider": 64,
+    "peakThreads": 3,
+    "peakSockets": 133,
+    "peakRssKiB": 77000,
+    "loopLagMs": {
+      "n": 120,
+      "p50": 0.522665,
+      "p95": 7.109694,
+      "p99": 26.756371,
+      "p100": 32.930041
+    }
+  },
+  "slow": {
+    "requests": 192,
+    "outcomes": {
+      "ok": 192
+    },
+    "correct": 192,
+    "businessCorrect": 60,
+    "businessRequests": 60,
+    "recoveryCorrect": 3,
+    "providerCalls": 192,
+    "callCountViolations": [],
+    "acceptedSeconds": {
+      "n": 192,
+      "p50": 2.331676,
+      "p95": 2.367842,
+      "p99": 2.374205,
+      "p100": 2.376933
+    },
+    "overloadSeconds": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "p100": null
+    },
+    "businessSeconds": {
+      "n": 60,
+      "p50": 0.003132,
+      "p95": 0.009838,
+      "p99": 0.01708,
+      "p100": 0.01708
+    },
+    "businessByApiSeconds": {
+      "GET /api/calculations": {
+        "n": 6,
+        "p50": 0.003663,
+        "p95": 0.009825,
+        "p99": 0.009825,
+        "p100": 0.009825
+      },
+      "GET /api/calculations/summary": {
+        "n": 6,
+        "p50": 0.002727,
+        "p95": 0.005931,
+        "p99": 0.005931,
+        "p100": 0.005931
+      },
+      "GET /api/monitoring/snapshot": {
+        "n": 6,
+        "p50": 0.002231,
+        "p95": 0.007808,
+        "p99": 0.007808,
+        "p100": 0.007808
+      },
+      "GET /health": {
+        "n": 6,
+        "p50": 0.002661,
+        "p95": 0.009752,
+        "p99": 0.009752,
+        "p100": 0.009752
+      },
+      "PATCH /api/calculations/:id": {
+        "n": 6,
+        "p50": 0.005888,
+        "p95": 0.014411,
+        "p99": 0.014411,
+        "p100": 0.014411
+      },
+      "POST /api/calculations": {
+        "n": 6,
+        "p50": 0.00767,
+        "p95": 0.01708,
+        "p99": 0.01708,
+        "p100": 0.01708
+      },
+      "POST /api/monitoring/alarms/:id/acknowledge": {
+        "n": 6,
+        "p50": 0.002123,
+        "p95": 0.004934,
+        "p99": 0.004934,
+        "p100": 0.004934
+      },
+      "POST /surface/compile": {
+        "n": 6,
+        "p50": 0.002949,
+        "p95": 0.006025,
+        "p99": 0.006025,
+        "p100": 0.006025
+      },
+      "POST /surface/export": {
+        "n": 6,
+        "p50": 0.001749,
+        "p95": 0.004404,
+        "p99": 0.004404,
+        "p100": 0.004404
+      },
+      "POST /surface/import": {
+        "n": 6,
+        "p50": 0.002168,
+        "p95": 0.002606,
+        "p99": 0.002606,
+        "p100": 0.002606
+      }
+    },
+    "acceptedThroughput": 27.023388699013456,
+    "cpuTicks": 67,
+    "peakLocalInFlight": 64,
+    "peakProvider": 64,
+    "peakThreads": 3,
+    "peakSockets": 133,
+    "peakRssKiB": 77584,
+    "loopLagMs": {
+      "n": 143,
+      "p50": 0.413843,
+      "p95": 6.558098,
+      "p99": 25.701022,
+      "p100": 44.153458
+    }
+  },
+  "synchronized": {
+    "requests": 192,
+    "outcomes": {
+      "ok": 192
+    },
+    "correct": 192,
+    "businessCorrect": 60,
+    "businessRequests": 60,
+    "recoveryCorrect": 3,
+    "providerCalls": 192,
+    "callCountViolations": [],
+    "acceptedSeconds": {
+      "n": 192,
+      "p50": 1.636185,
+      "p95": 1.666216,
+      "p99": 1.672547,
+      "p100": 1.673684
+    },
+    "overloadSeconds": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "p100": null
+    },
+    "businessSeconds": {
+      "n": 60,
+      "p50": 0.003171,
+      "p95": 0.010695,
+      "p99": 0.019296,
+      "p100": 0.019296
+    },
+    "businessByApiSeconds": {
+      "GET /api/calculations": {
+        "n": 6,
+        "p50": 0.003229,
+        "p95": 0.006855,
+        "p99": 0.006855,
+        "p100": 0.006855
+      },
+      "GET /api/calculations/summary": {
+        "n": 6,
+        "p50": 0.002228,
+        "p95": 0.003171,
+        "p99": 0.003171,
+        "p100": 0.003171
+      },
+      "GET /api/monitoring/snapshot": {
+        "n": 6,
+        "p50": 0.002848,
+        "p95": 0.003302,
+        "p99": 0.003302,
+        "p100": 0.003302
+      },
+      "GET /health": {
+        "n": 6,
+        "p50": 0.003101,
+        "p95": 0.005825,
+        "p99": 0.005825,
+        "p100": 0.005825
+      },
+      "PATCH /api/calculations/:id": {
+        "n": 6,
+        "p50": 0.007146,
+        "p95": 0.010059,
+        "p99": 0.010059,
+        "p100": 0.010059
+      },
+      "POST /api/calculations": {
+        "n": 6,
+        "p50": 0.009024,
+        "p95": 0.019296,
+        "p99": 0.019296,
+        "p100": 0.019296
+      },
+      "POST /api/monitoring/alarms/:id/acknowledge": {
+        "n": 6,
+        "p50": 0.002866,
+        "p95": 0.003239,
+        "p99": 0.003239,
+        "p100": 0.003239
+      },
+      "POST /surface/compile": {
+        "n": 6,
+        "p50": 0.002933,
+        "p95": 0.005005,
+        "p99": 0.005005,
+        "p100": 0.005005
+      },
+      "POST /surface/export": {
+        "n": 6,
+        "p50": 0.001948,
+        "p95": 0.015038,
+        "p99": 0.015038,
+        "p100": 0.015038
+      },
+      "POST /surface/import": {
+        "n": 6,
+        "p50": 0.002516,
+        "p95": 0.003335,
+        "p99": 0.003335,
+        "p100": 0.003335
+      }
+    },
+    "acceptedThroughput": 38.42426287015317,
+    "cpuTicks": 65,
+    "peakLocalInFlight": 64,
+    "peakProvider": 64,
+    "peakThreads": 3,
+    "peakSockets": 133,
+    "peakRssKiB": 77252,
+    "loopLagMs": {
+      "n": 102,
+      "p50": 0.414078,
+      "p95": 14.394513,
+      "p99": 35.327784,
+      "p100": 38.721584
+    }
+  }
+}

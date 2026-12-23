@@ -1,0 +1,142 @@
+[
+  {
+    "arrivals": 144,
+    "accepted": 120,
+    "overloaded": 24,
+    "validSurfaces": 108,
+    "mixedFaultResponses": 12,
+    "correctHTTP": 144,
+    "actualBusinessCalls": 300,
+    "correctBusinessCalls": 300,
+    "recoveries": 15,
+    "capacity": 8,
+    "peakLocalInFlight": 8,
+    "peakProvider": 8,
+    "providerCallsIncludingWarmupAndRecovery": 136,
+    "observationsIncludingWarmupAndRecovery": 160,
+    "peakThreads": 3,
+    "peakRssKiB": 63396,
+    "peakSockets": 26,
+    "initialResources": {
+      "at": 11743.648647636,
+      "threads": 1,
+      "rssKiB": 16032,
+      "sockets": 0,
+      "cpuTicks": 2
+    },
+    "finalResources": {
+      "at": 11781.497642279,
+      "threads": 3,
+      "rssKiB": 63396,
+      "sockets": 11,
+      "cpuTicks": 167
+    },
+    "finalLocalInFlight": 0,
+    "problems": []
+  },
+  {
+    "arrivals": 288,
+    "accepted": 240,
+    "overloaded": 48,
+    "validSurfaces": 216,
+    "mixedFaultResponses": 24,
+    "correctHTTP": 288,
+    "actualBusinessCalls": 300,
+    "correctBusinessCalls": 300,
+    "recoveries": 15,
+    "capacity": 16,
+    "peakLocalInFlight": 16,
+    "peakProvider": 16,
+    "providerCallsIncludingWarmupAndRecovery": 256,
+    "observationsIncludingWarmupAndRecovery": 304,
+    "peakThreads": 3,
+    "peakRssKiB": 70364,
+    "peakSockets": 49,
+    "initialResources": {
+      "at": 11781.824490287,
+      "threads": 1,
+      "rssKiB": 22140,
+      "sockets": 0,
+      "cpuTicks": 4
+    },
+    "finalResources": {
+      "at": 11819.672238032,
+      "threads": 3,
+      "rssKiB": 70364,
+      "sockets": 19,
+      "cpuTicks": 191
+    },
+    "finalLocalInFlight": 0,
+    "problems": []
+  },
+  {
+    "arrivals": 576,
+    "accepted": 480,
+    "overloaded": 96,
+    "validSurfaces": 432,
+    "mixedFaultResponses": 48,
+    "correctHTTP": 576,
+    "actualBusinessCalls": 300,
+    "correctBusinessCalls": 300,
+    "recoveries": 15,
+    "capacity": 32,
+    "peakLocalInFlight": 32,
+    "peakProvider": 32,
+    "providerCallsIncludingWarmupAndRecovery": 496,
+    "observationsIncludingWarmupAndRecovery": 592,
+    "peakThreads": 3,
+    "peakRssKiB": 78252,
+    "peakSockets": 96,
+    "initialResources": {
+      "at": 11819.970659632,
+      "threads": 1,
+      "rssKiB": 21036,
+      "sockets": 0,
+      "cpuTicks": 4
+    },
+    "finalResources": {
+      "at": 11858.026472654,
+      "threads": 3,
+      "rssKiB": 78252,
+      "sockets": 35,
+      "cpuTicks": 261
+    },
+    "finalLocalInFlight": 0,
+    "problems": []
+  },
+  {
+    "arrivals": 1152,
+    "accepted": 960,
+    "overloaded": 192,
+    "validSurfaces": 864,
+    "mixedFaultResponses": 96,
+    "correctHTTP": 1152,
+    "actualBusinessCalls": 300,
+    "correctBusinessCalls": 300,
+    "recoveries": 15,
+    "capacity": 64,
+    "peakLocalInFlight": 64,
+    "peakProvider": 64,
+    "providerCallsIncludingWarmupAndRecovery": 976,
+    "observationsIncludingWarmupAndRecovery": 1168,
+    "peakThreads": 3,
+    "peakRssKiB": 81504,
+    "peakSockets": 195,
+    "initialResources": {
+      "at": 11858.291242364,
+      "threads": 1,
+      "rssKiB": 22648,
+      "sockets": 0,
+      "cpuTicks": 4
+    },
+    "finalResources": {
+      "at": 11897.450953093,
+      "threads": 3,
+      "rssKiB": 81504,
+      "sockets": 67,
+      "cpuTicks": 432
+    },
+    "finalLocalInFlight": 0,
+    "problems": []
+  }
+]

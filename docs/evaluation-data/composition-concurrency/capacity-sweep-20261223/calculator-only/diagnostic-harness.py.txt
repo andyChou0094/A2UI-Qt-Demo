@@ -1,0 +1,333 @@
+"""Temporary diagnostic harness. No changes to the production application."""
+import contextlib
+import concurrent.futures
+from collections import Counter
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+ROOT = Path.cwd()
+sys.path.insert(0, str(ROOT))
+from scripts import run_composition_concurrency as existing
+from scripts.summarize_composition_concurrency import summarize, distribution, read_jsonl
+from backend.agent_service.surface_validator import validate_surface_spec
+from backend.agent_service.component_catalog import generate_catalog, read_json, json_bytes
+
+CAPACITIES = (8, 16, 32, 64)
+TIMEOUT = 5
+ROUNDS = 3
+BACKLOG = 256
+COOLDOWN = 6
+
+
+def new_entry(round_id, scenario, mode, index):
+    entry = existing.planned_request(round_id, scenario, "normal", index)
+    if mode == "reverse":
+        entry["delay"] = 1.8 - (index % 4) * .3
+    elif mode == "synchronized":
+        entry["delay"] = 1.5
+    elif mode == "slow":
+        entry["delay"] = 2.2
+    elif mode == "mixed":
+        entry["delay"] = 1.8 - (index % 4) * .2
+        fault = {4: "reject", 5: "malformed", 6: "disconnect", 7: "429"}.get(index % 8, "ok")
+        entry["fault"] = fault
+        entry["expected"] = {"ok": "ok", "reject": "unsupported_capability",
+                             "malformed": "intent_uncertain", "disconnect": "intent_uncertain",
+                             "429": "intent_uncertain"}[fault]
+    return entry
+
+
+def make_plan(capacity, qt):
+    warmup = new_entry(0, "warmup", "normal", 0)
+    plan, waves = [warmup], []
+    if qt:
+        matrix = [("qt-synchronized", capacity, "synchronized"), ("qt-mixed", capacity, "mixed")]
+        rounds = 1
+    else:
+        matrix = [("reverse", capacity, "reverse"),
+                  ("synchronized", capacity, "synchronized"),
+                  ("slow", capacity, "slow"),
+                  ("mixed", capacity, "mixed"),
+                  ("burst", capacity * 2, "slow")]
+        rounds = ROUNDS
+    for round_id in range(1, rounds + 1):
+        for name, count, mode in matrix:
+            entries = [new_entry(round_id, name, mode, i) for i in range(count)]
+            recovery = new_entry(round_id, name + "-recovery", "normal", 0)
+            plan.extend(entries + [recovery])
+            waves.append((round_id, name, entries, recovery))
+    if qt and os.environ.get("A2UI_SWEEP_CALCULATOR_ONLY") == "1":
+        for entry in plan:
+            surface = entry["surface"]
+            root = next(node for node in surface["nodes"] if node["id"] == surface["root"])
+            root["children"] = [entry["id"]]
+            surface["nodes"] = [node for node in surface["nodes"] if node["id"] in (surface["root"], entry["id"])]
+    return plan, warmup, waves
+
+
+def semantic_valid(surface, entry, catalog):
+    if not isinstance(surface, dict) or validate_surface_spec(surface, catalog=catalog):
+        return False
+    nodes = {n["id"]: n for n in surface["nodes"]}
+    root = nodes.get(surface["root"], {})
+    target = nodes.get(entry["id"], {})
+    return len(nodes) == 2 and root.get("type") == entry["layout"] and root.get("children") == [entry["id"]] and target.get("type") == "Calculator"
+
+
+def audit(out, capacity, plan, qt):
+    entries = {item["id"]: item for item in plan}
+    events = read_jsonl(out / "provider.jsonl")
+    starts, finishes = (Counter(e["id"] for e in events if e["event"] == name) for name in ("start", "finish"))
+    metrics = {}
+    problems = []
+    for row in read_jsonl(out / "request-metrics.jsonl"):
+        identity = next(n["id"] for n in row["surface"]["nodes"] if n["type"] == "Calculator")
+        if identity in metrics:
+            problems.append([identity, "duplicate observation"])
+        metrics[identity] = row
+        match = entries[identity]
+        if match["surface"] != row["surface"] or match["prompt"] != row["prompt"]:
+            problems.append([identity, "input mismatch"])
+        calls = row["metrics"]["calls"]
+        expected_provider = 0 if row["metrics"]["firstFailureCode"] == "composition_overloaded" else 1
+        if starts[identity] != expected_provider or calls["llm"] != expected_provider:
+            problems.append([identity, "wrong call count"])
+        if not expected_provider:
+            if any(calls.values()) or row["provider"]["response_content"] is not None:
+                problems.append([identity, "overload entered downstream pipeline"])
+        elif match["fault"] == "ok":
+            try:
+                content = json.loads(row["provider"]["response_content"])
+                correct = content == existing.envelope(identity, match["layout"])
+            except (TypeError, ValueError):
+                correct = False
+            if not correct or not row["metrics"]["modelPlanValid"] or calls["compiler"] != 1:
+                problems.append([identity, "model response ownership or plan invalid"])
+        elif calls["layoutPlanParser"] or calls["compiler"] or calls["renderer"]:
+            problems.append([identity, "fault entered downstream pipeline"])
+        elif match["fault"] == "reject":
+            content = json.loads(row["provider"]["response_content"])
+            if content.get("intentKind") != "unsupported_capability":
+                problems.append([identity, "wrong rejection envelope"])
+    loop = read_jsonl(out / "event-loop.jsonl")
+    peak = max(row["localInFlight"] for row in loop)
+    peak_provider = max(e.get("active", 0) for e in events)
+    if peak != capacity or peak_provider != capacity:
+        problems.append(["run", f"capacity peak differs: local={peak}, provider={peak_provider}, expected={capacity}"])
+    if loop[-1]["localInFlight"] != 0 or starts != finishes:
+        problems.append(["run", "unfinished calls or in-flight slots"])
+    if qt:
+        rows = json.loads((out / "qt-results.json").read_text())
+        expected = {item["id"] for item in plan if item["id"] not in {"calc-0-warmup-0"} and "-recovery-" not in item["id"]}
+        if len(rows) != len(expected) or {r["id"] for r in rows} != expected:
+            problems.append(["run", "missing or duplicate Qt terminal"])
+        catalog = json.loads((out / "catalog.json").read_text())
+        for row in rows:
+            identity = row["id"]
+            entry = entries[identity]
+            success = entry["fault"] == "ok"
+            if success != bool(row["applied"]) or row.get("duplicateTerminal"):
+                problems.append([identity, "wrong Qt terminal"])
+            if not all(row.get(k) for k in ("businessStatePreserved", "themePreserved", "buttonsRestored", "diagnosticShown")):
+                problems.append([identity, "Qt workbench state"])
+            if success:
+                if row["rendererCalls"] != 1 or not semantic_valid(row["surface"], entry, catalog):
+                    problems.append([identity, "Qt invalid or wrong Surface commit"])
+            elif row["rendererCalls"] or not row["pagePreserved"] or row["errorCode"] != entry["expected"]:
+                problems.append([identity, "Qt wrong failure or not protected"])
+            if identity not in metrics:
+                problems.append([identity, "missing Backend metrics"])
+        result = {
+            "QtRequests": len(rows), "rendered": sum(r["applied"] for r in rows),
+            "correctRejection": sum(not r["applied"] and r["errorCode"] == entries[r["id"]]["expected"] for r in rows),
+            "stateProtected": sum(all(r.get(k) for k in ("businessStatePreserved", "themePreserved", "buttonsRestored", "diagnosticShown")) for r in rows),
+            "latencySeconds": distribution([r["endToEndSeconds"] for r in rows]),
+            "rendererSeconds": distribution([r["rendererSeconds"] for r in rows if r["applied"]]),
+            "waveInfo": [{"wave": key, "seconds": group[0]["waveSeconds"], "heartbeatTicks": group[0]["guiHeartbeatTicks"],
+                          "requests": len(group)} for key in sorted({r["wave"] for r in rows})
+                         for group in [[r for r in rows if r["wave"] == key]]],
+        }
+    else:
+        batches = read_jsonl(out / "results.jsonl")
+        all_rows = [r for b in batches for r in b["compose"]]
+        if len(all_rows) != len({r["id"] for r in all_rows}):
+            problems.append(["run", "duplicate client terminal"])
+        catalog = read_json(ROOT / "shared/catalog/component-catalog.json")
+        for row in all_rows:
+            identity = row["id"]
+            if not row["correct"] or identity not in metrics:
+                problems.append([identity, "HTTP wrong terminal or missing observation"])
+            if row["status"] == 200 and not semantic_valid(row["body"]["surface"], entries[identity], catalog):
+                problems.append([identity, "invalid or wrong Surface response"])
+        for batch in batches:
+            expected_admitted = capacity
+            actual_admitted = sum(row["actual"] != "composition_overloaded" for row in batch["compose"])
+            if actual_admitted != expected_admitted:
+                problems.append([batch["scenario"], f"actual admitted {actual_admitted}, expected {expected_admitted}"])
+            if not batch["recovery"]["correct"] or batch["recovery"]["actual"] != "ok":
+                problems.append([batch["scenario"], "recovery failed"])
+            if any(not r["correct"] for r in batch["business"]):
+                problems.append([batch["scenario"], "business probe failed"])
+        result = {
+            "arrivals": len(all_rows), "accepted": sum(r["actual"] != "composition_overloaded" for r in all_rows),
+            "overloaded": sum(r["actual"] == "composition_overloaded" for r in all_rows),
+            "validSurfaces": sum(r["status"] == 200 for r in all_rows),
+            "mixedFaultResponses": sum(r["status"] == 422 for r in all_rows),
+            "correctHTTP": sum(r["correct"] for r in all_rows),
+            "actualBusinessCalls": sum(len(b["business"]) for b in batches),
+            "correctBusinessCalls": sum(r["correct"] for b in batches for r in b["business"]),
+            "recoveries": sum(b["recovery"]["correct"] for b in batches),
+        }
+        existing.write_json(out / "summary.json", summarize(out))
+    if set(metrics) != set(entries):
+        problems.append(["run", f"observations={len(metrics)}, planned={len(entries)}"])
+    resource = read_jsonl(out / "resources.jsonl")
+    result.update({"capacity": capacity, "peakLocalInFlight": peak, "peakProvider": peak_provider,
+                   "providerCallsIncludingWarmupAndRecovery": sum(starts.values()),
+                   "observationsIncludingWarmupAndRecovery": len(metrics),
+                   "peakThreads": max(r["threads"] for r in resource),
+                   "peakRssKiB": max(r["rssKiB"] for r in resource),
+                   "peakSockets": max(r["sockets"] for r in resource),
+                   "initialResources": resource[0], "finalResources": resource[-1],
+                   "finalLocalInFlight": loop[-1]["localInFlight"], "problems": problems})
+    existing.write_json(out / "audit.json", result)
+    print("AUDIT", capacity, "Qt" if qt else "HTTP", json.dumps(result), flush=True)
+    return result
+
+
+def run(capacity, output, qt):
+    output.mkdir(parents=True, exist_ok=False)
+    plan, warmup, waves = make_plan(capacity, qt)
+    existing.write_json(output / "load.json", plan)
+    provider_port, service_port = existing.free_port(), existing.free_port()
+    base = f"http://127.0.0.1:{service_port}"
+    env = dict(os.environ)
+    env.update(A2UI_SIMULATION_STAGE="A0", A2UI_SIMULATION_BACKLOG=str(BACKLOG),
+               A2UI_PROVIDER_CONFIG="/nonexistent-local-simulation", A2UI_LLM_API_KEY="simulation-only",
+               A2UI_LLM_ENDPOINT=f"http://127.0.0.1:{provider_port}/chat/completions",
+               A2UI_LLM_MODEL="local-simulated", A2UI_LLM_TIMEOUT_SECONDS=str(TIMEOUT),
+               A2UI_COMPOSITION_TIMEOUT_MS="25000", A2UI_COMPOSITION_MAX_IN_FLIGHT=str(capacity),
+               A2UI_CATALOG_PATH=str(ROOT / "shared/catalog/component-catalog.json"),
+               NO_PROXY="127.0.0.1,localhost")
+    existing.write_json(output / "environment.json", {
+        "gitHead": subprocess.check_output(["git", "rev-parse", "HEAD"]).decode().strip(),
+        "host": platform.platform(), "python": sys.version, "cpuCount": os.cpu_count(),
+        "capacity": capacity, "httpConnectionPool": capacity, "modelTimeoutSeconds": TIMEOUT,
+        "providerBacklog": BACKLOG, "providerHTTP": "1.1 Keep-Alive", "rounds": 1 if qt else ROUNDS,
+        "profile": "legacy" if qt else "default/mixed", "realProviderRequests": 0,
+        "localEndpoint": base, "providerEndpoint": env["A2UI_LLM_ENDPOINT"],
+        "harnessSha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+    })
+    with tempfile.TemporaryDirectory(prefix="a2ui-capacity-sweep-") as directory, contextlib.ExitStack() as stack:
+        temp = Path(directory)
+        temp.chmod(0o755)
+        env["A2UI_CALCULATION_DB_PATH"] = str(temp / "test.sqlite3")
+        if qt:
+            catalog = generate_catalog(read_json(ROOT / "shared/catalog/profiles/legacy.json"))
+            (temp / "catalog.json").write_bytes(json_bytes(catalog))
+            (output / "catalog.json").write_bytes(json_bytes(catalog))
+            env["A2UI_CATALOG_PATH"] = str(temp / "catalog.json")
+        commands = [
+            ("provider", [sys.executable, __file__, "--provider", str(provider_port),
+                          str(output / "load.json"), str(output / "provider.jsonl")]),
+            ("backend", [sys.executable, str(ROOT / "scripts/run_composition_concurrency.py"),
+                         "--child", "backend", str(service_port), str(output / "event-loop.jsonl")])
+        ]
+        processes = []
+        for name, command in commands:
+            stream = stack.enter_context((output / f"{name}.log").open("w"))
+            processes.append(subprocess.Popen(command, env=env, cwd=ROOT, stdout=stream, stderr=stream))
+        stop = threading.Event()
+        probe = threading.Thread(target=existing.sample_resources, args=(
+            processes[-1].pid, stop, output / "resources.jsonl"))
+        probe.start()
+        try:
+            for _ in range(100):
+                if existing.request(base, "/health")["status"] == 200:
+                    break
+                time.sleep(.1)
+            else:
+                raise RuntimeError("Backend startup failed")
+            assert existing.compose(base, warmup, "A0")["correct"]
+            if qt:
+                groups = [{"id": name, "samples": [{"id": entry["id"], "prompt": entry["prompt"],
+                                                    "currentSurface": entry["surface"]} for entry in entries]}
+                          for _, name, entries, _ in waves]
+                existing.write_json(temp / "qt-plan.json", groups)
+                existing.write_json(output / "qt-plan.json", groups)
+                qenv = dict(os.environ, A2UI_LIVE_COMPOSITION_INPUT=str(temp / "qt-plan.json"),
+                            A2UI_LIVE_COMPOSITION_OUTPUT=str(temp / "qt-results.json"),
+                            A2UI_LIVE_COMPOSITION_URL=base, A2UI_LIVE_COMPOSITION_TIMEOUT_MS="25000",
+                            A2UI_CATALOG_PATH=str(temp / "catalog.json"), QT_QPA_PLATFORM="offscreen")
+                command = ["docker", "run", "--rm", "--network", "host", "-v", f"{ROOT}:/workspace",
+                           "-v", "/tmp:/tmp"]
+                for key in ("A2UI_LIVE_COMPOSITION_INPUT", "A2UI_LIVE_COMPOSITION_OUTPUT",
+                            "A2UI_LIVE_COMPOSITION_URL", "A2UI_LIVE_COMPOSITION_TIMEOUT_MS",
+                            "A2UI_CATALOG_PATH", "QT_QPA_PLATFORM"):
+                    command.extend(["-e", key])
+                command.extend(["a2ui-qt-toolchain:gcc-9.3.0",
+                                "/workspace/build-gcc-9.3.0/tests/a2ui_test_surface_batch_rendering",
+                                "liveConcurrentComposition"])
+                with (output / "qt.log").open("w") as qtlog:
+                    result = subprocess.run(command, env=qenv, cwd=ROOT, stdout=qtlog, stderr=qtlog,
+                                            timeout=120)
+                if (temp / "qt-results.json").exists():
+                    (output / "qt-results.json").write_bytes((temp / "qt-results.json").read_bytes())
+                for _, _, _, recovery in waves:
+                    assert existing.compose(base, recovery, "A0")["correct"]
+                if result.returncode:
+                    raise RuntimeError(f"Live Qt result {result.returncode}")
+            else:
+                for round_id, scenario, entries, recovery in waves:
+                    barrier = threading.Barrier(len(entries) + 1)
+                    def dispatched(entry):
+                        barrier.wait(timeout=15)
+                        return existing.compose(base, entry, "A0")
+                    with concurrent.futures.ThreadPoolExecutor(max_workers=len(entries) + 2) as pool:
+                        futures = [pool.submit(dispatched, entry) for entry in entries]
+                        start = time.monotonic()
+                        barrier.wait(timeout=15)
+                        time.sleep(.15)
+                        operations = [pool.submit(existing.business, base, f"biz-{round_id}-{scenario}-{i}")
+                                      for i in range(2)]
+                        compositions = [f.result() for f in futures]
+                        business = [row for f in operations for row in f.result()]
+                    recovered = existing.compose(base, recovery, "A0")
+                    existing.log_event(output / "results.jsonl", {
+                        "round": round_id, "scenario": scenario, "started": start,
+                        "finished": time.monotonic(), "compose": compositions, "business": business,
+                        "recovery": recovered})
+                    print(capacity, round_id, scenario, sum(r["correct"] for r in compositions),
+                          "/", len(entries), "accepted", sum(r["status"] != 429 for r in compositions),
+                          "business", sum(r["correct"] for r in business), "/", len(business), flush=True)
+            time.sleep(COOLDOWN)
+        finally:
+            stop.set()
+            probe.join()
+            for process in reversed(processes):
+                if process.poll() is None:
+                    process.terminate()
+                    process.wait(timeout=30)
+    return audit(output, capacity, plan, qt)
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "--provider":
+        existing.BaseHTTPRequestHandler.protocol_version = "HTTP/1.1"
+        existing.provider(int(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]))
+    else:
+        root = Path(sys.argv[1]).resolve()
+        kind = sys.argv[2]
+        capacities = [int(x) for x in sys.argv[3:]] or CAPACITIES
+        results = []
+        for capacity in capacities:
+            results.append(run(capacity, root / kind / f"capacity-{capacity}", kind == "qt"))
+        existing.write_json(root / f"{kind}-audit-summary.json", results)
