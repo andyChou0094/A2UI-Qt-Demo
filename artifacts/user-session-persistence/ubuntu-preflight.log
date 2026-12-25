@@ -1,0 +1,29 @@
+• 已加载本地 Provider 配置：/home/zzy/桌面/A2UI-Qt-Demo/config/provider.local.env
+• 命中 Qt/ICU 派生缓存：/home/zzy/.cache/a2ui-qt-demo/runtime/qt-5.12.8-icu-56-17205d4143f1e91a6d8d
+Using CPython 3.14.2
+Creating virtual environment at: /home/zzy/.cache/a2ui-qt-demo/python/.prepare.R7uCK9
+Activate with: source /home/zzy/.cache/a2ui-qt-demo/python/.prepare.R7uCK9/bin/activate
+Using Python 3.14.2 environment at: /home/zzy/.cache/a2ui-qt-demo/python/.prepare.R7uCK9
+Resolved 20 packages in 976ms
+Installed 20 packages in 42ms
+ + annotated-doc==0.0.7
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + argon2-cffi==25.1.0
+ + argon2-cffi-bindings==26.2.0
+ + cffi==2.1.1
+ + click==8.5.1
+ + fastapi==0.139.2
+ + h11==0.16.0
+ + httpcore2==2.9.0
+ + httpx2==2.9.0
+ + idna==3.22
+ + pycparser==3.12
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + starlette==1.11.2
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + uvicorn==0.51.0
+• 预检通过：GCC 9.3.0 / Qt 5.12.8 / ICU 56 / xcb / Linux Python

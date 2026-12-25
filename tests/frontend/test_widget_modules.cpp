@@ -21,6 +21,7 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QListWidget>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QPushButton>
 #include <QScrollArea>
@@ -41,22 +42,145 @@ QByteArray read(const QString &relative)
     return file.readAll();
 }
 
+QDateTime moment(int seconds)
+{
+    return QDateTime::fromString(QStringLiteral("2026-01-01T00:00:00Z"), Qt::ISODate).addSecs(seconds);
+}
+
+QJsonObject sample(double temperature, double humidity, const QDateTime &time)
+{
+    return QJsonObject{{"temperature", temperature}, {"humidity", humidity},
+        {"observedAt", time.toUTC().toString(Qt::ISODate)}};
+}
+
+QJsonObject alarm(const QString &id, const QString &pointId, const QString &metric,
+                  const QString &direction, double temperature, double humidity,
+                  const QDateTime &trigger, bool acknowledged = false,
+                  const QDateTime &recovered = QDateTime())
+{
+    const double threshold = metric == QStringLiteral("temperature")
+        ? (direction == QStringLiteral("high") ? 30 : 18)
+        : (direction == QStringLiteral("high") ? 75 : 40);
+    QJsonObject row{{"id", id}, {"pointId", pointId}, {"metric", metric},
+        {"direction", direction}, {"threshold", threshold}, {"temperature", temperature},
+        {"humidity", humidity}, {"observedAt", trigger.toUTC().toString(Qt::ISODate)},
+        {"acknowledged", acknowledged},
+        {"recoveredAt", recovered.isValid() ? QJsonValue(recovered.toUTC().toString(Qt::ISODate)) : QJsonValue(QJsonValue::Null)}};
+    return row;
+}
+
+QJsonObject point(const QString &id, const QString &name, const QJsonArray &samples)
+{
+    const QJsonObject last = samples.last().toObject();
+    return QJsonObject{{"id", id}, {"name", name}, {"temperature", last.value("temperature")},
+        {"humidity", last.value("humidity")}, {"observedAt", last.value("observedAt")},
+        {"trend", samples}};
+}
+
+QByteArray customSnapshot(int revision, const QJsonArray &points, const QJsonArray &alarms,
+                          const QString &instanceId = QStringLiteral("instance-one"))
+{
+    const QString observed = points.first().toObject().value("observedAt").toString();
+    return QJsonDocument(QJsonObject{{"instanceId", instanceId}, {"revision", revision},
+        {"observedAt", observed},
+        {"thresholds", QJsonObject{{"temperature", QJsonObject{{"low", 18}, {"high", 30}}},
+                                   {"humidity", QJsonObject{{"low", 40}, {"high", 75}}}}},
+        {"points", points}, {"alarms", alarms}}).toJson();
+}
+
 QByteArray snapshot(int revision, bool confirmed, int temperature = 35,
                     const QString &instanceId = QStringLiteral("instance-one"))
 {
-    const QString observed = QStringLiteral("2026-01-01T00:00:00Z");
-    const QJsonObject sample{{"temperature", temperature}, {"humidity", 60}, {"observedAt", observed}};
-    QJsonObject point = sample;
-    point.insert("id", "a");
-    point.insert("name", "A");
-    point.insert("trend", QJsonArray{sample});
-    const QJsonObject second{{"id", "b"}, {"name", "B"}, {"temperature", 20}, {"humidity", 40},
-        {"observedAt", observed}, {"trend", QJsonArray{}}};
-    const QJsonObject alarm{{"id", "1"}, {"pointId", "a"}, {"temperature", 35},
-        {"observedAt", observed}, {"acknowledged", confirmed}};
-    return QJsonDocument(QJsonObject{{"instanceId", instanceId}, {"revision", revision},
-        {"points", QJsonArray{point, second}}, {"alarms", QJsonArray{alarm}},
-        {"observedAt", observed}}).toJson();
+    const QDateTime observed = moment(0);
+    const QJsonObject a = sample(temperature, 60, observed);
+    const QJsonObject b = sample(20, 50, observed);
+    const QJsonObject row = alarm(QStringLiteral("1"), QStringLiteral("a"), QStringLiteral("temperature"),
+        temperature >= 30 ? QStringLiteral("high") : QStringLiteral("low"), temperature, 60, observed, confirmed);
+    return customSnapshot(revision, QJsonArray{point("a", "A", QJsonArray{a}),
+                                               point("b", "B", QJsonArray{b})},
+                          QJsonArray{row}, instanceId);
+}
+
+QPushButton *findButton(QWidget *root, const QString &objectName, const char *property,
+                        const QString &value)
+{
+    for (QPushButton *button : root->findChildren<QPushButton *>(objectName))
+        if (button->property(property).toString() == value) return button;
+    return nullptr;
+}
+QByteArray richSnapshot(int revision, bool acknowledgedA = true, bool acknowledgedB = false,
+                        bool includeA = true, bool includeB = true)
+{
+    const QDateTime t0 = moment(0), t1 = moment(1), t2 = moment(2);
+    const QJsonArray a{sample(35, 60, t0), sample(34, 60, t1), sample(33, 60, t2)};
+    const QJsonArray b{sample(25, 82.6, t0), sample(25, 80, t1), sample(25, 68.3, t2)};
+    QJsonArray alarms;
+    if (includeB) alarms.append(alarm("2", "b", "humidity", "high", 25, 82.6, t0, acknowledgedB, t2));
+    if (includeA) alarms.append(alarm("1", "a", "temperature", "high", 35, 60, t0, acknowledgedA));
+    return customSnapshot(revision, QJsonArray{point("a", "A", a), point("b", "B", b)}, alarms);
+}
+
+QByteArray activeSnapshot(int revision, bool acknowledgedA = false, bool acknowledgedB = false)
+{
+    const QDateTime t0 = moment(0), t1 = moment(1);
+    const QJsonArray a{sample(35, 60, t0), sample(35, 60, t1)};
+    const QJsonArray b{sample(20, 80, t0), sample(20, 80, t1)};
+    return customSnapshot(revision, QJsonArray{point("a", "A", a), point("b", "B", b)},
+        QJsonArray{alarm("2", "b", "humidity", "high", 20, 80, t0, acknowledgedB),
+                   alarm("1", "a", "temperature", "high", 35, 60, t0, acknowledgedA)});
+}
+
+QByteArray historySnapshot(int revision, int extra = 0)
+{
+    const QDateTime observed = moment(600);
+    const QJsonArray points{point("a", "A", QJsonArray{sample(25, 60, observed)}),
+                            point("b", "B", QJsonArray{sample(20, 50, observed)})};
+    QJsonArray alarms;
+    for (int index = 0; index < extra; ++index) {
+        const QDateTime trigger = observed.addSecs(-2 - index * 2);
+        alarms.append(alarm(QStringLiteral("n%1").arg(index + 1), "a", "humidity", "high",
+                            25, 82.6, trigger, true, trigger.addSecs(1)));
+    }
+    for (int index = 0; index < 30; ++index) {
+        const QDateTime trigger = observed.addSecs(-200 - index * 2);
+        alarms.append(alarm(QString::number(index + 1), "a", "humidity", "high",
+                            25, 82.6, trigger, index != 0, trigger.addSecs(1)));
+    }
+    return customSnapshot(revision, points, alarms);
+}
+
+QByteArray outOfWindowSnapshot(int revision)
+{
+    const QDateTime observed = moment(60);
+    QJsonArray trend;
+    for (int index = 1; index <= 60; ++index)
+        trend.append(sample(35, 60, moment(index)));
+    const QJsonArray points{point("a", "A", trend), point("b", "B", QJsonArray{sample(20, 50, observed)})};
+    return customSnapshot(revision, points,
+        QJsonArray{alarm("1", "a", "temperature", "high", 35, 60, moment(0))});
+}
+
+QByteArray exactThresholdSnapshot(int revision)
+{
+    const QDateTime t0 = moment(0), t1 = moment(1);
+    const QJsonArray a{sample(25, 75, t0), sample(25, 70, t1)};
+    return customSnapshot(revision, QJsonArray{point("a", "A", a)},
+        QJsonArray{alarm("1", "a", "humidity", "high", 25, 75, t0, false, t1)});
+}
+
+QPushButton *findMetricButton(QWidget *root, const QString &pointId, const QString &metric)
+{
+    for (QPushButton *button : root->findChildren<QPushButton *>(QStringLiteral("pointMetric")))
+        if (button->property("pointId").toString() == pointId
+            && button->property("metric").toString() == metric) return button;
+    return nullptr;
+}
+
+QListWidgetItem *alarmItem(QListWidget *list, const QString &id)
+{
+    for (int index = 0; index < list->count(); ++index)
+        if (list->item(index)->data(Qt::UserRole).toString() == id) return list->item(index);
+    return nullptr;
 }
 
 QWidget *node(QWidget *host, const QString &id)
@@ -190,17 +314,38 @@ private slots:
         QVERIFY(server.reply(0, snapshot(1, false)));
         QTRY_COMPARE(service.snapshot().value("revision").toInt(), 1);
         QCOMPARE(service.context()->point(), QStringLiteral("a"));
-        auto *points = node(&host, "point-list")->findChild<QListWidget *>();
-        QVERIFY(points);
-        points->setCurrentRow(1);
+        QCOMPARE(service.context()->alarm(), QStringLiteral("1"));
+        QWidget *pointList = node(&host, "point-list");
+        QVERIFY(pointList);
+        QPushButton *selectB = findButton(pointList, QStringLiteral("pointSelect"), "pointId", QStringLiteral("b"));
+        QVERIFY(selectB);
+        selectB->click();
         QCOMPARE(service.context()->point(), QStringLiteral("b"));
+        QVERIFY(service.context()->alarm().isEmpty());
+        QCOMPARE(server.count("GET "), 1);
         QCOMPARE(server.count("POST "), 0);
+        QWidget *detail = node(&host, "alarm-detail");
+        QVERIFY(detail);
+        QPushButton *confirm = detail->findChild<QPushButton *>();
+        QVERIFY(confirm);
+        QVERIFY(!confirm->isEnabled());
+        QVERIFY(detail->findChild<QLabel *>(QStringLiteral("pointLabel"))->text().contains(QStringLiteral("暂无")));
+        QPushButton *selectA = findButton(pointList, QStringLiteral("pointSelect"), "pointId", QStringLiteral("a"));
+        QVERIFY(selectA);
+        selectA->click();
+        QCOMPARE(service.context()->alarm(), QStringLiteral("1"));
+        QVERIFY(confirm->isEnabled());
+        QVERIFY(detail->findChild<QLabel *>(QStringLiteral("alarmBasis"))->text().contains(QStringLiteral("超过上限 5.0 °C")));
+        QVERIFY(detail->findChild<QLabel *>(QStringLiteral("alarmRecovery"))->text().contains(QStringLiteral("持续异常")));
+        QCOMPARE(detail->findChild<QLabel *>(QStringLiteral("alarmAcknowledgement"))->text(),
+                 QStringLiteral("确认状态：待确认"));
         QPointer<QWidget> trend(node(&host, "trend"));
         QVERIFY(trend);
-        auto *metric = trend->findChild<QComboBox *>();
+        auto *metric = trend->findChild<QComboBox *>(QStringLiteral("trendMetric"));
         QVERIFY(metric);
         metric->setCurrentIndex(1);
-        // Reconcile the same instances into new containers and preserve metric selection.
+        QCOMPARE(service.trendMetric(trend), QStringLiteral("humidity"));
+        QCOMPARE(service.context()->metric(), QStringLiteral("temperature"));
         QJsonObject target = QJsonDocument::fromJson(read("shared/layout-presets/monitoring.json")).object();
         QJsonArray nodes = target.value("nodes").toArray();
         QJsonObject root = nodes.first().toObject();
@@ -210,22 +355,28 @@ private slots:
         QVERIFY(renderer.apply(QJsonDocument(target).toJson()).applied);
         QCOMPARE(node(&host, "trend"), trend.data());
         QCOMPARE(metric->currentIndex(), 1);
-        QTRY_COMPARE(server.count("GET "), 2);
-        auto *detail = node(&host, "alarm-detail");
-        QVERIFY(detail);
-        auto *confirm = detail->findChild<QPushButton *>();
-        QVERIFY(confirm->isEnabled());
         confirm->click();
         QTRY_COMPARE(server.count("POST "), 1);
         QVERIFY(!confirm->isEnabled());
+        QVERIFY(service.isConfirming(QStringLiteral("1")));
+        QVERIFY(detail->findChild<QLabel *>(QStringLiteral("alarmAcknowledgement"))->text().contains(QStringLiteral("确认中")));
         QVERIFY(server.reply(server.index("POST "), snapshot(3, true)));
         QTRY_COMPARE(service.snapshot().value("revision").toInt(), 3);
-        QVERIFY(server.reply(1, snapshot(2, false)));
+        QVERIFY(service.snapshot().value("alarms").toArray().first().toObject().value("acknowledged").toBool());
+        QTRY_VERIFY(server.count("GET ") >= 2);
+        int older = -1;
+        int seen = 0;
+        for (int index = 0; index < server.requests.size(); ++index)
+            if (server.requests.at(index).bytes.startsWith("GET ") && seen++ == 1) {
+                older = index;
+                break;
+            }
+        QVERIFY(older >= 0);
+        QVERIFY(server.reply(older, snapshot(2, false)));
         QTest::qWait(100);
         QCOMPARE(service.snapshot().value("revision").toInt(), 3);
         QVERIFY(service.snapshot().value("alarms").toArray().first().toObject().value("acknowledged").toBool());
         QVERIFY(!confirm->isEnabled());
-
         QVERIFY(renderer.apply(read("shared/layout-presets/empty.json")).applied);
         QVERIFY(trend.isNull());
         const int reads = server.count("GET ");
@@ -245,22 +396,639 @@ private slots:
         QTRY_COMPARE(service.snapshot().value("revision").toInt(), 100);
         service.acknowledge("1");
         QTRY_COMPARE(server.count("POST "), 1);
-        QVERIFY(server.requests.at(server.index("POST ")).bytes.contains("instance-one"));
-        QTRY_COMPARE(server.count("GET "), 2);
-        QVERIFY(server.reply(2, snapshot(1, false, 20, "instance-two")));
+        int postIndex = -1;
+        for (int index = server.requests.size() - 1; index >= 0; --index)
+            if (server.requests.at(index).bytes.startsWith("POST ")) { postIndex = index; break; }
+        QVERIFY(postIndex >= 0);
+        QVERIFY(server.requests.at(postIndex).bytes.contains("instance-one"));
+        QTRY_VERIFY(server.count("GET ") >= 2);
+        int secondGet = -1;
+        int seen = 0;
+        for (int index = 0; index < server.requests.size(); ++index)
+            if (server.requests.at(index).bytes.startsWith("GET ") && seen++ == 1) {
+                secondGet = index;
+                break;
+            }
+        QVERIFY(secondGet >= 0);
+        QVERIFY(server.reply(secondGet, snapshot(1, false, 35, QStringLiteral("instance-two"))));
         QTRY_COMPARE(service.snapshot().value("instanceId").toString(), QStringLiteral("instance-two"));
         QCOMPARE(service.snapshot().value("revision").toInt(), 1);
-        QVERIFY(server.reply(1, snapshot(101, true)));
+        QVERIFY(!service.isConfirming(QStringLiteral("1")));
+        QCOMPARE(service.context()->alarm(), QStringLiteral("1"));
+        QVERIFY(server.reply(postIndex, snapshot(101, true)));
         QTest::qWait(100);
         QCOMPARE(service.snapshot().value("instanceId").toString(), QStringLiteral("instance-two"));
-        QTRY_COMPARE(server.count("GET "), 3);
-        QVERIFY(server.reply(3, R"({"instanceId":"instance-two","revision":1000,"points":[],"alarms":[]})"));
+        QTRY_VERIFY(server.count("GET ") >= 3);
+        int thirdGet = -1;
+        seen = 0;
+        for (int index = 0; index < server.requests.size(); ++index)
+            if (server.requests.at(index).bytes.startsWith("GET ") && seen++ == 2) {
+                thirdGet = index;
+                break;
+            }
+        QVERIFY(thirdGet >= 0);
+        QVERIFY(server.reply(thirdGet, R"({"instanceId":"instance-two","revision":1000,"points":[],"alarms":[]})"));
         QTRY_VERIFY(service.status().contains(QStringLiteral("失败")));
         QCOMPARE(service.snapshot().value("revision").toInt(), 1);
         delete consumer;
         const int reads = server.count("GET ");
         QTest::qWait(2200);
         QCOMPARE(server.count("GET "), reads);
+    }
+
+    void monitoringRejectsInvalidSnapshots()
+    {
+        ControlledHttpServer server;
+        QVERIFY(server.listen());
+        a2ui::MonitoringService service(server.baseUrl());
+        auto *consumer = new QObject;
+        service.subscribe(consumer);
+        QTRY_COMPARE(server.count("GET "), 1);
+        QVERIFY(server.reply(0, snapshot(1, false)));
+        QTRY_COMPARE(service.snapshot().value("revision").toInt(), 1);
+        const QJsonObject base = QJsonDocument::fromJson(snapshot(2, true)).object();
+        const auto reject = [&service, &server](const QJsonObject &invalid, const char *label) {
+            const int posts = server.count("POST ");
+            service.acknowledge(QStringLiteral("1"));
+            QTRY_COMPARE(server.count("POST "), posts + 1);
+            int index = -1;
+            for (int i = server.requests.size() - 1; i >= 0; --i)
+                if (server.requests.at(i).bytes.startsWith("POST ")) { index = i; break; }
+            QVERIFY(index >= 0);
+            QVERIFY(server.reply(index, QJsonDocument(invalid).toJson()));
+            QTRY_VERIFY2(!service.isConfirming(QStringLiteral("1")), label);
+            QTRY_VERIFY2(service.status().contains(QStringLiteral("确认失败")), label);
+            QCOMPARE(service.snapshot().value("revision").toInt(), 1);
+            QVERIFY(!service.snapshot().value("alarms").toArray().first().toObject().value("acknowledged").toBool());
+        };
+        QJsonObject missing = base;
+        missing.remove(QStringLiteral("thresholds"));
+        reject(missing, "thresholds");
+        QJsonObject direction = base;
+        {
+            QJsonArray alarms = direction.value("alarms").toArray();
+            QJsonObject first = alarms.first().toObject();
+            first["direction"] = QStringLiteral("low");
+            alarms[0] = first;
+            direction["alarms"] = alarms;
+        }
+        reject(direction, "direction");
+        QJsonObject recovered = base;
+        {
+            QJsonArray alarms = recovered.value("alarms").toArray();
+            QJsonObject first = alarms.first().toObject();
+            first["recoveredAt"] = first.value("observedAt");
+            alarms[0] = first;
+            recovered["alarms"] = alarms;
+        }
+        reject(recovered, "recovery");
+        QJsonObject duplicate = base;
+        {
+            QJsonArray alarms = duplicate.value("alarms").toArray();
+            QJsonObject copy = alarms.first().toObject();
+            copy["id"] = QStringLiteral("2");
+            alarms.append(copy);
+            duplicate["alarms"] = alarms;
+        }
+        reject(duplicate, "duplicate active");
+        QJsonObject mismatch = base;
+        {
+            QJsonArray points = mismatch.value("points").toArray();
+            QJsonObject first = points.first().toObject();
+            first["temperature"] = 36;
+            QJsonArray trend = first.value("trend").toArray();
+            QJsonObject firstSample = trend.first().toObject();
+            firstSample["temperature"] = 36;
+            trend[0] = firstSample;
+            first["trend"] = trend;
+            points[0] = first;
+            mismatch["points"] = points;
+        }
+        reject(mismatch, "trigger sample");
+        QTRY_VERIFY(server.count("GET ") >= 2);
+        int secondGet = -1;
+        int seen = 0;
+        for (int index = 0; index < server.requests.size(); ++index)
+            if (server.requests.at(index).bytes.startsWith("GET ") && seen++ == 1) {
+                secondGet = index;
+                break;
+            }
+        QVERIFY(secondGet >= 0);
+        QVERIFY(server.reply(secondGet,
+            R"({"instanceId":"instance-one","revision":1000,"points":[],"alarms":[]})"));
+        QTRY_VERIFY(service.status().contains(QStringLiteral("查询失败")));
+        QCOMPARE(service.snapshot().value("revision").toInt(), 1);
+        delete consumer;
+    }
+
+    void monitoringSharedContextAndAlarmDetail()
+    {
+        ControlledHttpServer server;
+        QVERIFY(server.listen());
+        a2ui::MonitoringService service(server.baseUrl());
+        a2ui::WidgetRegistry registry;
+        QVERIFY(a2ui::registerMonitoringWidgets(registry, &service, nullptr));
+        QWidget host;
+        a2ui::SurfaceRenderer renderer(&host, &registry);
+        QVERIFY(renderer.apply(read("shared/layout-presets/monitoring.json")).applied);
+        host.resize(900, 700);
+        host.show();
+        QTRY_COMPARE(server.count("GET "), 1);
+        QVERIFY(server.reply(0, richSnapshot(1)));
+        QTRY_COMPARE(service.snapshot().value("revision").toInt(), 1);
+        QCOMPARE(service.context()->point(), QStringLiteral("a"));
+        QCOMPARE(service.context()->alarm(), QStringLiteral("1"));
+        QWidget *overview = node(&host, "overview");
+        QWidget *pointList = node(&host, "point-list");
+        QVERIFY(overview);
+        QVERIFY(pointList);
+        QPushButton *temperatureTile = findButton(overview, QStringLiteral("temperature"), "metric",
+                                                  QStringLiteral("temperature"));
+        QPushButton *humidityTile = findButton(overview, QStringLiteral("humidity"), "metric",
+                                               QStringLiteral("humidity"));
+        QVERIFY(temperatureTile && humidityTile);
+        QVERIFY(temperatureTile->isEnabled());
+        QVERIFY(temperatureTile->text().contains(QStringLiteral("越限")));
+        QVERIFY(humidityTile->text().contains(QStringLiteral("正常")));
+        QVERIFY(overview->findChild<QLabel *>(QStringLiteral("alarmCount"))->text().contains(
+            QStringLiteral("当前点待确认告警 0 条")));
+        QApplication::setActiveWindow(&host);
+        temperatureTile->setFocus(Qt::TabFocusReason);
+        QTRY_VERIFY(temperatureTile->hasFocus());
+        QTest::keyClick(temperatureTile, Qt::Key_Space);
+        QCOMPARE(service.context()->alarm(), QStringLiteral("1"));
+        QCOMPARE(server.count("GET "), 1);
+        QLabel *pendingB = nullptr;
+        for (QLabel *label : pointList->findChildren<QLabel *>(QStringLiteral("pointPending")))
+            if (label->property("pointId").toString() == QStringLiteral("b")) pendingB = label;
+        QVERIFY(pendingB);
+        QVERIFY(pendingB->text().contains(QStringLiteral("待确认 1")));
+        QPushButton *temperatureA = findMetricButton(pointList, QStringLiteral("a"),
+                                                     QStringLiteral("temperature"));
+        QVERIFY(temperatureA && temperatureA->isEnabled());
+        temperatureA->click();
+        QCOMPARE(service.context()->alarm(), QStringLiteral("1"));
+        QCOMPARE(server.count("GET "), 1);
+        QCOMPARE(server.count("POST "), 0);
+        QWidget *alarmList = node(&host, "alarm-list");
+        QVERIFY(alarmList);
+        auto *rows = alarmList->findChild<QListWidget *>(QStringLiteral("alarmRows"));
+        auto *scope = alarmList->findChild<QComboBox *>(QStringLiteral("alarmScope"));
+        auto *unacked = alarmList->findChild<QCheckBox *>(QStringLiteral("alarmUnackedOnly"));
+        QVERIFY(rows && scope && unacked);
+        QCOMPARE(rows->count(), 1);
+        QVERIFY(rows->item(0)->text().contains(QStringLiteral("高温")));
+        scope->setCurrentIndex(1);
+        QCOMPARE(rows->count(), 2);
+        rows->setCurrentItem(alarmItem(rows, QStringLiteral("2")));
+        QCOMPARE(service.context()->point(), QStringLiteral("b"));
+        QCOMPARE(service.context()->alarm(), QStringLiteral("2"));
+        QCOMPARE(service.context()->metric(), QStringLiteral("humidity"));
+        QCOMPARE(server.count("GET "), 1);
+        QCOMPARE(server.count("POST "), 0);
+        QPointer<QWidget> trend(node(&host, "trend"));
+        QVERIFY(trend);
+        auto *trendMetric = trend->findChild<QComboBox *>(QStringLiteral("trendMetric"));
+        QVERIFY(trendMetric);
+        QCOMPARE(trendMetric->currentIndex(), 1);
+        QCOMPARE(service.trendMetric(trend), QStringLiteral("humidity"));
+        QWidget *detail = node(&host, "alarm-detail");
+        QVERIFY(detail);
+        QVERIFY(detail->findChild<QLabel *>(QStringLiteral("pointLabel"))->text().contains(QStringLiteral("告警 2")));
+        QVERIFY(detail->findChild<QLabel *>(QStringLiteral("alarmBasis"))->text().contains(
+            QStringLiteral("超过上限 7.6 个百分点")));
+        QCOMPARE(detail->findChild<QLabel *>(QStringLiteral("alarmCurrent"))->text(),
+                 QStringLiteral("当前读数 68.3% · 正常"));
+        QVERIFY(detail->findChild<QLabel *>(QStringLiteral("alarmRecovery"))->text().contains(QStringLiteral("已恢复")));
+        QCOMPARE(detail->findChild<QLabel *>(QStringLiteral("alarmAcknowledgement"))->text(),
+                 QStringLiteral("确认状态：待确认"));
+        QVERIFY(overview->findChild<QLabel *>(QStringLiteral("pointLabel"))->text().contains(QStringLiteral("B")));
+        QVERIFY(humidityTile->text().contains(QStringLiteral("选中事件 82.6%")));
+        QVERIFY(humidityTile->text().contains(QStringLiteral("已恢复")));
+        QVERIFY(overview->findChild<QLabel *>(QStringLiteral("alarmCount"))->text().contains(
+            QStringLiteral("当前点待确认告警 1 条")));
+        QVERIFY(alarmItem(rows, QStringLiteral("2")));
+        QVERIFY(alarmItem(rows, QStringLiteral("2"))->text().contains(QStringLiteral("高湿")));
+        QVERIFY(alarmItem(rows, QStringLiteral("2"))->text().contains(QStringLiteral("已恢复")));
+        QCOMPARE(rows->count(), 2);
+        rows->setCurrentItem(alarmItem(rows, QStringLiteral("1")));
+        QCOMPARE(service.context()->alarm(), QStringLiteral("1"));
+        QCOMPARE(service.context()->point(), QStringLiteral("a"));
+        QCOMPARE(trendMetric->currentIndex(), 0);
+        QVERIFY(detail->findChild<QLabel *>(QStringLiteral("pointLabel"))->text().contains(QStringLiteral("告警 1")));
+        unacked->setChecked(true);
+        QCOMPARE(rows->count(), 1);
+        QVERIFY(rows->currentItem() == nullptr);
+        QCOMPARE(service.context()->alarm(), QStringLiteral("1"));
+        QVERIFY(detail->findChild<QLabel *>(QStringLiteral("pointLabel"))->text().contains(QStringLiteral("告警 1")));
+        QTRY_VERIFY(server.count("GET ") >= 2);
+        int secondGet = -1;
+        int seen = 0;
+        for (int index = 0; index < server.requests.size(); ++index)
+            if (server.requests.at(index).bytes.startsWith("GET ") && seen++ == 1) {
+                secondGet = index;
+                break;
+            }
+        QVERIFY(secondGet >= 0);
+        QVERIFY(server.reply(secondGet, richSnapshot(2, true, false, false, true)));
+        QTRY_COMPARE(service.snapshot().value("revision").toInt(), 2);
+        QVERIFY(service.context()->alarm().isEmpty());
+        QVERIFY(service.context()->evicted());
+        QVERIFY(detail->findChild<QLabel *>(QStringLiteral("pointLabel"))->text().contains(
+            QStringLiteral("超出保留范围")));
+        QVERIFY(!detail->findChild<QPushButton *>()->isEnabled());
+        QCOMPARE(rows->count(), 1);
+    }
+
+    void monitoringTwoTrendsAndIndependentLists()
+    {
+        const QByteArray surface = R"({"version":"0.1","surfaceId":"main","root":"root","nodes":[
+            {"id":"root","type":"Column","children":["row-top","row-trends","row-lists"]},
+            {"id":"row-top","type":"Row","children":["point-list","overview"]},
+            {"id":"row-trends","type":"Row","children":["trend1","trend2"]},
+            {"id":"row-lists","type":"Row","children":["alarms1","alarms2"]},
+            {"id":"point-list","type":"MonitoringPointList"},
+            {"id":"overview","type":"EnvironmentOverview"},
+            {"id":"trend1","type":"EnvironmentTrend"},
+            {"id":"trend2","type":"EnvironmentTrend"},
+            {"id":"alarms1","type":"AlarmList"},
+            {"id":"alarms2","type":"AlarmList"}]})";
+        ControlledHttpServer server;
+        QVERIFY(server.listen());
+        a2ui::MonitoringService service(server.baseUrl());
+        a2ui::WidgetRegistry registry;
+        QVERIFY(a2ui::registerMonitoringWidgets(registry, &service, nullptr));
+        QWidget host;
+        a2ui::SurfaceRenderer renderer(&host, &registry);
+        QVERIFY(renderer.apply(surface).applied);
+        QTRY_COMPARE(server.count("GET "), 1);
+        QVERIFY(server.reply(0, richSnapshot(1)));
+        QTRY_COMPARE(service.snapshot().value("revision").toInt(), 1);
+        QWidget *trend1 = node(&host, "trend1");
+        QWidget *trend2 = node(&host, "trend2");
+        QWidget *alarms1 = node(&host, "alarms1");
+        QWidget *alarms2 = node(&host, "alarms2");
+        QVERIFY(trend1 && trend2 && alarms1 && alarms2);
+        auto *combo1 = trend1->findChild<QComboBox *>(QStringLiteral("trendMetric"));
+        auto *combo2 = trend2->findChild<QComboBox *>(QStringLiteral("trendMetric"));
+        auto *rows1 = alarms1->findChild<QListWidget *>(QStringLiteral("alarmRows"));
+        auto *rows2 = alarms2->findChild<QListWidget *>(QStringLiteral("alarmRows"));
+        auto *scope1 = alarms1->findChild<QComboBox *>(QStringLiteral("alarmScope"));
+        auto *scope2 = alarms2->findChild<QComboBox *>(QStringLiteral("alarmScope"));
+        auto *unacked1 = alarms1->findChild<QCheckBox *>(QStringLiteral("alarmUnackedOnly"));
+        auto *unacked2 = alarms2->findChild<QCheckBox *>(QStringLiteral("alarmUnackedOnly"));
+        QVERIFY(combo1 && combo2 && rows1 && rows2 && scope1 && scope2 && unacked1 && unacked2);
+        QCOMPARE(combo1->currentIndex(), 0);
+        QCOMPARE(combo2->currentIndex(), 0);
+        QPushButton *selectB = findButton(node(&host, "point-list"), QStringLiteral("pointSelect"),
+                                          "pointId", QStringLiteral("b"));
+        QVERIFY(selectB);
+        selectB->click();
+        QCOMPARE(service.context()->alarm(), QStringLiteral("2"));
+        QCOMPARE(service.context()->metric(), QStringLiteral("humidity"));
+        QCOMPARE(combo1->currentIndex(), 0);
+        QCOMPARE(combo2->currentIndex(), 0);
+        QVERIFY(trend1->findChild<QLabel *>(QStringLiteral("trendHint"))->text().contains(
+            QStringLiteral("切换指标查看")));
+        QVERIFY(trend2->findChild<QLabel *>(QStringLiteral("trendHint"))->text().contains(
+            QStringLiteral("切换指标查看")));
+        combo1->setCurrentIndex(1);
+        QCOMPARE(service.trendMetric(trend1), QStringLiteral("humidity"));
+        QCOMPARE(service.trendMetric(trend2), QStringLiteral("temperature"));
+        QCOMPARE(combo2->currentIndex(), 0);
+        QVERIFY(trend1->findChild<QWidget *>(QStringLiteral("trendChart"))->property("selectedEventInWindow").toBool());
+        QVERIFY(!trend2->findChild<QWidget *>(QStringLiteral("trendChart"))->property("selectedEventInWindow").toBool());
+        QVERIFY(trend1->findChild<QLabel *>(QStringLiteral("trendHint"))->text().contains(QStringLiteral("已定位")));
+        QVERIFY(trend2->findChild<QLabel *>(QStringLiteral("trendHint"))->text().contains(QStringLiteral("切换指标查看")));
+        QCOMPARE(rows1->count(), 1);
+        QCOMPARE(rows2->count(), 1);
+        scope2->setCurrentIndex(1);
+        QCOMPARE(rows1->count(), 1);
+        QCOMPARE(rows2->count(), 2);
+        unacked1->setChecked(true);
+        QCOMPARE(scope1->currentIndex(), 0);
+        QCOMPARE(scope2->currentIndex(), 1);
+        QVERIFY(unacked1->isChecked());
+        QVERIFY(!unacked2->isChecked());
+        QJsonObject target = QJsonDocument::fromJson(surface).object();
+        QJsonArray nodes = target.value("nodes").toArray();
+        for (int index = 0; index < nodes.size(); ++index) {
+            QJsonObject nodeValue = nodes.at(index).toObject();
+            if (nodeValue.value("id") == QStringLiteral("row-trends"))
+                nodeValue["children"] = QJsonArray{"trend2", "trend1"};
+            if (nodeValue.value("id") == QStringLiteral("row-lists"))
+                nodeValue["children"] = QJsonArray{"alarms2", "alarms1"};
+            nodes[index] = nodeValue;
+        }
+        target["nodes"] = nodes;
+        QVERIFY(renderer.apply(QJsonDocument(target).toJson()).applied);
+        QCOMPARE(node(&host, "trend1"), trend1);
+        QCOMPARE(node(&host, "trend2"), trend2);
+        QCOMPARE(node(&host, "alarms1"), alarms1);
+        QCOMPARE(node(&host, "alarms2"), alarms2);
+        QCOMPARE(combo1->currentIndex(), 1);
+        QCOMPARE(combo2->currentIndex(), 0);
+        QVERIFY(unacked1->isChecked());
+        QVERIFY(!unacked2->isChecked());
+        QCOMPARE(scope1->currentIndex(), 0);
+        QCOMPARE(scope2->currentIndex(), 1);
+        combo1->setCurrentIndex(0);
+        QVERIFY(trend1->findChild<QLabel *>(QStringLiteral("trendHint"))->text().contains(
+            QStringLiteral("切换指标查看")));
+        QVERIFY(trend2->findChild<QLabel *>(QStringLiteral("trendHint"))->text().contains(
+            QStringLiteral("切换指标查看")));
+        QVERIFY(renderer.apply(read("shared/layout-presets/empty.json")).applied);
+        const int reads = server.count("GET ");
+        QTest::qWait(2200);
+        QCOMPARE(server.count("GET "), reads);
+    }
+
+    void monitoringSingleTrendWithoutSelector()
+    {
+        const QByteArray surface = R"({"version":"0.1","surfaceId":"main","root":"root","nodes":[
+            {"id":"root","type":"Column","children":["alarms","trend"]},
+            {"id":"alarms","type":"AlarmList"},
+            {"id":"trend","type":"EnvironmentTrend"}]})";
+        ControlledHttpServer server;
+        QVERIFY(server.listen());
+        a2ui::MonitoringService service(server.baseUrl());
+        a2ui::WidgetRegistry registry;
+        QVERIFY(a2ui::registerMonitoringWidgets(registry, &service, nullptr));
+        QWidget host;
+        a2ui::SurfaceRenderer renderer(&host, &registry);
+        QVERIFY(renderer.apply(surface).applied);
+        QTRY_COMPARE(server.count("GET "), 1);
+        QVERIFY(server.reply(0, richSnapshot(1)));
+        QTRY_COMPARE(service.snapshot().value("revision").toInt(), 1);
+        QWidget *alarmList = node(&host, "alarms");
+        QWidget *trend = node(&host, "trend");
+        QVERIFY(alarmList && trend);
+        auto *rows = alarmList->findChild<QListWidget *>(QStringLiteral("alarmRows"));
+        auto *scope = alarmList->findChild<QComboBox *>(QStringLiteral("alarmScope"));
+        auto *combo = trend->findChild<QComboBox *>(QStringLiteral("trendMetric"));
+        QVERIFY(rows && scope && combo);
+        QCOMPARE(rows->count(), 1);
+        scope->setCurrentIndex(1);
+        QCOMPARE(rows->count(), 2);
+        rows->setCurrentItem(alarmItem(rows, QStringLiteral("2")));
+        QCOMPARE(service.context()->point(), QStringLiteral("b"));
+        QCOMPARE(service.context()->alarm(), QStringLiteral("2"));
+        QCOMPARE(service.context()->metric(), QStringLiteral("humidity"));
+        QCOMPARE(combo->currentIndex(), 1);
+        QCOMPARE(service.trendMetric(trend), QStringLiteral("humidity"));
+        QVERIFY(trend->findChild<QWidget *>(QStringLiteral("trendChart"))->property("selectedEventInWindow").toBool());
+        QCOMPARE(server.count("GET "), 1);
+        rows->setCurrentItem(alarmItem(rows, QStringLiteral("1")));
+        QCOMPARE(service.context()->alarm(), QStringLiteral("1"));
+        QCOMPARE(service.context()->metric(), QStringLiteral("temperature"));
+        QCOMPARE(combo->currentIndex(), 0);
+        QCOMPARE(service.trendMetric(trend), QStringLiteral("temperature"));
+    }
+
+    void monitoringTrendWindowAndLatestEvent()
+    {
+        ControlledHttpServer server;
+        QVERIFY(server.listen());
+        a2ui::MonitoringService service(server.baseUrl());
+        a2ui::WidgetRegistry registry;
+        QVERIFY(a2ui::registerMonitoringWidgets(registry, &service, nullptr));
+        QWidget host;
+        a2ui::SurfaceRenderer renderer(&host, &registry);
+        QVERIFY(renderer.apply(read("shared/layout-presets/monitoring.json")).applied);
+        host.resize(900, 700);
+        host.show();
+        QTRY_COMPARE(server.count("GET "), 1);
+        QVERIFY(server.reply(0, snapshot(1, false)));
+        QTRY_COMPARE(service.snapshot().value("revision").toInt(), 1);
+        QWidget *trend = node(&host, "trend");
+        QVERIFY(trend);
+        QWidget *chart = trend->findChild<QWidget *>(QStringLiteral("trendChart"));
+        QVERIFY(chart);
+        QVERIFY(chart->property("selectedEventInWindow").toBool());
+        QVERIFY(chart->property("selectedEventOnLatest").toBool());
+        QCOMPARE(chart->property("latestIndex").toInt(), 0);
+        QCOMPARE(chart->property("thresholdHigh").toDouble(), 30.0);
+        QCOMPARE(chart->property("thresholdLow").toDouble(), 18.0);
+        QCOMPARE(chart->property("abnormalCount").toInt(), 1);
+        QTest::mouseMove(chart, chart->rect().center());
+        QTRY_VERIFY(trend->findChild<QLabel *>(QStringLiteral("trendSample"))->text().contains(
+            QStringLiteral("采样")));
+        QTRY_VERIFY(server.count("GET ") >= 2);
+        int secondGet = -1;
+        int seen = 0;
+        for (int index = 0; index < server.requests.size(); ++index)
+            if (server.requests.at(index).bytes.startsWith("GET ") && seen++ == 1) {
+                secondGet = index;
+                break;
+            }
+        QVERIFY(secondGet >= 0);
+        QVERIFY(server.reply(secondGet, outOfWindowSnapshot(2)));
+        QTRY_COMPARE(service.snapshot().value("revision").toInt(), 2);
+        QVERIFY(!chart->property("selectedEventInWindow").toBool());
+        QCOMPARE(chart->property("selectedEventIndex").toInt(), -1);
+        QCOMPARE(chart->property("latestIndex").toInt(), 59);
+        QCOMPARE(chart->property("abnormalCount").toInt(), 60);
+        QLabel *hint = trend->findChild<QLabel *>(QStringLiteral("trendHint"));
+        QVERIFY(hint);
+        QCOMPARE(hint->text(), QStringLiteral("该告警已超出当前趋势范围"));
+        QVERIFY(hint->isVisible());
+        QCOMPARE(service.context()->alarm(), QStringLiteral("1"));
+        QWidget *detail = node(&host, "alarm-detail");
+        QVERIFY(detail);
+        QVERIFY(detail->findChild<QLabel *>(QStringLiteral("pointLabel"))->text().contains(
+            QStringLiteral("告警 1")));
+    }
+
+    void monitoringDetailOnlyAndExactThreshold()
+    {
+        const QByteArray detailOnly = R"({"version":"0.1","surfaceId":"main","root":"root","nodes":[
+            {"id":"root","type":"AlarmDetail"}]})";
+        ControlledHttpServer server;
+        QVERIFY(server.listen());
+        a2ui::MonitoringService service(server.baseUrl());
+        a2ui::WidgetRegistry registry;
+        QVERIFY(a2ui::registerMonitoringWidgets(registry, &service, nullptr));
+        QWidget host;
+        a2ui::SurfaceRenderer renderer(&host, &registry);
+        QVERIFY(renderer.apply(detailOnly).applied);
+        QTRY_COMPARE(server.count("GET "), 1);
+        QVERIFY(server.reply(0, richSnapshot(1, true, false, false, false)));
+        QTRY_COMPARE(service.snapshot().value("revision").toInt(), 1);
+        QVERIFY(service.context()->alarm().isEmpty());
+        QWidget *detail = node(&host, "root");
+        QVERIFY(detail);
+        QPushButton *confirm = detail->findChild<QPushButton *>();
+        QVERIFY(confirm && !confirm->isEnabled());
+        QVERIFY(detail->findChild<QLabel *>(QStringLiteral("pointLabel"))->text().contains(QStringLiteral("暂无")));
+        QTRY_VERIFY(server.count("GET ") >= 2);
+        int secondGet = -1;
+        int seen = 0;
+        for (int index = 0; index < server.requests.size(); ++index)
+            if (server.requests.at(index).bytes.startsWith("GET ") && seen++ == 1) {
+                secondGet = index;
+                break;
+            }
+        QVERIFY(secondGet >= 0);
+        QVERIFY(server.reply(secondGet, richSnapshot(2)));
+        QTRY_COMPARE(service.snapshot().value("revision").toInt(), 2);
+        QCOMPARE(service.context()->point(), QStringLiteral("b"));
+        QCOMPARE(service.context()->alarm(), QStringLiteral("2"));
+        QVERIFY(confirm->isEnabled());
+        QVERIFY(detail->findChild<QLabel *>(QStringLiteral("pointLabel"))->text().contains(QStringLiteral("告警 2")));
+        QTRY_VERIFY(server.count("GET ") >= 3);
+        int thirdGet = -1;
+        seen = 0;
+        for (int index = 0; index < server.requests.size(); ++index)
+            if (server.requests.at(index).bytes.startsWith("GET ") && seen++ == 2) {
+                thirdGet = index;
+                break;
+            }
+        QVERIFY(thirdGet >= 0);
+        QVERIFY(server.reply(thirdGet, richSnapshot(3, true, false, false, false)));
+        QTRY_COMPARE(service.snapshot().value("revision").toInt(), 3);
+        QVERIFY(service.context()->evicted());
+        QVERIFY(!confirm->isEnabled());
+        QVERIFY(detail->findChild<QLabel *>(QStringLiteral("pointLabel"))->text().contains(
+            QStringLiteral("超出保留范围")));
+
+        ControlledHttpServer exactServer;
+        QVERIFY(exactServer.listen());
+        a2ui::MonitoringService exact(exactServer.baseUrl());
+        a2ui::WidgetRegistry exactRegistry;
+        QVERIFY(a2ui::registerMonitoringWidgets(exactRegistry, &exact, nullptr));
+        QWidget exactHost;
+        a2ui::SurfaceRenderer exactRenderer(&exactHost, &exactRegistry);
+        QVERIFY(exactRenderer.apply(detailOnly).applied);
+        QTRY_COMPARE(exactServer.count("GET "), 1);
+        QVERIFY(exactServer.reply(0, exactThresholdSnapshot(1)));
+        QTRY_COMPARE(exact.snapshot().value("revision").toInt(), 1);
+        QWidget *exactDetail = node(&exactHost, "root");
+        QVERIFY(exactDetail);
+        QVERIFY(exactDetail->findChild<QLabel *>(QStringLiteral("alarmBasis"))->text().contains(
+            QStringLiteral("达到上限")));
+        QVERIFY(exactDetail->findChild<QLabel *>(QStringLiteral("alarmBasis"))->text().contains(
+            QStringLiteral("百分点")));
+        QVERIFY(exactDetail->findChild<QLabel *>(QStringLiteral("alarmRecovery"))->text().contains(
+            QStringLiteral("已恢复")));
+    }
+
+    void monitoringAlarmListKeepsReadingAnchor()
+    {
+        ControlledHttpServer server;
+        QVERIFY(server.listen());
+        a2ui::MonitoringService service(server.baseUrl());
+        a2ui::WidgetRegistry registry;
+        QVERIFY(a2ui::registerMonitoringWidgets(registry, &service, nullptr));
+        QWidget host;
+        a2ui::SurfaceRenderer renderer(&host, &registry);
+        QVERIFY(renderer.apply(read("shared/layout-presets/monitoring.json")).applied);
+        QTRY_COMPARE(server.count("GET "), 1);
+        QVERIFY(server.reply(0, historySnapshot(1)));
+        QTRY_COMPARE(service.snapshot().value("revision").toInt(), 1);
+        QCOMPARE(service.context()->alarm(), QStringLiteral("1"));
+        QWidget *alarmList = node(&host, "alarm-list");
+        QVERIFY(alarmList);
+        auto *rows = alarmList->findChild<QListWidget *>(QStringLiteral("alarmRows"));
+        QVERIFY(rows);
+        QCOMPARE(rows->count(), 30);
+        QScrollBar *scroll = rows->verticalScrollBar();
+        scroll->setValue(scroll->maximum());
+        QTest::qWait(50);
+        const auto firstVisible = [rows]() -> QPair<QString, int> {
+            for (int index = 0; index < rows->count(); ++index) {
+                const QRect rect = rows->visualItemRect(rows->item(index));
+                if (rect.bottom() >= 0)
+                    return qMakePair(rows->item(index)->data(Qt::UserRole).toString(), rect.top());
+            }
+            return qMakePair(QString(), 0);
+        };
+        const QPair<QString, int> before = firstVisible();
+        QVERIFY(!before.first.isEmpty());
+        QTRY_VERIFY(server.count("GET ") >= 2);
+        int secondGet = -1;
+        int seen = 0;
+        for (int index = 0; index < server.requests.size(); ++index)
+            if (server.requests.at(index).bytes.startsWith("GET ") && seen++ == 1) {
+                secondGet = index;
+                break;
+            }
+        QVERIFY(secondGet >= 0);
+        QVERIFY(server.reply(secondGet, historySnapshot(2, 5)));
+        QTRY_COMPARE(service.snapshot().value("revision").toInt(), 2);
+        QTest::qWait(50);
+        QCOMPARE(rows->count(), 35);
+        QCOMPARE(firstVisible().first, before.first);
+        QCOMPARE(firstVisible().second, before.second);
+        QCOMPARE(service.context()->alarm(), QStringLiteral("1"));
+    }
+
+    void monitoringConfirmationLifecycle()
+    {
+        ControlledHttpServer server;
+        QVERIFY(server.listen());
+        a2ui::MonitoringService service(server.baseUrl());
+        a2ui::WidgetRegistry registry;
+        QVERIFY(a2ui::registerMonitoringWidgets(registry, &service, nullptr));
+        QWidget host;
+        a2ui::SurfaceRenderer renderer(&host, &registry);
+        QVERIFY(renderer.apply(read("shared/layout-presets/monitoring.json")).applied);
+        QTRY_COMPARE(server.count("GET "), 1);
+        QVERIFY(server.reply(0, activeSnapshot(1)));
+        QTRY_COMPARE(service.snapshot().value("revision").toInt(), 1);
+        QCOMPARE(service.context()->alarm(), QStringLiteral("1"));
+        QWidget *detail = node(&host, "alarm-detail");
+        QVERIFY(detail);
+        QPushButton *confirm = detail->findChild<QPushButton *>();
+        QVERIFY(confirm && confirm->isEnabled());
+        confirm->click();
+        QTRY_COMPARE(server.count("POST "), 1);
+        QVERIFY(service.isConfirming(QStringLiteral("1")));
+        QVERIFY(!confirm->isEnabled());
+        QVERIFY(detail->findChild<QLabel *>(QStringLiteral("alarmAcknowledgement"))->text().contains(
+            QStringLiteral("确认中")));
+        QWidget *alarmList = node(&host, "alarm-list");
+        auto *rows = alarmList->findChild<QListWidget *>(QStringLiteral("alarmRows"));
+        auto *scope = alarmList->findChild<QComboBox *>(QStringLiteral("alarmScope"));
+        QVERIFY(rows && scope);
+        scope->setCurrentIndex(1);
+        QTRY_COMPARE(rows->count(), 2);
+        rows->setCurrentItem(alarmItem(rows, QStringLiteral("2")));
+        QCOMPARE(service.context()->point(), QStringLiteral("b"));
+        QCOMPARE(service.context()->alarm(), QStringLiteral("2"));
+        QCOMPARE(service.context()->metric(), QStringLiteral("humidity"));
+        QVERIFY(server.reply(server.index("POST "), activeSnapshot(2, true, false)));
+        QTRY_COMPARE(service.snapshot().value("revision").toInt(), 2);
+        QCOMPARE(service.context()->point(), QStringLiteral("b"));
+        QCOMPARE(service.context()->alarm(), QStringLiteral("2"));
+        QVERIFY(service.snapshot().value("alarms").toArray().at(1).toObject().value("acknowledged").toBool());
+        QVERIFY(confirm->isEnabled());
+        QCOMPARE(detail->findChild<QLabel *>(QStringLiteral("alarmAcknowledgement"))->text(),
+                 QStringLiteral("确认状态：待确认"));
+        const int posts = server.count("POST ");
+        confirm->click();
+        QTRY_COMPARE(server.count("POST "), posts + 1);
+        int secondPost = -1;
+        for (int index = server.requests.size() - 1; index >= 0; --index)
+            if (server.requests.at(index).bytes.startsWith("POST ")) { secondPost = index; break; }
+        QVERIFY(secondPost >= 0);
+        QVERIFY(server.reply(secondPost, R"({"error":{"code":"storage_error","message":"写入失败"}})", "503 Service Unavailable"));
+        QTRY_VERIFY(service.status().contains(QStringLiteral("确认失败")));
+        QVERIFY(!service.isConfirming(QStringLiteral("2")));
+        QVERIFY(confirm->isEnabled());
+        QCOMPARE(service.snapshot().value("revision").toInt(), 2);
+        QVERIFY(!service.snapshot().value("alarms").toArray().at(0).toObject().value("acknowledged").toBool());
+        confirm->click();
+        QTRY_COMPARE(server.count("POST "), posts + 2);
+        int thirdPost = -1;
+        for (int index = server.requests.size() - 1; index >= 0; --index)
+            if (server.requests.at(index).bytes.startsWith("POST ")) { thirdPost = index; break; }
+        QVERIFY(thirdPost >= 0);
+        QVERIFY(server.reply(thirdPost, activeSnapshot(4, true, true)));
+        QTRY_COMPARE(service.snapshot().value("revision").toInt(), 4);
+        QVERIFY(service.snapshot().value("alarms").toArray().at(0).toObject().value("acknowledged").toBool());
+        QVERIFY(!confirm->isEnabled());
+        QCOMPARE(detail->findChild<QLabel *>(QStringLiteral("alarmAcknowledgement"))->text(),
+                 QStringLiteral("确认状态：已确认"));
     }
 
     void realCardsAndControlsRemainReachable()

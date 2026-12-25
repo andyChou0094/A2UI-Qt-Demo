@@ -50,7 +50,8 @@ class DemoAppTest(unittest.TestCase):
         )
         with TemporaryDirectory() as directory:
             application = create_demo_app(
-                Path(directory) / "calculations.sqlite3", CapturingAdapter()
+                Path(directory) / "calculations.sqlite3", CapturingAdapter(),
+                workspace_database_path=Path(directory) / "workspace.sqlite3"
             )
             with TestClient(application) as client:
                 health = client.get("/health")

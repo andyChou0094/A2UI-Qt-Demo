@@ -1,4 +1,8 @@
 #include "HostShell.h"
+#include "../features/common/Icons.h"
+#include <QTime>
+#include <QTextBlock>
+#include <QScrollBar>
 
 #include "ComponentMarketPanel.h"
 #include "CompositionClient.h"
@@ -125,6 +129,12 @@ QByteArray defaultSurfaceResource()
     return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
 }
 
+QLayout *cardHeader(QWidget *card)
+{
+    if (!card || !card->layout() || card->layout()->count() == 0) return 0;
+    return card->layout()->itemAt(0)->layout();
+}
+
 } // namespace
 
 namespace a2ui {
@@ -239,8 +249,8 @@ protected:
         }
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing, true);
-        const QColor accent(39, 108, 138);
-        const QColor fill(74, 149, 177, 60);
+        const QColor accent("#08756D");
+        const QColor fill(8, 117, 109, 50);
         if (target_.kind == LayoutDropTarget::AppendToContainer) {
             painter.setPen(QPen(accent, 2, Qt::DashLine));
             painter.setBrush(fill);
@@ -323,9 +333,10 @@ HostShell::HostShell(const WidgetRegistry &registry, const SurfaceValidator &val
                      const ComponentCatalog &catalog, QWidget *parent)
     : QWidget(parent),
       statusSummary_(new QLabel(QStringLiteral("等待首次有效 Surface"), this)),
-      diagnosticsToggle_(new QPushButton(QStringLiteral("展开诊断详情"), this)),
+      diagnosticsToggle_(new QPushButton(QStringLiteral("诊断信息"), this)),
       promptInput_(new QLineEdit(this)),
       composeButton_(new QPushButton(QStringLiteral("开始编排"), this)),
+      cancelComposeButton_(new QPushButton(QStringLiteral("终止编排"), this)),
       importButton_(new QPushButton(QStringLiteral("导入 DSL"), this)),
       exportButton_(new QPushButton(QStringLiteral("导出 DSL"), this)),
       restoreDefaultButton_(new QPushButton(QStringLiteral("恢复默认排版"), this)),
@@ -350,9 +361,20 @@ HostShell::HostShell(const WidgetRegistry &registry, const SurfaceValidator &val
 {
     setObjectName(QStringLiteral("hostShell"));
     setWindowTitle(QStringLiteral("A2UI 动态工作台"));
-    promptInput_->setPlaceholderText(QStringLiteral("描述组件的增删与排列"));
+    promptInput_->setAccessibleName(QStringLiteral("布局编排指令"));
+    promptInput_->setPlaceholderText(QStringLiteral("描述你想要的布局…"));
+    promptInput_->setClearButtonEnabled(true);
+    statusSummary_->setTextFormat(Qt::PlainText);
+    surfaceMetadata_->setTextFormat(Qt::PlainText);
     promptInput_->setObjectName(QStringLiteral("promptInput"));
     composeButton_->setObjectName(QStringLiteral("composeButton"));
+    cancelComposeButton_->setObjectName(QStringLiteral("cancelComposeButton"));
+    cancelComposeButton_->setProperty("danger", true);
+    cancelComposeButton_->setIcon(QIcon(symbol(Glyph::Close, QColor("#A33141"), 14)));
+    cancelComposeButton_->setIconSize(QSize(14, 14));
+    cancelComposeButton_->setAccessibleName(QStringLiteral("终止当前 AI 编排"));
+    cancelComposeButton_->setToolTip(QStringLiteral("停止等待并忽略本次 AI 编排结果"));
+    cancelComposeButton_->setVisible(false);
     importButton_->setObjectName(QStringLiteral("importSurfaceButton"));
     exportButton_->setObjectName(QStringLiteral("exportSurfaceButton"));
     restoreDefaultButton_->setObjectName(QStringLiteral("restoreDefaultButton"));
@@ -367,11 +389,16 @@ HostShell::HostShell(const WidgetRegistry &registry, const SurfaceValidator &val
 
     surfaceScrollArea_->setObjectName(QStringLiteral("mainSurfaceScrollArea"));
     surfaceScrollArea_->setWidgetResizable(true);
+    surfaceHost_->setObjectName(QStringLiteral("surfaceCanvas"));
     surfaceScrollArea_->setWidget(surfaceHost_);
     statusPanel_->setObjectName(QStringLiteral("statusPanel"));
     statusPanel_->setReadOnly(true);
-    statusPanel_->setMaximumBlockCount(200);
-    statusPanel_->setMaximumHeight(160);
+    statusPanel_->setAccessibleName(QStringLiteral("诊断记录，最新在前"));
+    statusPanel_->setUndoRedoEnabled(false);
+    statusPanel_->setMinimumHeight(220);
+    statusPanel_->setMaximumHeight(240);
+    statusPanel_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    statusPanel_->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
     statusPanel_->setVisible(false);
     statusPanel_->setPlaceholderText(QStringLiteral("诊断信息"));
 
@@ -388,24 +415,50 @@ HostShell::HostShell(const WidgetRegistry &registry, const SurfaceValidator &val
     controlScroll->setWidget(controlContent);
     QVBoxLayout *controlOuter = new QVBoxLayout(control);
     controlOuter->setContentsMargins(0, 0, 0, 0);
-    controlOuter->addWidget(controlScroll);
-    QLabel *title = new QLabel(QStringLiteral("A2UI 动态工作台"), controlContent);
-    title->setObjectName(QStringLiteral("workspaceTitle"));
-    QLabel *description = new QLabel(
-        QStringLiteral("编排、校验与管理当前 SurfaceSpec"), controlContent);
-    description->setObjectName(QStringLiteral("consoleDescription"));
-    description->setWordWrap(true);
+    controlOuter->setSpacing(0);
+    controlOuter->addWidget(controlScroll, 1);
     QVBoxLayout *controlLayout = new QVBoxLayout(controlContent);
-    controlLayout->addWidget(title);
-    controlLayout->addWidget(description);
-    controlLayout->addWidget(promptInput_);
-    controlLayout->addWidget(composeButton_);
-    controlLayout->addWidget(progressLabel_);
-    QHBoxLayout *documentActions = new QHBoxLayout;
-    documentActions->addWidget(importButton_);
-    documentActions->addWidget(exportButton_);
-    controlLayout->addLayout(documentActions);
-    controlLayout->addWidget(restoreDefaultButton_);
+    controlLayout->setContentsMargins(18, 18, 18, 16);
+    controlLayout->setSpacing(12);
+    auto *assistant = new QHBoxLayout;
+    auto *spark = new QLabel(controlContent);
+    spark->setPixmap(symbol(Glyph::Spark, QColor("#08756D"), 22));
+    assistant->addWidget(spark);
+    auto *title = new QLabel(QStringLiteral("AI 编排助手"), controlContent);
+    title->setObjectName(QStringLiteral("assistantTitle"));
+    assistant->addWidget(title, 1);
+    controlLayout->addLayout(assistant);
+
+    auto *composer = new QFrame(controlContent);
+    composer->setObjectName(QStringLiteral("composer"));
+    auto *inputLayout = new QVBoxLayout(composer);
+    inputLayout->setContentsMargins(9, 8, 9, 9);
+    inputLayout->setSpacing(16);
+    inputLayout->addWidget(promptInput_);
+    connect(qApp, &QApplication::focusChanged, composer, [this, composer](QWidget *old, QWidget *now) {
+        if (old != promptInput_ && now != promptInput_) return;
+        composer->setProperty("editing", now == promptInput_);
+        composer->style()->unpolish(composer);
+        composer->style()->polish(composer);
+        composer->update();
+    });
+    auto *submit = new QHBoxLayout;
+    progressLabel_->setWordWrap(true);
+    submit->addWidget(progressLabel_, 1);
+    composeButton_->setIcon(QIcon(symbol(Glyph::Send, Qt::white)));
+    submit->addWidget(cancelComposeButton_);
+    submit->addWidget(composeButton_);
+    inputLayout->addLayout(submit);
+    controlLayout->addWidget(composer);
+    personalSlot_ = new QVBoxLayout;
+    controlLayout->addLayout(personalSlot_);
+
+    auto section = [controlContent, controlLayout](const QString &name) {
+        auto *heading = new QLabel(name, controlContent);
+        heading->setObjectName(QStringLiteral("sectionTitle"));
+        controlLayout->addWidget(heading);
+    };
+    section(QStringLiteral("布局工具"));
     layoutEditButton_ = new QPushButton(QStringLiteral("布局编辑"), controlContent);
     layoutEditButton_->setObjectName(QStringLiteral("layoutEditButton"));
     layoutEditButton_->setCheckable(true);
@@ -414,33 +467,67 @@ HostShell::HostShell(const WidgetRegistry &registry, const SurfaceValidator &val
     marketToggle_->setObjectName(QStringLiteral("marketToggleButton"));
     marketToggle_->setCheckable(true);
     marketToggle_->setToolTip(QStringLiteral("浏览、搜索并添加已启用组件和可信预设"));
-    QHBoxLayout *workspaceTools = new QHBoxLayout;
+    layoutEditButton_->setIcon(QIcon(symbol(Glyph::Edit)));
+    marketToggle_->setIcon(QIcon(symbol(Glyph::Grid)));
+    auto *workspaceTools = new QHBoxLayout;
+    workspaceTools->setSpacing(8);
     workspaceTools->addWidget(layoutEditButton_);
     workspaceTools->addWidget(marketToggle_);
     controlLayout->addLayout(workspaceTools);
     marketPanel_ = new ComponentMarketPanel(catalog_, validator_, controlContent);
     marketPanel_->setObjectName(QStringLiteral("componentMarketPanel"));
-    marketPanel_->setMaximumHeight(380);
+    marketPanel_->setMinimumHeight(310);
+    marketPanel_->setMaximumHeight(560);
     marketPanel_->setVisible(false);
-    controlLayout->addWidget(marketPanel_);
-    controlLayout->addStretch(1);
-    controlLayout->addWidget(statusSummary_);
-    controlLayout->addWidget(diagnosticsToggle_);
-    controlLayout->addWidget(statusPanel_);
+    controlLayout->addWidget(marketPanel_, 1);
+
+    section(QStringLiteral("布局文件"));
+    importButton_->setIcon(QIcon(symbol(Glyph::Import)));
+    exportButton_->setIcon(QIcon(symbol(Glyph::Export)));
+    restoreDefaultButton_->setIcon(QIcon(symbol(Glyph::Reset)));
+    auto *documentActions = new QHBoxLayout;
+    documentActions->setSpacing(8);
+    documentActions->addWidget(importButton_);
+    documentActions->addWidget(exportButton_);
+    controlLayout->addLayout(documentActions);
+    controlLayout->addWidget(restoreDefaultButton_);
+    controlLayout->addStretch();
+
+    auto *footer = new QFrame(control);
+    footer->setObjectName(QStringLiteral("diagnosticFooter"));
+    auto *log = new QVBoxLayout(footer);
+    log->setContentsMargins(16, 10, 16, 16);
+    log->setSpacing(6);
+    diagnosticsToggle_->setIcon(QIcon(symbol(Glyph::Pulse)));
+    log->addWidget(diagnosticsToggle_);
+    log->addWidget(statusSummary_);
+    log->addWidget(statusPanel_);
+    footer->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
+    controlOuter->addWidget(footer);
 
     QWidget *stage = new QWidget(workspaceSplitter_);
     stage->setObjectName(QStringLiteral("surfaceStage"));
     QVBoxLayout *stageLayout = new QVBoxLayout(stage);
-    stageLayout->addWidget(surfaceMetadata_);
+    stageLayout->setContentsMargins(16, 12, 12, 0);
+    stageLayout->setSpacing(12);
+    auto *bar = new QHBoxLayout;
+    auto *stageTitle = new QLabel(QStringLiteral("当前布局"), stage);
+    stageTitle->setObjectName(QStringLiteral("stageTitle"));
+    bar->addWidget(stageTitle);
+    surfaceMetadata_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    surfaceMetadata_->setWordWrap(true);
+    bar->addWidget(surfaceMetadata_, 1);
+    stageLayout->addLayout(bar);
     stageLayout->addWidget(surfaceScrollArea_, 1);
 
-    control->setMinimumWidth(260);
+    control->setMinimumWidth(284);
+    workspaceSplitter_->setChildrenCollapsible(false);
     stage->setMinimumWidth(360);
     workspaceSplitter_->addWidget(control);
     workspaceSplitter_->addWidget(stage);
     workspaceSplitter_->setStretchFactor(0, 0);
     workspaceSplitter_->setStretchFactor(1, 1);
-    workspaceSplitter_->setSizes(QList<int>() << 280 << 620);
+    workspaceSplitter_->setSizes(QList<int>() << 304 << 596);
     QVBoxLayout *outer = new QVBoxLayout(this);
     outer->setContentsMargins(0, 0, 0, 0);
     outer->addWidget(workspaceSplitter_);
@@ -467,7 +554,7 @@ HostShell::HostShell(const WidgetRegistry &registry, const SurfaceValidator &val
             setDocumentButtonsEnabled(true);
             updateSurfaceMetadata(workspace_->currentSurface(), source, QStringLiteral("已应用"));
             setConsoleState(QStringLiteral("success"), success);
-            appendDiagnostic(QStringLiteral("布局操作已通过校验并应用。"), QString(), QString());
+            appendDiagnostic(QStringLiteral("布局操作已通过校验并应用。"), QString(), QString(), true, source);
             onSurfaceChanged();
         } else {
             const QString message = result.diagnostics.join(QStringLiteral("; "));
@@ -492,33 +579,33 @@ HostShell::HostShell(const WidgetRegistry &registry, const SurfaceValidator &val
     setupLayoutEditing();
     connect(diagnosticsToggle_, &QPushButton::toggled, this, [this](bool expanded) {
         statusPanel_->setVisible(expanded);
-        diagnosticsToggle_->setText(expanded
-            ? QStringLiteral("折叠诊断详情") : QStringLiteral("展开诊断详情"));
+        statusSummary_->setVisible(!expanded);
+        updateDiagnosticTitle();
+        if (expanded) statusPanel_->verticalScrollBar()->setValue(0);
     });
     connect(composeButton_, &QPushButton::clicked, this, [this]() {
-        if (operationPending_) return;
-        if (workspace_->currentSurface().isEmpty()) {
-            setConsoleState(QStringLiteral("error"), QStringLiteral("无法请求"));
-            appendDiagnostic(QStringLiteral("请先应用一个初始界面。"),
-                             QStringLiteral("missing_initial_surface"),
-                             QStringLiteral("Current Surface is empty"));
-            return;
-        }
-        setLayoutEditing(false);
-        marketStatusMessage_.clear();
-        setConsoleState(QStringLiteral("busy"), QStringLiteral("请求中…"));
-        setDocumentButtonsEnabled(false);
-        if (!compositionClient_->compose(promptInput_->text(), workspace_->currentSurface())) {
-            setDocumentButtonsEnabled(true);
-        }
+        if (isBusy()) return;
+        if (compositionGate_) compositionGate_(promptInput_->text());
+        else composePrompt(promptInput_->text());
     });
+    connect(cancelComposeButton_, &QPushButton::clicked, this, &HostShell::cancelComposition);
     connect(compositionClient_, &CompositionClient::compositionCandidate, this,
             [this](const QByteArray &surface, const QString &notice, quint64 identity, quint64 revision) {
         QElapsedTimer timer;
         timer.start();
         const SurfaceApplyResult result = workspace_->submit(surface, QStringLiteral("模型"),
                                                               {identity, revision});
-        compositionClient_->reportCandidateResult(surface, notice, result, timer.elapsed());
+        const qint64 elapsed = timer.elapsed();
+        // A successful candidate and its optional notice describe the same operation.
+        if (result.applied) {
+            QString summary = QStringLiteral("编排目标已校验并应用。");
+            if (notice == QStringLiteral("ambiguous_layout_fallback"))
+                summary = QStringLiteral("需求尚不明确，已使用当前合法布局；请补充具体组件及方向。");
+            else if (!notice.isEmpty())
+                summary = QStringLiteral("已应用可用布局；如需精确调整，可补充组件名称、位置或比例。");
+            appendDiagnostic(summary, notice, QString(), true, QStringLiteral("AI 编排"));
+        }
+        compositionClient_->reportCandidateResult(surface, notice, result, elapsed);
     });
     connect(compositionClient_, &CompositionClient::compositionApplied,
             this, [this](const QByteArray &surfaceJson) {
@@ -527,15 +614,8 @@ HostShell::HostShell(const WidgetRegistry &registry, const SurfaceValidator &val
         updateSurfaceMetadata(surfaceJson, QStringLiteral("模型"), QStringLiteral("已应用"));
         setConsoleState(QStringLiteral("success"), QStringLiteral("编排成功"));
         setDocumentButtonsEnabled(true);
-        appendDiagnostic(QStringLiteral("编排目标已校验并应用。"), QString(), QString());
         onSurfaceChanged();
-    });
-    connect(compositionClient_, &CompositionClient::compositionNotice,
-            this, [this](const QString &code) {
-        const QString message = code == QStringLiteral("ambiguous_layout_fallback")
-            ? QStringLiteral("需求尚不明确，已使用当前合法布局；请补充具体组件及方向。")
-            : QStringLiteral("已应用可用布局；如需精确调整，可补充组件名称、位置或比例。");
-        appendDiagnostic(message, code, QString());
+        emit compositionCommitted(pendingPrompt_);
     });
     connect(compositionClient_, &CompositionClient::compositionFailed,
             this, [this](const QString &code, const QString &message) {
@@ -545,7 +625,16 @@ HostShell::HostShell(const WidgetRegistry &registry, const SurfaceValidator &val
             return;
         }
         setConsoleState(QStringLiteral("error"), QStringLiteral("编排失败"));
-        appendDiagnostic(chineseDiagnostic(code, message), code, message);
+        appendDiagnostic(chineseDiagnostic(code, message), code, message, true, QStringLiteral("AI 编排"));
+    });
+    connect(compositionClient_, &CompositionClient::compositionCancelled,
+            this, [this]() {
+        pendingPrompt_.clear();
+        setDocumentButtonsEnabled(true);
+        setConsoleState(QStringLiteral("cancelled"), QStringLiteral("已终止编排"));
+        appendDiagnostic(QStringLiteral("用户已终止本次 AI 编排，未应用任何候选布局。"),
+                         QStringLiteral("composition_cancelled"), QString(), true,
+                         QStringLiteral("AI 编排"));
     });
     connect(surfaceDocumentClient_, &SurfaceDocumentClient::candidateReady, this,
             [this](const QString &operation, const QByteArray &surfaceJson, quint64 identity, quint64 revision) {
@@ -635,9 +724,12 @@ HostShell::HostShell(const WidgetRegistry &registry, const SurfaceValidator &val
     connect(layoutEditButton_, &QPushButton::toggled, this, [this](bool enabled) {
         setLayoutEditing(enabled);
     });
-    connect(marketToggle_, &QPushButton::toggled, this, [this](bool expanded) {
-        if (marketPanel_) {
-            marketPanel_->setVisible(expanded);
+    connect(marketToggle_, &QPushButton::toggled, this, [this, controlScroll](bool expanded) {
+        marketPanel_->setVisible(expanded);
+        if (expanded) {
+            QTimer::singleShot(0, this, [this, controlScroll]() {
+                if (marketPanel_->isVisible()) controlScroll->ensureWidgetVisible(marketPanel_, 0, 8);
+            });
         }
     });
     connect(marketPanel_, &ComponentMarketPanel::addRequested, this,
@@ -652,12 +744,13 @@ HostShell::HostShell(const WidgetRegistry &registry, const SurfaceValidator &val
         startComponentDrag(source, sourceWidget);
     });
     setTabOrder(promptInput_, composeButton_);
-    setTabOrder(composeButton_, importButton_);
+    setTabOrder(composeButton_, cancelComposeButton_);
+    setTabOrder(cancelComposeButton_, layoutEditButton_);
+    setTabOrder(layoutEditButton_, marketToggle_);
+    setTabOrder(marketToggle_, importButton_);
     setTabOrder(importButton_, exportButton_);
     setTabOrder(exportButton_, restoreDefaultButton_);
-    setTabOrder(restoreDefaultButton_, layoutEditButton_);
-    setTabOrder(layoutEditButton_, marketToggle_);
-    setTabOrder(marketToggle_, diagnosticsToggle_);
+    setTabOrder(restoreDefaultButton_, diagnosticsToggle_);
     syncOperationControls();
 }
 
@@ -684,7 +777,7 @@ SurfaceApplyResult HostShell::applySurfaceWithSource(const QByteArray &surfaceJs
         marketStatusMessage_.clear();
         updateSurfaceMetadata(workspace_->currentSurface(), source, QStringLiteral("已应用"));
         setConsoleState(QStringLiteral("success"), successText);
-        appendDiagnostic(QStringLiteral("界面已成功应用。"), QString(), QString());
+        appendDiagnostic(QStringLiteral("界面已成功应用。"), QString(), QString(), true, source);
         onSurfaceChanged();
     } else {
         setConsoleState(QStringLiteral("error"), QStringLiteral("界面无效"));
@@ -695,9 +788,67 @@ SurfaceApplyResult HostShell::applySurfaceWithSource(const QByteArray &surfaceJs
     return result;
 }
 
+void HostShell::setExternalBusy(bool busy)
+{
+    externalBusy_ = busy;
+    if (busy) setLayoutEditing(false);
+    syncOperationControls();
+    setLayoutHandlesEnabled(!isBusy());
+    emit operationChanged();
+}
+
+void HostShell::setPersonalPanel(QWidget *panel)
+{
+    personalSlot_->addWidget(panel);
+}
+
+void HostShell::composePrompt(const QString &prompt)
+{
+    if (isBusy()) return;
+    if (workspace_->currentSurface().isEmpty()) {
+        setConsoleState(QStringLiteral("error"), QStringLiteral("无法请求"));
+        appendDiagnostic(QStringLiteral("请先应用一个初始界面。"),
+                 QStringLiteral("missing_initial_surface"),
+                 QStringLiteral("Current Surface is empty"));
+        return;
+    }
+    setLayoutEditing(false);
+    marketStatusMessage_.clear();
+    setConsoleState(QStringLiteral("busy"), QStringLiteral("请求中…"));
+    setDocumentButtonsEnabled(false);
+    pendingPrompt_ = prompt;
+    if (!compositionClient_->compose(prompt, workspace_->currentSurface())) {
+        setDocumentButtonsEnabled(true);
+    } else {
+        syncOperationControls();
+    }
+}
+
+void HostShell::cancelComposition()
+{
+    if (compositionClient_) compositionClient_->cancel();
+}
+
+bool HostShell::applyHistory(const QByteArray &surface)
+{
+    return requestDocumentImport(surface, QStringLiteral("历史布局"),
+                                 QStringLiteral("历史布局已应用"), QStringLiteral("正在校验历史布局…"));
+}
+
+bool HostShell::applyFavorite(const QByteArray &surface)
+{
+    return requestDocumentImport(surface, QStringLiteral("收藏"),
+                                 QStringLiteral("收藏布局已应用"), QStringLiteral("正在校验收藏布局…"));
+}
+
+SurfaceApplyResult HostShell::restoreSessionSurface(const QByteArray &surface)
+{
+    return applySurfaceWithSource(surface, QStringLiteral("会话恢复"), QStringLiteral("会话已恢复"));
+}
+
 bool HostShell::importSurfaceDocument(const QByteArray &document)
 {
-    if (operationPending_ || !importButton_->isEnabled()) return false;
+    if (isBusy() || !importButton_->isEnabled()) return false;
     return requestDocumentImport(document, QStringLiteral("导入"),
                                  QStringLiteral("导入成功"), QStringLiteral("正在校验导入…"));
 }
@@ -705,7 +856,7 @@ bool HostShell::importSurfaceDocument(const QByteArray &document)
 bool HostShell::requestDocumentImport(const QByteArray &document, const QString &source,
                                       const QString &successText, const QString &busyText)
 {
-    if (operationPending_) return false;
+    if (isBusy()) return false;
     setLayoutEditing(false);
     pendingDocumentSource_ = source;
     pendingDocumentSuccess_ = successText;
@@ -716,7 +867,7 @@ bool HostShell::requestDocumentImport(const QByteArray &document, const QString 
     if (!started) {
         pendingDocumentSource_.clear();
         pendingDocumentSuccess_.clear();
-        if (operationPending_) {
+        if (isBusy()) {
             setDocumentButtonsEnabled(true);
         }
     }
@@ -725,7 +876,7 @@ bool HostShell::requestDocumentImport(const QByteArray &document, const QString 
 
 bool HostShell::exportCurrentSurface(const QString &targetPath)
 {
-    if (operationPending_ || !exportButton_->isEnabled() || targetPath.isEmpty() || workspace_->currentSurface().isEmpty()) {
+    if (isBusy() || !exportButton_->isEnabled() || targetPath.isEmpty() || workspace_->currentSurface().isEmpty()) {
         return false;
     }
     setLayoutEditing(false);
@@ -738,7 +889,7 @@ bool HostShell::exportCurrentSurface(const QString &targetPath)
 
 bool HostShell::restoreDefaultSurface()
 {
-    if (operationPending_) return false;
+    if (isBusy()) return false;
     setLayoutEditing(false);
     const QByteArray document = defaultSurfaceResource();
     if (document.isEmpty()) {
@@ -753,7 +904,7 @@ bool HostShell::restoreDefaultSurface()
 
 bool HostShell::addComponent(const QString &componentType)
 {
-    if (operationPending_) return false;
+    if (isBusy()) return false;
     if (!catalog_.multiplicity.contains(componentType)) {
         marketStatusMessage_ = QStringLiteral("该组件未启用或未注册。");
         syncOperationControls();
@@ -790,7 +941,7 @@ bool HostShell::addComponent(const QString &componentType)
 
 bool HostShell::applyPreset(const QString &presetId)
 {
-    if (operationPending_) return false;
+    if (isBusy()) return false;
     if (!marketPanel_ || !marketPanel_->presetIds().contains(presetId)
             || !marketPanel_->presetAvailable(presetId)) {
         marketStatusMessage_ = QStringLiteral("该布局预设当前不可用，或引用了未启用组件。");
@@ -825,7 +976,7 @@ bool HostShell::applyPreset(const QString &presetId)
 
 bool HostShell::removeComponent(const QString &componentId)
 {
-    if (operationPending_) return false;
+    if (isBusy()) return false;
     const QByteArray surface = workspace_->currentSurface();
     if (surface.isEmpty()) return false;
     QStringList diagnostics;
@@ -845,7 +996,7 @@ bool HostShell::removeComponent(const QString &componentId)
 
 bool HostShell::applyManualDrop(const ComponentDragSource &source, const LayoutDropTarget &target)
 {
-    if (operationPending_) return false;
+    if (isBusy()) return false;
     const QByteArray surface = workspace_->currentSurface();
     return applyManualDropFromSurface(surface, workspace_->revision(), source, target);
 }
@@ -854,7 +1005,7 @@ bool HostShell::applyManualDropFromSurface(const QByteArray &surface, quint64 ba
                                            const ComponentDragSource &source,
                                            const LayoutDropTarget &target)
 {
-    if (operationPending_) return false;
+    if (isBusy()) return false;
     if (surface.isEmpty()) {
         marketStatusMessage_ = QStringLiteral("尚无有效布局，无法执行手动编辑。");
         syncOperationControls();
@@ -893,7 +1044,7 @@ bool HostShell::startCompileRequest(const QByteArray &surface, quint64 baselineR
                                     const QJsonObject &plan, const QString &source,
                                     const QString &successText)
 {
-    if (operationPending_) return false;
+    if (isBusy()) return false;
     if (workspace_->revision() != baselineRevision) {
         marketStatusMessage_ = QStringLiteral("布局版本已变化，本次操作已过期。");
         appendDiagnostic(QStringLiteral("布局请求已过期，当前有效页面已保留。"),
@@ -931,7 +1082,7 @@ void HostShell::setupLayoutEditing()
 void HostShell::setLayoutEditing(bool enabled)
 {
     if (layoutEditing_ == enabled) return;
-    if (enabled && (operationPending_ || !workspace_
+    if (enabled && (isBusy() || !workspace_
                     || workspace_->currentSurface().isEmpty())) {
         if (layoutEditButton_) {
             const QSignalBlocker blocker(layoutEditButton_);
@@ -966,7 +1117,7 @@ void HostShell::setLayoutEditing(bool enabled)
         }
     }
     if (marketPanel_) {
-        marketPanel_->setState(workspace_->currentSurface(), operationPending_,
+        marketPanel_->setState(workspace_->currentSurface(), isBusy(),
                                layoutEditing_, marketStatusMessage_);
     }
 }
@@ -992,6 +1143,7 @@ void HostShell::refreshLayoutDecorations()
                 || type == QStringLiteral("Column") || !renderer_->nodeWidget(id)) {
             continue;
         }
+        QWidget *card = renderer_->nodeWidget(id);
         QWidget *handle = new QWidget(surfaceHost_);
         handle->setObjectName(QStringLiteral("layoutEditHandle"));
         handle->setAttribute(Qt::WA_StyledBackground, true);
@@ -999,23 +1151,34 @@ void HostShell::refreshLayoutDecorations()
         handle->setProperty("componentType", type);
         QHBoxLayout *layout = new QHBoxLayout(handle);
         layout->setContentsMargins(4, 3, 4, 3);
-        layout->setSpacing(2);
+        layout->setSpacing(3);
         QPushButton *dragButton = new QPushButton(QStringLiteral("拖动"), handle);
         dragButton->setObjectName(QStringLiteral("layoutDragHandle"));
         dragButton->setProperty("componentId", id);
-        dragButton->setFocusPolicy(Qt::NoFocus);
+        dragButton->setFocusPolicy(Qt::StrongFocus);
+        dragButton->setIcon(QIcon(symbol(Glyph::Move, QColor("#08756D"), 14)));
+        dragButton->setIconSize(QSize(14, 14));
+        dragButton->setAccessibleName(QStringLiteral("拖动组件"));
         dragButton->setToolTip(QStringLiteral("拖动以移动或包裹该组件"));
         QPushButton *deleteButton = new QPushButton(QStringLiteral("移除"), handle);
         deleteButton->setObjectName(QStringLiteral("layoutDeleteHandle"));
         deleteButton->setProperty("componentId", id);
-        deleteButton->setFocusPolicy(Qt::NoFocus);
+        deleteButton->setFocusPolicy(Qt::StrongFocus);
+        deleteButton->setIcon(QIcon(symbol(Glyph::Remove, QColor("#A33141"), 14)));
+        deleteButton->setIconSize(QSize(14, 14));
+        deleteButton->setAccessibleName(QStringLiteral("移除组件"));
         deleteButton->setToolTip(QStringLiteral("从当前布局移除该组件"));
         layout->addWidget(dragButton);
         layout->addWidget(deleteButton);
         handle->adjustSize();
+        if (QLayout *header = cardHeader(card)) {
+            header->setContentsMargins(0, 0, handle->width() + 8, 0);
+        }
         layoutHandles_.insert(id, handle);
         connect(dragButton, &QPushButton::pressed, this, [this, type, id, dragButton]() {
-            if (operationPending_ || !layoutEditing_) return;
+            if (isBusy() || !layoutEditing_) return;
+            // Keyboard activation only focuses the handle; dragging is pointer-driven.
+            if (!(QApplication::mouseButtons() & Qt::LeftButton)) return;
             ComponentDragSource source;
             source.kind = ComponentDragSource::ExistingComponent;
             source.type = type;
@@ -1032,7 +1195,7 @@ void HostShell::refreshLayoutDecorations()
 void HostShell::positionLayoutDecorations()
 {
     if (!layoutEditing_ || !surfaceHost_) return;
-    const bool enabled = !operationPending_;
+    const bool enabled = !isBusy();
     for (auto it = layoutHandles_.begin(); it != layoutHandles_.end(); ++it) {
         QWidget *handle = it.value();
         QWidget *leaf = renderer_ ? renderer_->nodeWidget(it.key()) : 0;
@@ -1041,7 +1204,7 @@ void HostShell::positionLayoutDecorations()
             continue;
         }
         const QPoint origin = leaf->mapTo(surfaceHost_, QPoint(0, 0));
-        handle->move(origin + QPoint(4, 4));
+        handle->move(origin + QPoint(qMax(4, leaf->width() - handle->width() - 8), 8));
         handle->setEnabled(enabled);
         handle->setVisible(enabled);
         handle->raise();
@@ -1060,6 +1223,8 @@ void HostShell::clearLayoutDecorations()
         dropOverlay_->endDrag();
     }
     for (auto it = layoutHandles_.begin(); it != layoutHandles_.end(); ++it) {
+        QWidget *card = renderer_ ? renderer_->nodeWidget(it.key()) : 0;
+        if (QLayout *header = cardHeader(card)) header->setContentsMargins(0, 0, 0, 0);
         delete it.value();
     }
     layoutHandles_.clear();
@@ -1075,7 +1240,7 @@ void HostShell::setLayoutHandlesEnabled(bool enabled)
 
 bool HostShell::startComponentDrag(const ComponentDragSource &source, QWidget *sourceWidget)
 {
-    if (operationPending_ || !layoutEditing_ || !workspace_
+    if (isBusy() || !layoutEditing_ || !workspace_
             || workspace_->currentSurface().isEmpty()) {
         return false;
     }
@@ -1099,12 +1264,14 @@ bool HostShell::startComponentDrag(const ComponentDragSource &source, QWidget *s
     mime->setData(ComponentDragSource::mimeType(), source.encode());
     drag.setMimeData(mime);
     componentDragActive_ = true;
+    emit operationChanged();
     drag.exec(Qt::MoveAction);
     componentDragActive_ = false;
     if (dropOverlay_) {
         dropOverlay_->endDrag();
     }
     syncOperationControls();
+    emit operationChanged();
     return true;
 }
 
@@ -1155,7 +1322,7 @@ void HostShell::updateSurfaceMetadata(const QByteArray &surfaceJson,
                                       const QString &source, const QString &state)
 {
     const QJsonObject document = QJsonDocument::fromJson(surfaceJson).object();
-    surfaceMetadata_->setText(QStringLiteral("布局 %1 · %2 个节点 · 来源：%3 · %4 · v%5")
+    surfaceMetadata_->setText(QStringLiteral("%1  /  %2 个节点  /  来源：%3  /  %4  v%5")
         .arg(document.value(QStringLiteral("surfaceId")).toString())
         .arg(document.value(QStringLiteral("nodes")).toArray().size())
         .arg(source, state).arg(workspace_->revision()));
@@ -1165,13 +1332,17 @@ void HostShell::setDocumentButtonsEnabled(bool enabled)
 {
     operationPending_ = !enabled;
     syncOperationControls();
-    setLayoutHandlesEnabled(enabled);
+    setLayoutHandlesEnabled(!isBusy());
+    emit operationChanged();
 }
 
 void HostShell::syncOperationControls()
 {
     if (!workspace_) return;
-    const bool enabled = !operationPending_;
+    const bool enabled = !isBusy();
+    const bool composing = compositionClient_ && compositionClient_->isComposing();
+    cancelComposeButton_->setVisible(composing);
+    cancelComposeButton_->setEnabled(composing);
     composeButton_->setEnabled(enabled);
     importButton_->setEnabled(enabled);
     restoreDefaultButton_->setEnabled(enabled);
@@ -1180,7 +1351,7 @@ void HostShell::syncOperationControls()
         layoutEditButton_->setEnabled(enabled && !workspace_->currentSurface().isEmpty());
     }
     if (marketPanel_ && !componentDragActive_) {
-        marketPanel_->setState(workspace_->currentSurface(), operationPending_,
+        marketPanel_->setState(workspace_->currentSurface(), isBusy(),
                                layoutEditing_, marketStatusMessage_);
     }
 }
@@ -1189,10 +1360,12 @@ void HostShell::onSurfaceChanged()
 {
     syncOperationControls();
     refreshLayoutDecorations();
+    emit layoutChanged();
 }
 
 QLineEdit *HostShell::promptInput() const { return promptInput_; }
 QPushButton *HostShell::composeButton() const { return composeButton_; }
+QPushButton *HostShell::cancelComposeButton() const { return cancelComposeButton_; }
 QLabel *HostShell::progressLabel() const { return progressLabel_; }
 QLabel *HostShell::statusSummary() const { return statusSummary_; }
 QPushButton *HostShell::diagnosticsToggle() const { return diagnosticsToggle_; }
@@ -1214,20 +1387,81 @@ void HostShell::setConsoleState(const QString &kind, const QString &text)
     progressLabel_->style()->polish(progressLabel_);
 }
 
-void HostShell::appendDiagnostic(const QString &summary, const QString &code,
-                                 const QString &rawDiagnostic, bool updateSummary)
+void HostShell::updateDiagnosticTitle()
 {
-    if (updateSummary) statusSummary_->setText(summary);
-    QStringList details;
-    details << summary;
-    if (!code.isEmpty()) {
-        details << QStringLiteral("错误码：%1").arg(code);
+    diagnosticsToggle_->setText(QStringLiteral("诊断信息   %1   ·   %2")
+        .arg(statusPanel_->document()->isEmpty() ? 0 : statusPanel_->blockCount())
+        .arg(diagnosticsToggle_->isChecked() ? QStringLiteral("收起") : QStringLiteral("展开")));
+}
+
+void HostShell::appendDiagnostic(const QString &summary, const QString &code,
+                                 const QString &rawDiagnostic, bool updateSummary,
+                                 const QString &operation)
+{
+    const bool notice = code == "ambiguous_layout" || code == "ambiguous_layout_fallback";
+    const bool error = !code.isEmpty() && !notice;
+    const QColor ink(error ? "#A8323E" : notice ? "#91460B" : "#05695F");
+    const QColor tint(error ? "#FDEBED" : notice ? "#FFF2DB" : "#DDF5EF");
+    if (updateSummary) {
+        statusSummary_->setText(summary);
+        statusSummary_->setProperty("failure", error);
+        statusSummary_->style()->unpolish(statusSummary_);
+        statusSummary_->style()->polish(statusSummary_);
     }
-    if (!rawDiagnostic.isEmpty()) {
-        details << QStringLiteral("原始诊断：%1").arg(rawDiagnostic);
+
+    // One block per operation. Keep multiline diagnostics intact when evicting old entries.
+    auto *document = statusPanel_->document();
+    QTextCursor cursor(document);
+    if (!document->isEmpty()) {
+        cursor.insertBlock();
+        cursor.movePosition(QTextCursor::Start);
     }
-    statusPanel_->appendPlainText(details.join(QStringLiteral("\n")));
-    diagnosticsToggle_->setProperty("hasDetails", !statusPanel_->toPlainText().isEmpty());
+    const QString result = error ? QStringLiteral("失败")
+        : notice ? QStringLiteral("提示") : QStringLiteral("成功");
+    QTextCharFormat heading;
+    heading.setForeground(ink);
+    heading.setProperty(QTextFormat::UserProperty, tint);
+    heading.setFontWeight(QFont::DemiBold);
+    const QString title = QStringLiteral("  #%1    %2 · %3      %4")
+        .arg(++diagnosticNumber_, 2, 10, QLatin1Char('0'))
+        .arg(operation.isEmpty() ? QStringLiteral("布局") : operation, result,
+             QTime::currentTime().toString("HH:mm:ss"));
+    cursor.insertText(title, heading);
+
+    const auto line = [&cursor](QString text, const QColor &color) {
+        text.replace("\r\n", "\n").replace(QChar('\r'), QChar('\n'));
+        text.replace(QChar::ParagraphSeparator, QChar::LineSeparator);
+        text.replace(QChar('\n'), QChar::LineSeparator);
+        QTextCharFormat body;
+        body.setForeground(color);
+        cursor.insertText(QString(QChar::LineSeparator) + text, body);
+    };
+    line(summary, QColor("#253649"));
+    if (!code.isEmpty())
+        line((notice ? QStringLiteral("提示码：") : QStringLiteral("错误码：")) + code, ink);
+    if (!rawDiagnostic.isEmpty())
+        line(QStringLiteral("原始诊断：") + rawDiagnostic, QColor("#526476"));
+    cursor.insertText(QString(QChar::LineSeparator));
+
+    if (document->blockCount() > 80) {
+        QTextCursor tail(document->lastBlock());
+        tail.movePosition(QTextCursor::PreviousCharacter);
+        tail.movePosition(QTextCursor::End, QTextCursor::KeepAnchor);
+        tail.removeSelectedText();
+    }
+    QList<QTextEdit::ExtraSelection> highlights;
+    for (auto block = document->begin(); block.isValid(); block = block.next()) {
+        QTextEdit::ExtraSelection band;
+        band.cursor = QTextCursor(block);
+        const auto format = block.begin().fragment().charFormat();
+        band.format.setBackground(format.property(QTextFormat::UserProperty).value<QColor>());
+        band.format.setProperty(QTextFormat::FullWidthSelection, true);
+        highlights.append(band);
+    }
+    statusPanel_->setExtraSelections(highlights);
+    statusPanel_->verticalScrollBar()->setValue(0);
+    diagnosticsToggle_->setProperty("hasDetails", true);
+    updateDiagnosticTitle();
 }
 
 } // namespace a2ui

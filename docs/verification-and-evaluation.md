@@ -1,324 +1,170 @@
 # 验证与评测报告
 
-更新日期：2026-12-23（Asia/Shanghai）
-
 ## 当前结论
 
-项目验证存量 Qt 组件在自然语言驱动下的受控编排能力。当前方案由单次模型生成、能力门控、确定性编译、两侧校验和 Qt 原子提交构成，核心业务目标是让有效布局实际应用，保护既有组件状态，并对无法安全执行的请求给出明确反馈。
+2026-12-25 在当前工作区复核以下入口。Backend 使用预检生成的 Linux Python 环境，Qt 使用受控 GCC 7.3.0/9.3.0 构建，未调用真实 Provider。原始历史报告保持原样，复跑方法见[复现入口](#复现入口)。
 
-改造前真实复验完成全部 140 条请求和 Qt 重放。85 条允许类均生成合法原模型计划并实际渲染，其中 60 条明确布局的目标全部满足其结构或增删约束。55 条拒绝准确且下游零调用。冻结 oracle 总通过 138/140（98.57%），两个未通过样本的业务目标正确，明确/模糊类别标注存在待评审的边界问题。该轮经用户评审确认验收通过，保留可靠性修正。
+| 验证对象 | 本次结果 | 能说明什么 |
+|---|---|---|
+| 共享资产与 OpenSpec | 默认生成物检查通过，19 项主规格通过严格校验 | 结构与生成物一致，业务差距仍需场景测试 |
+| Backend | 单元 116/116，集成 59/59 | 当前接口、监测规则、收藏存储和编排取消清理测试通过 |
+| Qt 5.12.8 | GCC 7.3.0、9.3.0 的 CTest 各 20/20 | 包含监测快照与联动、宿主把手、市场、布局文件、工作台客户端、收藏预览迟到响应、登录失败重试和编排终止测试。容器内 Python 测试覆盖受依赖限制，因此另跑了上面的 Backend 套件 |
+| 监测与模块装配 | 独立编排语料 HTTP 与 Qt 9/9，组件模块测试通过，六种启动配置生成 22 组截图 | 覆盖四类告警、按点统计、选择和趋势联动、确认、重排与旧版本保护 |
+| 个人工作台 | 注册、重启、非法快照、凭证失效、六工作台联合和个人收藏冒烟通过 | 两个会话恢复 5、1 条轮次，并发保存 8 条，过期上下文追加 0 条；删除源会话并重启后收藏仍可查询，应用不创建会话或追加历史，收藏阶段零编排调用 |
+| 登录与编排控制 | 登录失败保留窗口并可重试；编排终止恢复控制台，服务端取消任务并释放容量 | 登录窗口不关闭且再次提交成功；容量为 1 的真实冒烟在终止慢请求后成功重试，后端在途编排归零 |
+| 冻结语料离线复跑 | 受控响应 140/140，历史原始响应 138/140，历史故障 3/3 | 两条原有分类差异稳定复现；历史复现标志通过。受控响应对这两条的意图标签做了调整，不能作为新模型成绩 |
 
-2026-12-23 异步化改造完成 S0/A1/A0 模拟对照与 32 次真实 Provider 多工作台闭环。在四路实际接纳和八路突发时保持业务响应与 GUI 状态，允许类 22/22 生成合法 DSL 并实际渲染，拒绝类 10/10 正确。现阶段性能收益、瓶颈与默认容量依据见[异步化综合结论](#综合收益当前瓶颈与容量建议)。
+**使用证据时先看范围。** 当前实现见[开发状态](development-status.md)。下列各节保留有比较价值的历史结果，原始报告、脚本和输入见[评测数据索引](evaluation-data/README.md)。早期界面截图对应各自构建，当前操作以[启动指南](getting-started.md)为准。
+
+<a id="监测增强工作台预览与个人收藏验收2026-12-25"></a>
+## 监测增强、登录与编排控制、工作台预览与个人收藏验收（2026-12-25）
+
+使用真实 Qt、回环 FastAPI、临时 SQLite 和受控 Provider 验证已归档的[环境监测增强与工作台体验优化](../openspec/changes/archive/2026-12-25-enhance-monitoring-and-workspace/proposal.md)。原始结果、后端日志和 100%/125%/150% 三档缩放截图见 [artifacts/enhance-monitoring-and-workspace](../artifacts/enhance-monitoring-and-workspace/)。
+
+- **模拟与告警规则**。[监测单元测试](../backend/tests/unit/test_monitoring.py)覆盖固定种子与受控时钟、连续波动、四类阈值边界、持续超限、恢复后重触发和 50 条历史满载淘汰；[集成测试](../backend/tests/integration/test_widget_profiles.py)核对阈值、触发依据、恢复时间和幂等确认。
+- **共享状态与五类组件**。[Qt 监测测试](../tests/frontend/test_widget_modules.cpp)覆盖非法与缺字段快照、乱序响应、服务重启、确认失败保留最后有效状态、跨点定位、按点计数、范围与待确认筛选、列表阅读位置、单/多趋势、缺少选择器、单独详情和确认中改选重试。
+- **宿主与只读预览**。[宿主测试](../tests/frontend/test_host_shell.cpp)核对浅色把手的图标、键盘焦点、标题留位和退出编辑；工作台冒烟在 900×700 窗口下检查标题与关闭入口不重叠、来源名称省略与全文提示、只读卡片图标/中文名称/同类序号/完整 ID 提示，以及主舞台与预览独立滚动。
+- **个人收藏**。[仓库测试](../backend/tests/unit/test_workspace_repository.py)和 [API 测试](../backend/tests/integration/test_workspace_api.py)覆盖旧库升级、双账号同名隔离、非法快照、写入失败和重启；[工作台冒烟](../scripts/run_workspace_session_smoke.py)验证访客入口隐藏、命名与默认命名、删除确认、失效收藏保护、删除源会话后复用、无活动会话应用和“来源：收藏”。收藏预览的迟到响应用 `frontend_workspace_preview` 单独验证。冒烟结束时账号保留 4 条收藏，源会话已删除；收藏阶段后端记录中编排请求为 0。
+- **登录反馈与编排终止**。[工作台测试](../tests/frontend/test_workspace_window.cpp)的 `loginFailureStaysInDialog` 验证未知账号、错误密码、空输入、等待中取消和成功重试，登录窗口保持打开并在窗口内显示统一提示；真实冒烟场景 `loginDialogFailure` 生成失败截图后完成登录。[客户端测试](../tests/frontend/test_composition_client.cpp)和[宿主测试](../tests/frontend/test_host_shell.cpp)验证终止后恢复控制台、忽略迟到候选和取消后重试；[并发测试](../backend/tests/integration/test_composition_concurrency.py)验证显式取消与断连取消均会清理 Provider 任务并释放容量。工作台冒烟在容量为 1 的后端上终止慢请求后成功重试，截图见 [composition-running.png](../artifacts/enhance-monitoring-and-workspace/scale-1.00/composition-running.png)、[composition-cancelled.png](../artifacts/enhance-monitoring-and-workspace/scale-1.00/composition-cancelled.png) 和 [login-failure.png](../artifacts/enhance-monitoring-and-workspace/scale-1.00/login-failure.png)。
+- **联合回归**。Backend 单元 116/116、集成 59/59；双 GCC 的 CTest 各 20/20；六种启动配置 22 个截图场景通过；监测独立语料 9/9；离线受控语料 140/140，历史原始响应 138/140（差异仍是 PIC-057、PIC-080），历史故障回归通过。
+
+**已知限制**。监测数据和告警历史只在进程内保留，阈值固定；没有阈值配置、告警等级、通知推送或真实设备接入。收藏只关联账号，不共享、无标签和版本管理；收藏与预览只保存和呈现布局结构，不包含计算记录、监测数据或笔记草稿。登录失败提示保持统一，不区分账号是否存在。编排终止会取消本地任务与 Provider 调用，但已发出的远端推理不保证停止。恢复默认仍走可信资源本地校验，未像导入一样请求 `/surface/import`。
+
 
 ## 组件模块化离线验收（2026-12-22）
 
-回滚点为 `255f1f0cb340de2434ed5778f6e79734588b1ba8`，改造前源码、原 Catalog、语料摘要和布局 Fixture 保存在 [Git 回滚分支](https://github.com/andyChou0094/A2UI-Qt-Demo/tree/codex/widget-integration-baseline)。改造前依赖环境复验 Backend 87/87、24/24，GCC 9.3.0 前端从源码重建后 12/12。
+[模块化验收](evaluation-data/widget-integration/)将旧五组件的编排语料与新增监测语料分开测试，保留了直接工厂和遗留 Adapter 两种接入方法。检查记录示例没有进入默认 Catalog，仍能在隔离环境中完成创建、重排、草稿保留、非法多实例拒绝和销毁。具体缺陷及对应测试见[组件审查](widget-integration-review.md)。
 
-| 验证目标 | 结果 |
-|---|---|
-| Linux Backend 单元 / 集成 | 93/93、29/29（代码审查后复验） |
-| Qt 5.12.8 双 GCC CTest | GCC 7.3.0、9.3.0 各 15/15，frontend 各 13/13 |
-| 原五组件冻结统一合同与 140 条受控假回包 | 24/24、140/140 |
-| 原真实回包完整离线重放 | 138/140，复现 PIC-057 与 PIC-080 类别差异；三条历史故障 3/3 |
-| 新监测类型 HTTP 与真实 Qt 编排 | 9/9，含单实例、禁用计算组件、未知类型和告警 Action 拒绝 |
-| 模块装配、真实本地 HTTP、预设与缩放 | 22/22 截图冒烟；100/125/150% 分别通过卡片及内部控件不重叠、可滚动可达检查 |
-| Ubuntu 标准 GCC 9.3.0 预检、启动探针及生命周期、源码策略、生成物检查、OpenSpec strict | 均通过 |
-
-原冻结 oracle、历史语料和真实 Provider 结果保留。140 条受控假回包使用历史已保存的模型 envelope，PIC-057 与 PIC-080 的元数据按原明确布局 oracle 构造为 `layout`，完整计划和判分不变；另行重放所有 140 条原真实 envelope 得到历史结果 138/140。未调用真实 Provider，新增监测语料为独立离线合同证据。
-
-本轮完整代码审查发现并修复了工厂误销毁、非 GUI 线程/重入应用、过期候选、监测重启、计算写入归属、畸形文档校验及可扩展组件 ID 等问题。新增的检查记录直接工厂及遗留 Adapter 通过独立接入认证，详见[代码审查报告](widget-integration-review.md)。
-
-评测数据位于 [widget-integration](evaluation-data/widget-integration/)，截图与运行摘要位于 [artifacts/widget-integration](../artifacts/widget-integration/)。已有 Qt 工具链容器 Python 缺少 FastAPI 的依赖用例仍按原约定跳过，完整 Backend 测试使用独立 Linux Python 环境。
+监测语料验证类型可用性、实例限制和业务 Action 拒绝。告警业务需要另测采样序列、快照和确认。编排成功不能证明各监测视图的统计范围一致。
 
 ## 组件市场与手动编辑离线验收（2026-12-22）
 
-本轮在组件模块化基线之上完成并归档 [`add-component-market`](../openspec/changes/archive/2026-12-23-add-component-market/) 的 27 项任务，新增组件市场、可信预设、`POST /surface/compile` 和手动布局编辑；未新增真实 Provider 请求。UI 证据位于 [artifacts/component-market](../artifacts/component-market/)。
+2026-12-23 [归档前复验](../artifacts/component-market/archive-recheck-20261223/)覆盖六种启动配置共 22 个场景，市场与编辑各 6 个截图场景。Qt 测试和[跨语言样本](../shared/fixtures/layout-plan/from-surface/)覆盖点击添加、拖放落点、排序、嵌套、移除、无效操作和编辑后 AI 使用最新布局。测试核对了实例复用与失败保护，当时没有另做桌面真鼠标全流程验收。
 
-| 验证目标 | 结果 |
-|---|---|
-| Linux Backend 单元 / 集成 | 108/108、45/45 |
-| Qt 5.12.8 双 GCC CTest | GCC 7.3.0、9.3.0 各 17/17 |
-| 确定性计划编译 | 合法空/现有/权重布局、重复允许类型、单实例拒绝、未注册/非法计划/协议外字段、能力策略拒绝、零 Provider 调用、无业务数据访问、Catalog 摘要 409 |
-| 组件市场与预设 | 组件描述与模块分组、名称/类型/用途搜索、模块过滤、零模块/无匹配/单实例状态、预设索引与可用性、预设应用失败保护 |
-| 手动编辑 | 与 Backend 共享转换 Fixture 一致、点击默认落点、同容器排序、跨容器移动、边缘插入、正交嵌套、删除、根业务叶、no-op、非法来源、受控 MIME 载荷、落点几何解析 |
-| 手动编辑与 AI 兼容 | 顺序提交、QWidget 身份与输入状态保持、失败/过期保留页面、编排执行期间禁用手动编辑、手动编辑后 `/compose` 的 `currentSurface` 与最新有效 DSL 一致 |
-| 冻结语料离线回放 | 受控 envelope 合同 140/140；历史真实回包重放 138/140（PIC-057、PIC-080 已知分类差异）；历史故障回归 3/3；报告见 [offline-replay.json](../artifacts/component-market/offline-replay.json) |
-| UI 与可达性 | 组件市场展开与布局编辑入口、拖拽来源状态、900×700 截图；控制区采用可滚动容器以保持窄高度可达；三档缩放、五类代表 DSL 与单窗口截图冒烟通过 |
-| 源码策略、生成物与 OpenSpec strict | 通过 |
+## 用户认证、会话管理及持久化验收（2026-12-23）
 
-确定性编译与手动编辑的跨语言转换合同固定在同一组 Surface→LayoutPlan Fixture；Backend 测试验证当前 Surface 校验、能力推导和目标编译，Qt 测试验证转换、计划构造与提交前状态保护。组件市场测试通过受控 HTTP 回包覆盖点击添加、预设导入、编译失败和过期结果；手动编辑测试覆盖控件实例复用、当前 DSL 同步和编排互斥。组件边缘拖拽缩放按 SurfaceSpec v0.1 的尺寸语义复核后暂缓，限制与后续评估条件见[归档设计决策 9](../openspec/changes/archive/2026-12-23-add-component-market/design.md#9-组件边缘拖拽缩放暂不纳入本轮)。
+使用真实 Qt、回环 FastAPI、临时 SQLite 和受控 Provider。[双账号联合记录](../artifacts/user-session-persistence/joint/result.json)与[注册复验](../artifacts/user-session-persistence/registration/result.json)分别覆盖以下问题。
 
-真实 Provider 冻结 140 条结果保持 138/140，本轮评测不新增供应商请求；原 140 条真实回包、监测语料和历史离线证据继续独立保存。
+- **会话归属**。首次有效输入或显式保存才创建会话。预览其他会话不会改变活动会话和笔记实例。继续另一会话时重新建立业务实例。
+- **保存与恢复**。模拟创建、追加响应丢失，重试没有产生重复记录。非法快照无法覆盖工作台。凭证在慢编排期间失效后没有误写轮次。
+- **并发与业务操作**。六个工作台两轮请求中，8 次成功应用并保存，4 次过载拒绝。收尾在途编排归零。独立 HTTP 负载的结果见[容量摘要](../artifacts/user-session-persistence/capacity-summary.txt)。
 
-### 归档前复验（2026-12-23）
-
-在当前组件市场实现上重新执行 Backend 测试、双 GCC 构建及 CTest、冻结语料完整离线回放，并使用 Linux Qt/ICU 运行缓存及独立本地 Backend 复验业务模块装配与市场/编辑界面。OpenSpec 工件全部完成、任务 27/27、Change strict 校验及 15 项主规格 strict 校验均通过。业务验收满足本轮 MVP，Change 已归档并同步主规格。
-
-| 复验项 | 本次结果 |
-|---|---|
-| Linux Backend 单元与集成 | 108/108、45/45 |
-| GCC 7.3.0 / GCC 9.3.0 完整 CTest | 各 17/17 |
-| 受控离线回放（HTTP + Qt） | 140/140，其中允许类实际 Qt 应用 85/85，状态保护 140/140 |
-| 原真实回包完整重放 | 138/140，复现 PIC-057、PIC-080 两个既有分类差异；历史故障回归 3/3 |
-| 各 profile 实际 Backend/Qt 冒烟 | 22/22，覆盖六个 profile、100/125/150% 缩放及代表性布局 |
-| 默认 profile 展开市场 / 布局编辑 | 各 6/6 截图冒烟，覆盖 900×700 三档缩放、1280×800 和代表性嵌套布局；宿主运行环境中文可读 |
-| 源码策略 / Ubuntu 启动预检 | 通过，默认端口 8000 被已有进程占用，改用 18763 预检通过 |
-| OpenSpec | `add-component-market` strict 通过，27/27，主规格 15/15 |
-
-归档复验的原始离线报告和 UI 截图保存在 [archive-recheck-20261223](../artifacts/component-market/archive-recheck-20261223/)，其中 [离线重放](../artifacts/component-market/archive-recheck-20261223/offline-replay.json)、[模块装配](../artifacts/component-market/archive-recheck-20261223/ui-smoke/smoke-results.json)、[市场](../artifacts/component-market/archive-recheck-20261223/ui-smoke/market/smoke-results.json) 和[编辑](../artifacts/component-market/archive-recheck-20261223/ui-smoke/layout-edit/smoke-results.json)分别保留执行记录。本次离线报告的 `implementationSha256` 与前一日一致，仍为 `7f08f378953ea097e256171afa5db89e44e02db2032f6e77679bd08dea01a398`。
-
-复验以 Qt 自动化交互、落点解析/计划构造合同和截图冒烟覆盖手动编辑，未另行执行桌面真鼠标完整拖拽体验；历史真实 Provider 回包用于离线重放，本次真实 Provider 请求为 0。真实网络语义、原生异步并发容量与多轮会话表现仍由后续专项验收提供证据。
+会话变更于 2026-12-25 归档。复查新版界面时应重新生成[访客、历史预览与登录截图](ubuntu-runtime.md#界面与会话冒烟)，避免用早期深色侧栏截图验收浅色主题。
 
 ## 异步编排与并发模拟验收（2026-12-23）
 
-同步基线在任何生产编排改动前完成测量，Git 回滚点为 `2553a01f53f68770935c27d5829dc8f001a62cff`。S0、A1、A0 采用同一单 Uvicorn 进程、4 CPU 本机、三轮固定 HTTP 负载和本地模拟 Provider。A1 试验连接池为 64，A0 正式默认在途上限和连接池均为 4。完整原始数据、源码快照、配置、故障与复现入口见[并发模拟评测](evaluation-data/composition-concurrency/)。
+[同步与异步对照](evaluation-data/composition-concurrency/README.md)采用同一台 4 CPU 主机、单进程 Uvicorn、本地模拟 Provider 和三轮固定负载。S0 是同步基线，A1 用较大连接池观察异步等待收益，A0 同时启用四路准入和四路连接池。
 
-| 指标 | S0 同步 | A1 原生异步 | A0 有限准入 |
+| 三轮对照 | S0 同步 | A1 异步 | A0 有限准入 |
 |---|---:|---:|---:|
-| 固定编排请求结果符合预期 | 231/231 | 231/231 | 231/231 |
-| 接纳 / 过载 | 231 / 0 | 231 / 0 | 87 / 144 |
-| 独立业务操作符合预期 | 532/532 | 540/540 | 540/540 |
-| 每批后恢复编排 | 27/27 | 27/27 | 27/27 |
-| 4 路慢请求编排 p95 | 2.226 s | 2.215 s | 2.213 s |
-| 4 路慢请求混合业务 p95 | 18.7 ms | 9.5 ms | 6.5 ms |
-| 48 路突发实际接纳数（三轮累计） | 144 | 144 | 12 |
-| 48 路突发 Backend 线程峰值 | 41 | 3 | 3 |
-| 48 路突发业务 p95（各 60 个操作） | 408.0 ms | 11.0 ms | 5.7 ms |
-| 48 路突发接纳请求吞吐 | 24.51/s | 19.29/s | 2.84/s |
-| 48 路突发过载 p95 | — | — | 34.4 ms |
-| 48 路突发 RSS 峰值 | 72.2 MiB | 71.7 MiB | 71.7 MiB |
-| 48 路突发事件循环迟滞 p95 | 2.45 ms | 2.12 ms | 1.63 ms |
+| 231 条固定请求中接纳 / 过载 | 231 / 0 | 231 / 0 | 87 / 144 |
+| 每批结束后恢复成功 | 27/27 | 27/27 | 27/27 |
+| 四路慢请求期间业务 p95 | 18.7 ms | 9.5 ms | 6.5 ms |
+| 48 路突发时线程峰值 | 41 | 3 | 3 |
+| 48 路突发三轮累计接纳 | 144 | 144 | 12 |
 
-A0 接纳的 87 条中，69 条生成合法布局、3 条按关闭能力拒绝、15 条按模型故障合同结束。所有 144 条过载请求均为 HTTP 429 `composition_overloaded`，Provider 和后续编译零调用；本地实际在途峰值为 4。259 条请求级观测包含 231 条固定编排、27 条恢复编排和 1 条预热，未发现结果或回包串线。持续分段响应按 3 秒测试总期限结束，供应商 429/5xx、取消、连接故障与非法计划按原错误合同处理。受控 1 秒同步业务阻塞时独立业务仍继续，A0 混合业务 p95 为 6.1 ms、p99 为 1006 ms，后者包含被主动延迟的计算写入。告警确认取决于模拟状态，实际业务分母逐阶段保留。
-
-A1 原矩阵的 48 路突发吞吐下降与本地 HTTP 模拟器默认监听 backlog 5 有关。检查 Provider 开始时间发现 A1 三轮分别有 7、5、8 条请求在 0.9 秒后才到达模拟 Provider；独立三轮将 backlog 增为 128 后，S0 与 A1 各接纳 144 条，A1 Provider 峰值达 48（S0 为 40），吞吐由 24.52/s 提高至 32.30/s，业务 p95 由 393.7 ms 降至 6.8 ms。该诊断使用 S0 快照和 A1 阶段源码复现。A0 继续按 4 路额度快速拒绝超量请求。等量接纳的四路慢负载用于观察原生异步收益；即时过载和连接池收缩用于保护容量，并发上限仍需结合真实 Provider 平台容量验证。
-
-| 功能与运行回归 | 结果 |
-|---|---|
-| Backend Linux 单元 / 集成 | 108/108、49/49 |
-| Qt 双 GCC CTest | 7.3.0、9.3.0 各 17/17，含两个独立工作台慢响应期间的业务写入/查询、时钟、监测刷新、过载后恢复、超时后重试与窗口销毁；旧工具链内 Backend 无依赖可运行的子集及完整 Linux 运行环境分别验收 |
-| 冻结受控离线 / 历史真实回包重放 | 140/140、138/140（PIC-057、PIC-080），历史故障 3/3 |
-| 统一合同 / 监测 HTTP 与 Qt | 24/24、9/9 |
-| Ubuntu 启动预检、源码策略与 OpenSpec strict | 通过，预检空闲端口 18086 |
-
-以上受控模拟未调用真实 Provider。默认 4 路上限、Provider 总期限 90 秒和 Qt 等待预算 120000 ms 随后用于真实闭环复验。
-
-### 真实 Provider 多工作台并发闭环复验（2026-12-23）
-
-用户单独确认 32 次真实模型调用预算。从冻结语料抽取 40 条输入，使用真实 Qt HostShell 多工作台、同一 Uvicorn Backend、legacy Effective Catalog、`deepseek-flash` 和默认 4 路上限，分 1、2、4、8 路共 11 批运行。实际调用 32 次、过载 8 条，22 条允许类 LayoutPlan 与 SurfaceSpec 合法率、合法 Surface 实际渲染率均为 100%，10/10 拒绝准确、40/40 工作台状态保护通过。冻结 oracle 29/32，PIC-027、PIC-016、PIC-080 的目标实际满足，模型意图元数据为 `ambiguous_layout`。
-
-接纳请求 Qt 端到端 p50/p95/max 为 3.015/26.110/44.338 秒，Provider 对应 2.972/26.075/44.286 秒；Renderer 为 5/7/8 ms。四路批次接纳吞吐 0.342/s，八路突发每批接纳四条、过载四条，过载 Qt p95 为 58.1 ms。独立健康检查与计算摘要各 574/574 成功，p95 分别为 3.18 和 3.60 ms。不同组使用不同语料，实际延迟和吞吐受实时 Provider 服务及语料复杂性影响。完整判分、分并发级时延、与同样本历史串行配对、原始回包和复现命令见[真实并发闭环评测](evaluation-data/composition-concurrency/real-live-20261223/README.md)。
-
-### 8／16／32／64 路模拟并发阶梯复验（2026-12-23）
-
-基于 Git `2401809` 的已验收实现，临时逐档设置编排准入及 HTTP 连接池容量，使用本机单进程 Uvicorn 和独立 HTTP/1.1 Keep-Alive 模拟 Provider（backlog 256）。每档执行三轮等量乱序、近同时回包、2.2 s 慢响应、混合故障和两倍突发，另使用现有 Qt 闭环入口完成真实工作台回调验证。未修改生产代码、默认配置，真实 Provider 调用次数为零。
-
-| 容量 | 到达/接纳/过载 | HTTP 结果符合预期 | 实际在途峰值 | Backend 线程峰值 | 慢请求 p95 | 慢请求吞吐 | 突发过载 p95 | 突发业务 p95 |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 8 | 144/120/24 | 144/144 | 8 | 3 | 2.247 s | 3.56/s | 21.4 ms | 9.24 ms |
-| 16 | 288/240/48 | 288/288 | 16 | 3 | 2.247 s | 7.11/s | 44.7 ms | 8.35 ms |
-| 32 | 576/480/96 | 576/576 | 32 | 3 | 2.271 s | 14.09/s | 80.6 ms | 9.83 ms |
-| 64 | 1152/960/192 | 1152/1152 | 64 | 3 | 2.368 s | 27.02/s | 153.2 ms | 8.59 ms |
-
-2160 个 HTTP 请求全部得到正确终态，1800 次实际接纳（1620 个合法 Surface、180 个预期错误），360 次过载均零模型调用。1200/1200 混合业务操作及 60/60 批后恢复成功。含预热和恢复在内的 2224 条请求级观测均与输入和模型回包正确关联，四档实际在途达到配置上限且收尾归零。
-
-| 容量 | Qt 终态 | 合法布局实际提交 | 错误正确处理 | 状态保护 | Qt 端到端 p95 | Renderer p95 | Qt 场景 Backend 线程峰值 |
-|---:|---:|---:|---:|---:|---:|---:|---:|
-| 8 | 16/16 | 12/12 | 4/4 | 16/16 | 1.897 s | 5 ms | 3 |
-| 16 | 32/32 | 24/24 | 8/8 | 32/32 | 1.932 s | 5 ms | 21 |
-| 32 | 64/64 | 48/48 | 16/16 | 64/64 | 2.033 s | 4 ms | 31 |
-| 64 | 128/128 | 96/96 | 32/32 | 128/128 | 2.855 s | 5 ms | 41 |
-
-Qt 两批共 240/240 终态正确，180 个合法布局全部实际提交，60 个预期错误得到正确反馈。未发现回调遗漏、重复终态、跨工作台串线及状态保护失败。每批 GUI 心跳持续触发，同一进程内 64 工作台共享 GUI 线程的回调压力高于单工作台场景。
-
-64 路近同时返回测试的 Backend 事件循环 p95 迟滞升至 14.39 ms（32 路最差批次为 2.06 ms），但解析和编译 p95 仍分别为 0.067、0.089 ms。HTTP 阶梯测试 RSS 峰值从 61.9 MiB 增长至 79.6 MiB；收尾在途归零、进程正常关闭。短批次内未发现无界资源积压。所谓近同时返回包含请求实际发送到达时间差，吞吐与尾部时延均按实际终态计。完整原始逐请求测量、Qt 结果、资源日志、实验参数及临时诊断脚本副本见[阶梯并发评测](evaluation-data/composition-concurrency/capacity-sweep-20261223/README.md)。
+A0 的过载请求全部返回 HTTP 429，未调用模型或编译器。初次 A1 突发吞吐受到模拟器监听队列影响。将 backlog 从 5 提到 128 后，同等接纳量下 S0 和 A1 的吞吐分别为 24.52 和 32.30 次/秒。比较并发方案需同时控制模拟器、接纳数与负载类型。
 
 ### 综合收益、当前瓶颈与容量建议
 
-#### 异步化的实际收益
+[真实多工作台实验](evaluation-data/composition-concurrency/real-live-20261223/README.md)从冻结语料抽取 40 条请求，采用五组件 legacy 配置。32 次实际模型调用中，22 个允许结果均渲染成功，10 个拒绝正确，固定判分通过 29/32。另 8 条因过载没有调用模型。40 条均通过工作台状态保护检查。
 
-| 评价维度 | 受控或真实证据 | 结论 |
-|---|---|---|
-| 资源效率与业务响应 | S0/A1 等量 48 路突发，Provider 等待期间 Backend 线程峰值从 41 降至 3，约减少 92.7%；扩大模拟监听 backlog 后，业务 p95 从 393.7 ms 降至 6.8 ms | 原生异步等待有效释放通用线程资源，降低模型请求对独立业务的争用 |
-| 等量编排吞吐 | backlog 128 下 S0 24.52 次/s、A1 32.30 次/s，提升约 31.7%；四路慢请求的编排 p95 约 2.21～2.23 s | 在相同模拟模型负载下改善并行处理能力，模型自身等待时间基本稳定 |
-| 容量保护 | S0/A0 四路慢负载均接纳全部请求，业务 p95 从 18.7 ms 降至 6.5 ms；48 路突发 A0 本地峰值 4，132/144 即时过载且零模型调用，业务 p95 5.7 ms | 四路准入能够控制本地在途资源和请求冲击；突发场景接纳吞吐降低至 2.84 次/s 是容量限制的直接结果 |
-| 真实闭环连续性 | 40 条 Qt 请求中 32 次真实模型调用、8 次过载；22/22 合法 DSL 实际渲染、10/10 正确拒绝、40/40 状态保护，独立业务探针各 574/574 成功 | 模拟中的运行隔离和过载保护在单进程真实模型链路中得到验证 |
-| 本地 I/O 扩容与回包正确性 | 8→64 路实际接纳，2.2 s 模拟慢请求吞吐从 3.56/s 升至 27.02/s，线程峰值稳定为 3；2160/2160 HTTP 终态、240/240 Qt 终态符合预期 | 在已测试的短批次中，原生异步执行支持连接池和准入额度扩展，正确处理大量在途请求及近同时回包 |
-| 失败恢复与兼容性 | 27/27 模拟批次后恢复；总期限、断联、取消、非法候选、工厂失败及旧结果保护均通过，原 140 条受控离线及 138/140 历史重放结果保持 | 异步执行保留既有编排和安全合同，失败资源可回收 |
+[本地模拟阶梯](evaluation-data/composition-concurrency/capacity-sweep-20261223/README.md)覆盖 8、16、32、64 路，2160/2160 HTTP 终态和 240/240 Qt 终态符合预期。终态包括预期拒绝与故障，不能换算为成功渲染数或真实模型并发能力。
 
 #### 当前性能瓶颈
 
-真实 32 次模型调用的 Provider 平均耗时为 6.745 s，p50/p95/max 分别为 2.972/26.075/44.286 s；Qt 端到端为 3.015/26.110/44.338 s。实际 Renderer p95 为 7 ms，Parser 和 Compiler p95 均低于 0.2 ms。Provider 网络及模型生成等待是主要时延瓶颈，Backend 编译和 Qt 渲染在现有规模下开销较小。
-
-同样本历史串行 Provider p95 为 14.231 s，本次 26.075 s，最长耗时由 19.277 s 增至 44.286 s。两次实际运行的供应商实时负载、Prompt 配置和执行方式存在差异，尚不能把长尾变化单独归因于并发或异步改造。本轮也未采集 Token 用量，无法进一步拆分生成长度、远端排队和网络传输的贡献。
-
-真实四路组实际接纳吞吐约 0.342 次/s（约 20.5 次/min），八路突发组在 44.3 s 长尾影响下为 0.164 次/s，两个批次都只接纳四条。真实测试的 Backend 线程峰值 11、RSS 峰值 77.8 MiB、约 146 s 内消耗 2.91 CPU 秒，同时业务 p95 为 3.18～3.60 ms；该工作负载暂未暴露本地 CPU、内存或业务线程池饱和。持续负载、更多用户状态与真实存量业务组件仍需专项测量。
-
-模型质量方面，全部 22 条允许类计划合法、16/16 明确布局目标满足，冻结 oracle 为 29/32；三个差异来自明确/模糊意图元数据。后续意图分类优化应继续区分计划合法与业务目标满足、元数据类别匹配三个指标，沿用冻结 oracle 记录结果。
-
-同步业务轮询成为扩大工作台规模时需要优先关注的本地压力来源。历史与统计组件在创建时发起查询，随后每 2 秒轮询一次；Backend 对应 SQLite 查询经同步端点在线程池执行。64 个工作台在相同模型模拟负载下的隔离结果如下。
-
-| 64 个工作台初始布局 | Backend 线程峰值 | socket FD 峰值 | Qt 端到端 p95 | 合法提交/状态保护 |
-|---|---:|---:|---:|---:|
-| 计算器、历史、统计 | 41 | 259 | 2.855 s | 96/96、128/128 |
-| 仅计算器 | 2 | 131 | 2.254 s | 96/96、128/128 |
-
-两组同时在途模型调用峰值均为 64。移除历史与统计组件后，Backend 线程峰值由 41 降至 2，支持同步业务查询及周期性轮询是多工作台场景的主要额外线程压力来源。GUI 组件数及事件处理量也发生改变，因此 Qt 端到端差值不能全部归因于 Backend 线程。后续多用户长期使用应优先测量查询错峰、减少重复轮询、查询合并或共享刷新机制、数据库访问策略的收益；是否需要调整业务线程池应由这些测量决定。
-
-#### 并发容量建议
-
-| 运行条件 | 建议 |
-|---|---|
-| 当前单机 Demo | 保持 `A2UI_COMPOSITION_MAX_IN_FLIGHT=4` 与相同容量的连接池。沿用即时准入、超量 HTTP 429、超时及资源回收机制，现阶段暂缓有界等待队列。真实 1、2、4 路批次全部接纳，8 路突发过载 Qt p95 为 58.1 ms。连接中的用户或空闲工作台数量与在途编排容量分别管理。 |
-| 供应商额度较低或长尾频繁 | 可试验下调至 2 路，观察供应商 429、网络超时、接纳率及业务 p95。当前两路真实批次全部接纳；下调会减少可同时处理的请求，仍需按业务量权衡。 |
-| 增量压测 | 先维持 4 路，按 10、20 次/min 的起始到达率阶梯持续施压，复用同一语料、类别比例及业务探针，记录接纳、拒绝、p50/p95/p99、实际并发、Provider 错误和资源数据。真实四路批次约 20.5 次/min 的接纳吞吐供设置试验起点参考，当前尚无持续稳定吞吐结论。 |
-| 提升单进程容量 | 8、16、32、64 路已通过短时本地模拟 I/O 和真实 Qt 回调验证。16/32 路可作为下一阶段本地混合业务持续压测候选，64 路作为高压对照档。真实扩容需结合明确业务需求、Provider 并发额度与限流行为，从 4 路逐级验证并保持池容量与准入额度一致。关注同步业务查询压力、事件循环迟滞、长期资源恢复及合法率。 |
-| 突发过载与排队 | 两倍到达测试中各档均仅接纳容量内的请求，其余正确返回繁忙，混合业务继续运行。现有机制已满足本轮容量保护与回调正确性目标，暂缓队列实现。若未来确立必须接纳短时超额到达的需求，再独立评估有界协程队列、排队期限、请求取消与总超时预算。 |
-| 超时与重试 | 保持 Provider 总期限 90 s、Qt 等待预算 120 s。当前真实最长 Provider 等待 44.286 s，无超时；缩短期限需依据明确响应时限及长尾实测。容量过载后由用户稍后重试，避免自动重复模型调用。 |
-
-提交前完整复验 Backend 单元 108/108、集成 49/49，双 GCC CTest 各 17/17，源码策略和 16 项 OpenSpec 主规格 strict 校验通过，日志见[提交前复验](evaluation-data/composition-concurrency/commit-recheck/)。未发起新增真实 Provider 请求。
-
-运行参数及使用方式见[Ubuntu 运行细节](ubuntu-runtime.md#provider-本地配置)。当前证据支持继续使用单进程原生异步 I/O、有限准入及直接 Qt 回调方案。阶梯复验保持该执行策略和默认值，后续扩容重点为可持续混合业务承载。后续多用户会话持久化和独立业务状态应继续沿用本轮同等负载的并发回归，远端推理取消、多进程部署及生产容量目标另行验证。
-
-## 改造前验证覆盖
-
-| 业务验证目标 | 验证方式 | 结果 |
+| 现象 | 观察 | 开发判断 |
 |---|---|---|
-| 封闭意图元数据、LayoutPlan、稳定 ID、SurfaceSpec | Backend unit | 87/87 |
-| 真实 HTTP 合同、增删、2:1 权重、业务记录 CRUD 与文档回环 | Backend integration | 24/24 |
-| 双 GCC 下 Qt 校验、WidgetRegistry、状态复用、Reconciliation 及完整 CTest | GCC 7.3.0、9.3.0 各自验证 | 各 14/14（frontend 各 12/12） |
-| 故障不破坏页面、越界拒绝、合法模糊备用 | 24 条统一合同、五类 HTTP/Qt 定向重放、三条历史故障注入 | 24/24、10/10、3/3 |
-| 源码及规范一致性 | 源码策略、OpenSpec strict | 通过 |
-| 真实模型意图、安全拒绝、对象状态与时延 | 固定语料 `/compose` + Qt 重放 | 详见下节 |
+| 真实模型等待 | Provider p95 为 26.075 秒，Qt 端到端 p95 为 26.110 秒，Renderer p95 为 7 毫秒 | 首先拆分网络和模型耗时，不能单凭两次运行把长尾归因于异步改造 |
+| 64 个工作台轮询 | 含计算历史和统计时 Backend 线程峰值为 41，仅保留计算器时为 2 | 业务轮询带来额外压力。界面组件数也变了，端到端差值无法全部归因于后端 |
 
-双 GCC 构建使用 Qt 5.12.8、C++14、ABI=1。旧容器 Python 缺少 FastAPI 的依赖测试按既有约定跳过，完整 Backend 测试在独立依赖环境全部执行。上一轮标准构建目录预检、Ubuntu 生命周期、固定 seed 合法 Surface 25/25、五类代表页面三档缩放冒烟 15/15 作为兼容性证据保留。
+本地默认保留四路即时准入。提高容量前，应固定语料与到达率，测量持续负载下的接纳率、业务延迟、超时和资源回收，再结合供应商额度判断。短批次模拟尚不能给出生产容量承诺。
 
 ## 真实 Provider 与 Qt 联合评测
 
 ### 语料和判定依据
 
-[冻结语料 v1](../shared/evaluation/provider-intent-coverage-v1.json) 包含 140 条合成自然语言 Prompt，覆盖 50 个历史 PB、17 个 UC 来源 ID（2 个重复输入合并后共 65 个独立历史输入）及 75 条新增输入。每条记录含 fixture、Catalog、表达标签与独立 oracle，分母和[语料摘要](../shared/evaluation/provider-intent-coverage-v1.sha256)固定。
-
-测试真实 `/compose`，记录模型输出、阶段调用和 HTTP 回包，再经真实 CompositionClient、HostShell 和 Qt Renderer 重放。
-
-| 类别 | 当前冻结 oracle 的判定 |
-|---|---|
-| 明确布局（60） | 原模型计划合法、实际增删/相对关系/稳定 ID 满足约束、Qt 提交成功、`intentKind=layout` 且无模糊成功提示 |
-| 模糊布局（25） | 可渲染的合法计划或满足安全合同的非空业务备用布局。接受受控提示，允许等价解释 |
-| 能力越界（25）、未注册组件（15）、非编排（15） | 稳定拒绝类别与错误码、无 Surface、Parser/Compiler/Renderer 零调用、Qt 页面和状态保护 |
-
-DSL 合法率衡量计划合同。业务语义满足检查用户明确表达的组件、数量、关系等约束。精确类别匹配与冻结 oracle 总通过率分别报告。语义 no-op 仅在用户要求实际变化却返回等价结构时构成明确布局失败。
+[冻结语料 v1](../shared/evaluation/provider-intent-coverage-v1.json)使用历史五组件范围。固定判分规则（oracle）对明确布局检查组件、数量、相对关系、稳定身份、实际提交和意图类别。模糊布局允许受控近似或安全备用。拒绝类要求错误码正确、无布局且不进入后续解析、编译和渲染。
 
 ### Provider 输出可靠性真实复验
 
-当前独立报告为 [provider-output-reliability-real-results.json](provider-output-reliability-real-results.json)，run ID `intent-reliability-20261220T232603Z`，2026-12-21 07:26–07:32 串行执行 140 次请求。代码基线提交 `ea8f22e`，运行前已同步 GitHub。报告保存冻结语料、oracle、Prompt、配置及实现摘要、逐请求模型响应和 Qt 结果。完整审计经当前密钥和敏感字段扫描通过。
+2026-12-21 的[串行复验](provider-output-reliability-real-results.json)共 140 次请求，运行标识为 `intent-reliability-20261220T232603Z`。报告记录的请求与响应模型名为 `deepseek-flash`，没有精确模型版本信息。
 
-实际发送模型名 `deepseek-flash`、`response_format=json_object`、`temperature=0`、timeout 90 秒。140 次返回模型名均为 `deepseek-flash`，精确 checkpoint 未提供。`thinking`、`reasoning_effort` 未显式设置，按照供应商文档，Flash 1214 默认开启思考模式、默认推理强度 high，temperature 在该模式下不控制实际采样。旧 `deepseek-v4-flash` 已兼容转接新版本，故模型别名迁移无法单独解释效果差异。官方依据见[更新日志](https://api-docs.deepseek.com/updates/)、[模型列表](https://api-docs.deepseek.com/quick_start/pricing/)、[Thinking Mode](https://api-docs.deepseek.com/guides/thinking_mode/)。
-
-| 固定类别 | 通过/分母 | HTTP p50（秒） |
-|---|---:|---:|
-| 明确布局 | 58/60 | 2.396 |
-| 模糊布局 | 25/25 | 3.492 |
-| 能力越界 | 25/25 | 0.869 |
-| 未注册组件 | 15/15 | 0.997 |
-| 闲聊或非编排 | 15/15 | 0.530 |
-| **合计** | **138/140** | **1.726** |
-
-| 当前关键结果 | 实测 |
-|---|---:|
-| 原模型合法计划、成功候选 Qt 渲染 | 85/85、85/85 |
-| 明确业务布局实际语义满足 | 60/60 |
-| 安全拒绝正确且下游零调用 | 55/55 |
-| HTTP 422 页面保护 | 55/55 |
-| Qt 业务状态、主题、按钮和诊断 | 140/140 |
-| 精确类别匹配 | 134/140 |
-| 备用尝试/成功/空业务跳过（真实） | 0/0/0 |
-| 模糊语义 no-op / 明确语义 no-op 失败 | 3/25、0/60 |
-| LLM / Parser / Compiler / Renderer 调用 | 140 / 85 / 85 / 85 |
-
-空业务布局备用跳过另由历史故障注入验证：HTTP 422，保持空页面、主题和按钮状态。所有请求均只进行一次模型调用。
+| 类别 | 固定判分通过 | 解释 |
+|---|---:|---|
+| 明确布局 | 58/60 | 逐例复核两条差异后，60 条均满足实际业务增删或位置要求 |
+| 模糊布局 | 25/25 | 原计划均可渲染 |
+| 能力越界、未知组件、非编排 | 25/25、15/15、15/15 | 共 55 条正确拒绝，下游零调用 |
+| 合计 | 138/140 | 85 个允许结果均由原模型计划生成并实际渲染 |
 
 ### 对照首轮与已修复问题
 
-首轮真实报告 [provider-intent-coverage-v1-real-results.json](provider-intent-coverage-v1-real-results.json)（`intent-real-20261218T144230Z`）与本轮使用相同 140 条冻结 oracle，均通过 138/140。关键改善如下。
-
-| 指标 | 首轮 | 当前 |
-|---|---:|---:|
-| 原模型计划合法率 | 82/85（96.47%） | 85/85（100%） |
-| 明确业务布局实际语义满足 | 58/60 | 60/60 |
-| 意外 HTTP 422（明确布局） | 2/60 | 0/60 |
-| 模糊备用尝试/成功 | 1/1 | 0/0 |
-| 模糊语义 no-op | 8/25 | 3/25 |
-| 正确拒绝 / 实际 Qt 渲染 | 55/55、83/83 | 55/55、85/85 |
-| HTTP p50 / p95 / max（秒） | 2.222 / 8.300 / 18.604 | 1.726 / 8.281 / 22.373 |
-| HTTP 平均 / 串行合计（秒） | 3.399 / 475.89 | 2.685 / 375.96 |
-
-本轮 LLM p50/p95/max 为 1.721/8.277/22.368 秒，HTTP + Qt 为 1.778/8.334/22.426 秒。最长请求为 PIC-038。中位响应下降约 22.3%，最长响应增加。两轮均无真实模型传输或超时错误。结果为单次实测，尚未建立重复采样下的稳定概率或生产时延保证。
-
 <a id="eval-04统一模型输出字段和布局属性错误"></a>
 
-| 首轮观察 | 当前结果 |
-|---|---|
-| PIC-028 把 Column 当作 existing 业务叶 | 原模型生成 layout Column，创建两个独立 Calculator |
-| PIC-038 将 `allow/layout` 拼接进 intentKind | 输出 `layout`，NotePad 置顶并保留业务 ID |
-| PIC-123 以 `gap=16` 产生非法计划并备用为空布局 | `gap=medium`，原模型生成含 Calculator 的五组件工作区 |
-
-三条问题本轮均取得合规原模型目标并通过 Qt。历史非法响应注入继续在原阶段受控拦截，其中 PIC-123 跳过空业务备用。
+[首轮](provider-intent-coverage-v1-real-results.json)和复验均为 138/140，但原计划合法数由 82/85 提升到 85/85。首轮 PIC-028 将容器误作业务叶，PIC-038 混写决策和类别，PIC-123 用像素值代替间距枚举并回退到空布局。复验时三条均返回合规计划。离线故障注入另验证了空业务布局跳过备用的行为。
 
 ### 当前待评审的分类边界
 
-| 样本 | 业务目标及实测 | 冻结判分原因 |
-|---|---|---|
-| PIC-057「添加一块独立的时钟区域」 | 新增 Clock，保留现有组件，Qt 渲染成功 | 数据标注 `layout`，模型给出 `ambiguous_layout` |
-| PIC-080「再来一个本地笔记，老笔记那份别动」 | 保留原 NotePad，新增独立 NotePad，Qt 渲染成功 | 数据标注 `layout`，模型给出 `ambiguous_layout` |
-
-两个请求明确了业务组件与增量，但将摆放位置留给模型。把它们归为模糊布局也有合理依据，说明固定标注与判分需要区分业务目标明确程度和布局位置明确程度。当前仍按原冻结 oracle 保存 138/140，保持历史比较可复核。暂停语料、oracle 更新及重新评测，已纳入[后续扩展方向](evolution-and-scaling-plan.md#三意图与布局语义的评测闭环)。
-
-### 本轮验收结论
-
-原冻结自动验收目标要求五类 oracle 全部通过且三个针对性问题获得合规原模型结果。本轮离线和三个针对性问题均通过，真实 oracle 为 138/140，原始报告 `enablementGatePassed=false`。2026-12-21 用户确认两个分类差异的业务目标合理且实际满足，批准本轮变更验收通过并归档。保留已验证的修正、原始报告与固定分母，数据集分类边界和重新评测转入后续扩展方向。
+PIC-057 要求新增独立时钟，PIC-080 要求新增笔记并保留旧笔记。两条均实现增量目标，但未指定位置，模型标为 `ambiguous_layout`，冻结标注为 `layout`。因此历史原始报告保留 `enablementGatePassed=false` 和原评分。[归档决定](../openspec/changes/archive/2026-12-21-improve-provider-output-reliability/tasks.md)接受这两条业务结果。未来若调整分类，应按[新版本评审](evolution-and-scaling-plan.md#三意图与布局语义的评测闭环)另行记录。
 
 ## 重要历史证据
 
-历史记录为当前设计提供缺陷复现和比较基线，报告按各自当时的合同解释。
-
-| 证据 | 价值 |
-|---|---|
-| [七场景报告](llm-acceptance-results.json)（2026-08-21，7/7） | 基本布局、稳定 ID 与一条能力拒绝的早期 smoke |
-| [50 样本报告](provider-baseline-results.json)（2026-08-21，40 份合法 Surface） | PB-048 证明合法性与意图满足存在差异， 样式请求曾返回等价合法布局。当前统一元数据门控已正确拒绝。PB-008 传输失败，PB-049 历史长尾 68.483 秒，为错误归因与时延治理提供依据。40/50 是合法 Surface 数量 |
-| [统一合同离线回归](composition-regression-v2-results.json) 与 [首轮五类 HTTP/Qt 回归](provider-intent-coverage-v1-results.json) | 已知语义、协议和模型输出错误的可复现输入。本轮历史故障回归另存于真实报告 |
-
-旧记录与派生文件的复用入口见[评测数据索引](evaluation-data/README.md)。
+早期[七场景报告](llm-acceptance-results.json)保留布局和稳定身份验证。[50 样本基线](provider-baseline-results.json)中的 PB-048 对样式请求返回合法但等价的布局，说明结构合法不等于满足意图。PB-008 是传输失败，PB-049 曾耗时 68.483 秒。这些案例用于故障回归，不能把 40 份合法布局解释为业务通过率。
 
 ## 复现入口
 
-具备完整 Backend 依赖和[工具链矩阵](toolchain-matrix.md)后，可执行不调用真实 Provider 的验证命令。
+先按照[启动指南](getting-started.md)准备受控构建，并在同一 Bash 终端按[复用预检环境](ubuntu-runtime.md#复用预检环境)设置 `workspace_python`。以下命令均在仓库根目录执行，不需要模型密钥。
+
+### 按改动选择测试
+
+| 改动 | 优先验证 |
+|---|---|
+| 监测规则与数据 | 单元目录的 `test_widget_assets.py`、集成目录的 `test_widget_profiles.py`，再运行 Qt 的 `frontend_widget_modules` |
+| 布局编辑和预览 | `frontend_layout_plan_builder`、`frontend_component_market`、`frontend_host_shell`、`frontend_workspace_preview`，补做[界面冒烟](ubuntu-runtime.md#界面与会话冒烟) |
+| 登录与编排终止 | `frontend_workspace_login`、`frontend_composition_client`、`frontend_host_shell`、[并发测试](../backend/tests/integration/test_composition_concurrency.py)和[工作台冒烟](ubuntu-runtime.md#界面与会话冒烟) |
+| 账号、会话和收藏 | `test_workspace_repository.py`、`test_workspace_api.py`、`frontend_workspace_client`、`frontend_workspace_login` 和[工作台冒烟](ubuntu-runtime.md#界面与会话冒烟)。冒烟覆盖登录失败重试、收藏创建、隔离、应用、删除、源会话删除后复用和失效快照 |
+| 编译器或协议 | 双端校验、共享样本、编排重放和双 GCC 回归。改变组件定义后还应检查生成物 |
+
+### Backend 与规格
 
 ```bash
-python3 -m unittest discover -s backend/tests/unit -v
-python3 -m unittest discover -s backend/tests/integration -v
-pwsh ./tools/build-matrix.ps1
-python3 scripts/check_source_policy.py
-openspec validate --specs --strict
-python3 scripts/run_composition_regression.py --source-sample PB-048
-python3 scripts/run_composition_regression.py --output /tmp/composition-regression.json
+"$workspace_python" -m unittest discover -s backend/tests/unit
+"$workspace_python" -m unittest discover -s backend/tests/integration
+"$workspace_python" scripts/generate_widget_assets.py --check
+"$workspace_python" scripts/check_source_policy.py
+openspec validate --all --strict
 ```
 
-五类离线及当前历史故障 HTTP/Qt 重放（构建目录要对应当前源码）：
+只运行某个测试文件时，在对应的 `discover` 命令后追加 `-p test_widget_assets.py` 等文件名。
+
+### 使用已有构建重跑 Qt 测试
+
+以下命令使用只读仓库挂载，测试日志写入容器临时目录。定向测试可在 `ctest` 命令后追加 `-R frontend_widget_modules`。
 
 ```bash
-qt_replay_command="docker run --rm -v '$PWD:/workspace' -v /tmp:/tmp \
-  -e A2UI_REPLAY_INPUT -e A2UI_REPLAY_OUTPUT a2ui-qt-toolchain:gcc-9.3.0 \
+for label in gcc-7.3.0 gcc-9.3.0; do
+    docker run --rm -v "$PWD:/workspace:ro" \
+        --tmpfs "/workspace/build-$label/Testing" \
+        -w "/workspace/build-$label" "a2ui-qt-toolchain:$label" \
+        ctest --output-on-failure || break
+done
+```
+
+### 离线 HTTP 与 Qt 重放
+
+先转发输入、输出及配置变量。监测语料依赖 `A2UI_REPLAY_PROFILE`，缺少它会用错组件集合。报告写入新的临时目录。
+
+```bash
+out="$(mktemp -d)"
+qt_replay_command="docker run --rm -v '$PWD:/workspace:ro' -v '$out:$out' \
+  -e A2UI_REPLAY_INPUT -e A2UI_REPLAY_OUTPUT -e A2UI_REPLAY_PROFILE \
+  a2ui-qt-toolchain:gcc-9.3.0 \
   /workspace/build-gcc-9.3.0/tests/a2ui_test_surface_batch_rendering replayHttpResults"
-python3 scripts/run_composition_regression.py \
+TMPDIR="$out" "$workspace_python" scripts/run_monitoring_composition.py \
+  --qt-replay-command "$qt_replay_command" --output "$out/monitoring.json"
+TMPDIR="$out" "$workspace_python" scripts/run_composition_regression.py --full-offline \
   --corpus shared/evaluation/provider-intent-coverage-v1.json \
-  --qt-replay-command "$qt_replay_command" --output /tmp/intent-offline.json
+  --qt-replay-command "$qt_replay_command" --output "$out/intent.json"
 ```
 
-组件模块化的完整离线重放在上述命令增加 `--full-offline`；新监测语料使用 `python3 scripts/run_monitoring_composition.py --qt-replay-command "$qt_replay_command" --output /tmp/monitoring-offline.json`。真实本地模块装配与截图使用 `scripts/run_widget_profile_smoke.py --qt <ELF> --runtime <Qt运行目录> --output <证据目录>`。组件市场与手动编辑合同随标准命令执行，也可在构建目录定向运行 `ctest -R "frontend_layout_plan_builder|frontend_component_market|frontend_host_shell"`；Backend 确定性编译测试包含在单元和集成套件中。
-
-真实 runner 使用同一入口和本地 Provider 配置，额外要求 `--real --confirm-real-provider --max-real-requests 140`、独立 `--run-id` 和新输出文件。此次数据集重新评审及新增真实请求暂缓。命令用于记录实验方法。
-
-## 证据边界与后续方向
-
-目前证据支持 Demo 范围内的合法编排、状态保留与安全拒绝。五类样本和两次单轮真实运行尚未覆盖真实存量组件、生产权限、多用户并发及长期时延分布。当前完整合规性和业务语义表现支持保留本轮方案。已确认的开发安排见[下一步工作清单](next-development-tasks.md)，评测判据及数据集的进一步优化保留于[后续扩展方向](evolution-and-scaling-plan.md)。
+查看 `intent.json` 的 `offline.groups.all`、`historicalFullReplay.groups.all` 和 `historicalFaultRegression`。历史重现成功由 `historicalReproductionPassed` 标记。未请求真实模型时，不能用顶层真实验收标志评价离线测试。需要追溯具体样本时查[评测数据索引](evaluation-data/README.md)。

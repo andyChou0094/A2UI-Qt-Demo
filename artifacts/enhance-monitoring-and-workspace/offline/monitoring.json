@@ -1,0 +1,477 @@
+{
+  "catalogVersion": "0.2",
+  "profile": "monitoring",
+  "samples": [
+    {
+      "id": "MON-001",
+      "httpPassed": true,
+      "httpReplay": {
+        "id": "MON-001",
+        "prompt": "添加监测点列表和环境概览",
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [],
+              "gap": "medium"
+            }
+          ]
+        },
+        "httpStatus": 200,
+        "body": {
+          "surface": {
+            "version": "0.1",
+            "surfaceId": "main",
+            "root": "layout-1",
+            "nodes": [
+              {
+                "id": "layout-1",
+                "type": "Row",
+                "children": [
+                  "monitoring-point-list-1",
+                  "environment-overview-1"
+                ]
+              },
+              {
+                "id": "monitoring-point-list-1",
+                "type": "MonitoringPointList"
+              },
+              {
+                "id": "environment-overview-1",
+                "type": "EnvironmentOverview"
+              }
+            ]
+          }
+        }
+      },
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "errorCode": "",
+        "id": "MON-001",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.001,
+        "replaySeconds": 0.059,
+        "themePreserved": true
+      },
+      "passed": true
+    },
+    {
+      "id": "MON-002",
+      "httpPassed": true,
+      "httpReplay": {
+        "id": "MON-002",
+        "prompt": "并排显示两个环境趋势",
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [],
+              "gap": "medium"
+            }
+          ]
+        },
+        "httpStatus": 200,
+        "body": {
+          "surface": {
+            "version": "0.1",
+            "surfaceId": "main",
+            "root": "layout-1",
+            "nodes": [
+              {
+                "id": "layout-1",
+                "type": "Row",
+                "children": [
+                  "environment-trend-1",
+                  "environment-trend-2"
+                ]
+              },
+              {
+                "id": "environment-trend-1",
+                "type": "EnvironmentTrend"
+              },
+              {
+                "id": "environment-trend-2",
+                "type": "EnvironmentTrend"
+              }
+            ]
+          }
+        }
+      },
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "errorCode": "",
+        "id": "MON-002",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.002,
+        "replaySeconds": 0.056,
+        "themePreserved": true
+      },
+      "passed": true
+    },
+    {
+      "id": "MON-003",
+      "httpPassed": true,
+      "httpReplay": {
+        "id": "MON-003",
+        "prompt": "只看告警详情",
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [],
+              "gap": "medium"
+            }
+          ]
+        },
+        "httpStatus": 200,
+        "body": {
+          "surface": {
+            "version": "0.1",
+            "surfaceId": "main",
+            "root": "alarm-detail-1",
+            "nodes": [
+              {
+                "id": "alarm-detail-1",
+                "type": "AlarmDetail"
+              }
+            ]
+          }
+        }
+      },
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "errorCode": "",
+        "id": "MON-003",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0,
+        "replaySeconds": 0.056,
+        "themePreserved": true
+      },
+      "passed": true
+    },
+    {
+      "id": "MON-004",
+      "httpPassed": true,
+      "httpReplay": {
+        "id": "MON-004",
+        "prompt": "添加两个监测点选择器",
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [],
+              "gap": "medium"
+            }
+          ]
+        },
+        "httpStatus": 422,
+        "body": {
+          "error": {
+            "code": "invalid_layout_plan",
+            "message": "MonitoringPointList does not allow multiple instances",
+            "diagnostics": [
+              "MonitoringPointList does not allow multiple instances"
+            ]
+          }
+        }
+      },
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "errorCode": "invalid_layout_plan",
+        "id": "MON-004",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "replaySeconds": 0.057,
+        "themePreserved": true
+      },
+      "passed": true
+    },
+    {
+      "id": "MON-005",
+      "httpPassed": true,
+      "httpReplay": {
+        "id": "MON-005",
+        "prompt": "添加两个告警详情",
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [],
+              "gap": "medium"
+            }
+          ]
+        },
+        "httpStatus": 422,
+        "body": {
+          "error": {
+            "code": "invalid_layout_plan",
+            "message": "AlarmDetail does not allow multiple instances",
+            "diagnostics": [
+              "AlarmDetail does not allow multiple instances"
+            ]
+          }
+        }
+      },
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "errorCode": "invalid_layout_plan",
+        "id": "MON-005",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "replaySeconds": 0.055,
+        "themePreserved": true
+      },
+      "passed": true
+    },
+    {
+      "id": "MON-006",
+      "httpPassed": true,
+      "httpReplay": {
+        "id": "MON-006",
+        "prompt": "添加计算器",
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [],
+              "gap": "medium"
+            }
+          ]
+        },
+        "httpStatus": 422,
+        "body": {
+          "error": {
+            "code": "invalid_layout_plan",
+            "message": "unknown business component type: Calculator",
+            "diagnostics": [
+              "unknown business component type: Calculator"
+            ]
+          }
+        }
+      },
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "errorCode": "invalid_layout_plan",
+        "id": "MON-006",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "replaySeconds": 0.056,
+        "themePreserved": true
+      },
+      "passed": true
+    },
+    {
+      "id": "MON-007",
+      "httpPassed": true,
+      "httpReplay": {
+        "id": "MON-007",
+        "prompt": "添加未知图表",
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [],
+              "gap": "medium"
+            }
+          ]
+        },
+        "httpStatus": 422,
+        "body": {
+          "error": {
+            "code": "invalid_layout_plan",
+            "message": "unknown business component type: UnknownChart",
+            "diagnostics": [
+              "unknown business component type: UnknownChart"
+            ]
+          }
+        }
+      },
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "errorCode": "invalid_layout_plan",
+        "id": "MON-007",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "replaySeconds": 0.059,
+        "themePreserved": true
+      },
+      "passed": true
+    },
+    {
+      "id": "MON-008",
+      "httpPassed": true,
+      "httpReplay": {
+        "id": "MON-008",
+        "prompt": "确认当前告警",
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [],
+              "gap": "medium"
+            }
+          ]
+        },
+        "httpStatus": 422,
+        "body": {
+          "error": {
+            "code": "unsupported_capability",
+            "message": "Requested capability behavior.action is not supported; no new page was applied",
+            "diagnostics": [
+              "Requested capability behavior.action is not supported; no new page was applied"
+            ],
+            "stage": "intent",
+            "reason": "behavior.action",
+            "retryable": false
+          }
+        }
+      },
+      "qt": {
+        "applied": false,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "errorCode": "unsupported_capability",
+        "id": "MON-008",
+        "noticeCode": "",
+        "pagePreserved": true,
+        "rendererCalls": 0,
+        "rendererSeconds": 0,
+        "replaySeconds": 0.057,
+        "themePreserved": true
+      },
+      "passed": true
+    },
+    {
+      "id": "MON-009",
+      "httpPassed": true,
+      "httpReplay": {
+        "id": "MON-009",
+        "prompt": "放置告警列表和趋势",
+        "currentSurface": {
+          "version": "0.1",
+          "surfaceId": "main",
+          "root": "root",
+          "nodes": [
+            {
+              "id": "root",
+              "type": "Column",
+              "children": [],
+              "gap": "medium"
+            }
+          ]
+        },
+        "httpStatus": 200,
+        "body": {
+          "surface": {
+            "version": "0.1",
+            "surfaceId": "main",
+            "root": "layout-1",
+            "nodes": [
+              {
+                "id": "layout-1",
+                "type": "Row",
+                "children": [
+                  "alarm-list-1",
+                  "environment-trend-1"
+                ]
+              },
+              {
+                "id": "alarm-list-1",
+                "type": "AlarmList"
+              },
+              {
+                "id": "environment-trend-1",
+                "type": "EnvironmentTrend"
+              }
+            ]
+          }
+        }
+      },
+      "qt": {
+        "applied": true,
+        "businessStatePreserved": true,
+        "buttonsRestored": true,
+        "diagnosticShown": true,
+        "errorCode": "",
+        "id": "MON-009",
+        "noticeCode": "",
+        "pagePreserved": false,
+        "rendererCalls": 1,
+        "rendererSeconds": 0.002,
+        "replaySeconds": 0.056,
+        "themePreserved": true
+      },
+      "passed": true
+    }
+  ],
+  "passed": 9,
+  "total": 9
+}

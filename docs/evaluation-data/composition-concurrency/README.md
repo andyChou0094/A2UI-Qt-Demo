@@ -10,7 +10,7 @@
 
 ### 复现
 
-在拥有 Backend 依赖的 Linux Python 环境中执行：
+请先在独立目录恢复 [S0 源码快照](S0/source.tar.gz) 及对应依赖，再运行下列历史命令。`--stage S0` 只选择实验阶段，不能把当前异步实现还原为同步版本。
 
 ```bash
 python scripts/run_composition_concurrency.py --stage S0 --rounds 3 --output /tmp/composition-S0
@@ -39,3 +39,8 @@ python scripts/run_composition_concurrency.py --stage A0 --capacity 4 --scenario
 ```
 
 从 S0/source.tar.gz 解压到独立目录后，使用最终 runner 复现 S0 的补充诊断；在另一份 S0 快照应用 A1/source.patch 中 Backend 生产代码差异，再以 `--stage A1 --capacity 64` 运行。所有实验使用单进程本地 Uvicorn、临时业务数据库和独立回环 Provider 模拟器。
+
+## 配套专项验收
+
+- [真实 Provider 多工作台闭环](real-live-20261223/) 完成 40 个 Qt 请求、32 次实际模型调用及 8 次过载保护。
+- [8/16/32/64 路容量阶梯](capacity-sweep-20261223/) 完成 2160 个 HTTP 请求、240 个 Qt 回调及 64 路同步业务轮询隔离诊断。容量建议见[综合评测结论](../../verification-and-evaluation.md#综合收益当前瓶颈与容量建议)。

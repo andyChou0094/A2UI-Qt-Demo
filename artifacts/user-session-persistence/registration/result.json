@@ -1,0 +1,92 @@
+{
+  "aliceTurnCounts": [
+    5,
+    1
+  ],
+  "bobSessions": 0,
+  "scales": [
+    "1.00",
+    "1.25",
+    "1.50"
+  ],
+  "realProviderCalls": 0,
+  "selfRegistrationPassed": true,
+  "concurrentWorkspaces": 6,
+  "concurrentTurns": 8,
+  "expiredContextLateTurns": 0,
+  "invalidHistoryRejected": true,
+  "metrics": {
+    "backend-expiry": {
+      "requests": {
+        "other": 1,
+        "business": 12,
+        "personal": 5,
+        "composition": 1
+      },
+      "peakThreads": 4,
+      "compositionInFlight": 0,
+      "loginMilliseconds": [
+        31.78
+      ]
+    },
+    "backend-first": {
+      "requests": {
+        "other": 12,
+        "business": 27,
+        "composition": 6,
+        "personal": 61
+      },
+      "peakThreads": 4,
+      "compositionInFlight": 0,
+      "loginMilliseconds": [
+        26.93,
+        32.86
+      ]
+    },
+    "backend-invalid": {
+      "requests": {
+        "other": 3,
+        "business": 6,
+        "personal": 9
+      },
+      "peakThreads": 3,
+      "compositionInFlight": 0,
+      "loginMilliseconds": [
+        31.66
+      ]
+    },
+    "backend-restart": {
+      "requests": {
+        "other": 7,
+        "business": 36,
+        "personal": 40
+      },
+      "peakThreads": 4,
+      "compositionInFlight": 0,
+      "loginMilliseconds": [
+        36.87,
+        28.87,
+        25.67,
+        57.47
+      ]
+    },
+    "backend-stress": {
+      "requests": {
+        "other": 1,
+        "business": 72,
+        "personal": 66,
+        "composition": 12
+      },
+      "peakThreads": 6,
+      "compositionInFlight": 0,
+      "loginMilliseconds": [
+        29.36,
+        27.17,
+        24.42,
+        22.44,
+        21.16,
+        26.91
+      ]
+    }
+  }
+}

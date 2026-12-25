@@ -30,6 +30,7 @@ private slots:
 
 private:
     QLabel *timeLabel_;
+    QLabel *dateLabel_;
     QTimer *timer_;
 };
 

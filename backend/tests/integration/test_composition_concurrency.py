@@ -9,12 +9,13 @@ from unittest.mock import patch
 
 try:
     import httpx2
-    from fastapi import FastAPI
+    from fastapi import FastAPI, Request
 except ImportError:
     raise unittest.SkipTest("FastAPI async runtime is not installed")
 from backend.agent_service.app import create_agent_app
 from backend.agent_service.component_catalog import SHARED, json_bytes
 from backend.agent_service.llm_adapter import ChatCompletionsLlmAdapter, LlmConfig
+from backend.agent_service.router import ComposeRequest, cancel_compose, compose as compose_route
 from backend.demo_app import create_demo_app
 from scripts.generate_widget_assets import assets
 from backend.agent_service.component_catalog import read_json
@@ -45,6 +46,96 @@ class CompositionConcurrencyTest(unittest.IsolatedAsyncioTestCase):
                                                  "credential-value", timeout),
                                          httpx2.MockTransport(handler))
 
+    async def test_disconnect_cancels_provider_and_releases_capacity(self):
+        entered = asyncio.Event()
+        cleaned = asyncio.Event()
+
+        class BlockingAdapter:
+            async def generate_layout_plan(self, prompt, current, catalog, **kwargs):
+                entered.set()
+                try:
+                    await asyncio.sleep(10)
+                finally:
+                    cleaned.set()
+                return {}
+
+        with patch.dict(os.environ, {"A2UI_COMPOSITION_MAX_IN_FLIGHT": "1"}):
+            app = create_agent_app(BlockingAdapter())
+        disconnected = asyncio.Event()
+        delivered = False
+
+        async def receive():
+            nonlocal delivered
+            if not delivered:
+                delivered = True
+                return {"type": "http.request", "body": b"", "more_body": False}
+            await disconnected.wait()
+            return {"type": "http.disconnect"}
+
+        scope = {
+            "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
+            "method": "POST", "scheme": "http", "path": "/compose", "raw_path": b"/compose",
+            "query_string": b"", "headers": [(b"content-type", b"application/json")],
+            "server": ("local", 80), "client": ("local", 123),
+            "root_path": "", "app": app,
+        }
+        request = Request(scope, receive)
+        payload = ComposeRequest(prompt="客户端断开", currentSurface=current_surface("calc-disconnect"))
+        task = asyncio.create_task(compose_route(payload, request))
+        await asyncio.wait_for(entered.wait(), 1)
+        self.assertEqual(app.state.composition_in_flight, 1)
+        disconnected.set()
+        with self.assertRaises(asyncio.CancelledError):
+            await asyncio.wait_for(task, 1)
+        await asyncio.wait_for(cleaned.wait(), 1)
+        self.assertEqual(app.state.composition_in_flight, 0)
+        self.assertEqual(request.state.composition_metrics.first_failure_code, "composition_cancelled")
+
+    async def test_explicit_cancel_stops_provider_and_releases_capacity(self):
+        entered = asyncio.Event()
+        cleaned = asyncio.Event()
+
+        class BlockingAdapter:
+            async def generate_layout_plan(self, prompt, current, catalog, **kwargs):
+                entered.set()
+                try:
+                    await asyncio.sleep(10)
+                finally:
+                    cleaned.set()
+                return {}
+
+        with patch.dict(os.environ, {"A2UI_COMPOSITION_MAX_IN_FLIGHT": "1"}):
+            app = create_agent_app(BlockingAdapter())
+        token = "composition-cancel-token"
+        never = asyncio.Event()
+
+        async def receive():
+            await never.wait()
+            return {"type": "http.disconnect"}
+
+        def request_for(headers):
+            return Request({
+                "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
+                "method": "POST", "scheme": "http", "path": "/compose", "raw_path": b"/compose",
+                "query_string": b"", "headers": headers,
+                "server": ("local", 80), "client": ("local", 123),
+                "root_path": "", "app": app,
+            }, receive)
+
+        payload = ComposeRequest(prompt="显式取消", currentSurface=current_surface("calc-cancel-api"))
+        request = request_for([(b"x-a2ui-composition-token", token.encode())])
+        task = asyncio.create_task(compose_route(payload, request))
+        await asyncio.wait_for(entered.wait(), 1)
+        self.assertEqual(app.state.composition_in_flight, 1)
+        result = await cancel_compose(token, request_for([]))
+        self.assertEqual(result, {"cancelled": True})
+        with self.assertRaises(asyncio.CancelledError):
+            await asyncio.wait_for(task, 1)
+        await asyncio.wait_for(cleaned.wait(), 1)
+        self.assertEqual(app.state.composition_in_flight, 0)
+        self.assertNotIn(token, app.state.composition_tasks)
+        self.assertEqual(request.state.composition_metrics.first_failure_code, "composition_cancelled")
+
     async def test_reverse_ownership_and_overload_do_not_enter_provider(self):
         arrived = asyncio.Event()
         release = asyncio.Event()
@@ -70,7 +161,7 @@ class CompositionConcurrencyTest(unittest.IsolatedAsyncioTestCase):
         adapter = self.adapter(handler)
         with tempfile.TemporaryDirectory() as directory:
             app = create_demo_app(Path(directory) / "temp.sqlite3", adapter,
-                                  composition_observer=observe)
+                                  composition_observer=observe, workspace_database_path=Path(directory) / "workspace.sqlite3")
             async with app.router.lifespan_context(app), client_for(app) as client:
                 first = asyncio.create_task(post(client, "same prompt", "calc-a"))
                 second = asyncio.create_task(post(client, "same prompt", "calc-b"))
@@ -192,7 +283,8 @@ class CompositionConcurrencyTest(unittest.IsolatedAsyncioTestCase):
                 path = Path(directory) / "catalog.json"
                 path.write_bytes(json_bytes(catalog["catalog/component-catalog.json"]))
                 adapter = self.adapter(lambda _: httpx2.Response(200))
-                app = create_demo_app(Path(directory) / "data.sqlite3", adapter, catalog_path=path)
+                app = create_demo_app(Path(directory) / "data.sqlite3", adapter, catalog_path=path,
+                                      workspace_database_path=Path(directory) / "workspace.sqlite3")
                 async with app.router.lifespan_context(app), client_for(app) as client:
                     network = adapter.client
                     self.assertFalse(network.is_closed)

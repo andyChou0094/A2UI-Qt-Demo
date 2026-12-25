@@ -13,6 +13,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QTimer>
+#include <QUuid>
 #include <QVariant>
 
 namespace {
@@ -134,6 +135,11 @@ bool CompositionClient::compose(const QString &prompt, const QByteArray &current
         fail(QStringLiteral("configuration_error"), configurationError_);
         return false;
     }
+    if (composing_) {
+        fail(QStringLiteral("composition_in_progress"),
+             QStringLiteral("Another composition request is still running"));
+        return false;
+    }
     if (prompt.trimmed().isEmpty()) {
         fail(QStringLiteral("invalid_request"), QStringLiteral("Prompt must not be empty"));
         return false;
@@ -149,12 +155,16 @@ bool CompositionClient::compose(const QString &prompt, const QByteArray &current
     QJsonObject body;
     body.insert(QStringLiteral("prompt"), prompt);
     body.insert(QStringLiteral("currentSurface"), current.object());
+    requestToken_ = QUuid::createUuid().toString(QUuid::WithoutBraces);
     QNetworkRequest request(endpoint());
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    request.setRawHeader("X-A2UI-Composition-Token", requestToken_.toUtf8());
     const QByteArray digest = QCoreApplication::instance()->property("a2ui.catalogDigest").toByteArray();
     if (!digest.isEmpty()) request.setRawHeader("X-A2UI-Catalog-Sha256", digest);
     QNetworkReply *reply = network_->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact));
+    pendingReply_ = reply;
+    composing_ = true;
     const WorkspaceController::Request token = workspace_->beginRequest();
     reply->setProperty("a2uiIdentity", QVariant::fromValue(token.identity));
     reply->setProperty("a2uiRevision", QVariant::fromValue(token.revision));
@@ -167,11 +177,47 @@ bool CompositionClient::compose(const QString &prompt, const QByteArray &current
     });
     connect(reply, &QNetworkReply::finished, this, [this, reply, timer]() {
         timer->stop();
-        handleFinished(reply);
+        const bool current = pendingReply_ == reply;
+        if (current) {
+            pendingReply_.clear();
+            requestToken_.clear();
+            composing_ = false;
+        }
+        if (current && !reply->property("a2uiCancelled").toBool()) handleFinished(reply);
         reply->deleteLater();
     });
     timer->start(config_.timeoutMilliseconds);
     return true;
+}
+
+bool CompositionClient::cancel()
+{
+    if (!composing_ || !pendingReply_) return false;
+    QNetworkReply *reply = pendingReply_;
+    const QString token = requestToken_;
+    pendingReply_.clear();
+    requestToken_.clear();
+    composing_ = false;
+    if (!token.isEmpty()) {
+        QUrl url(config_.baseUrl);
+        url.setPath(QStringLiteral("/compose/%1/cancel").arg(token));
+        url.setQuery(QString());
+        url.setFragment(QString());
+        QNetworkRequest request(url);
+        request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                             QNetworkRequest::ManualRedirectPolicy);
+        QNetworkReply *cancelReply = network_->post(request, QByteArray());
+        connect(cancelReply, &QNetworkReply::finished, cancelReply, &QObject::deleteLater);
+    }
+    reply->setProperty("a2uiCancelled", true);
+    reply->abort();
+    emit compositionCancelled();
+    return true;
+}
+
+bool CompositionClient::isComposing() const
+{
+    return composing_;
 }
 
 QUrl CompositionClient::endpoint() const

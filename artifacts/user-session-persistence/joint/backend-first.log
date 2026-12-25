@@ -1,0 +1,111 @@
+INFO:     Started server process [63008]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:36481 (Press CTRL+C to quit)
+INFO:     127.0.0.1:48408 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48430 - "GET /api/monitoring/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48420 - "GET /api/calculations/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48428 - "GET /api/calculations?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48446 - "POST /compose HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "POST /api/sessions HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:48458 - "POST /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "POST /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775/turns HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48480 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48446 - "POST /compose HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "POST /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775/turns HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48446 - "POST /compose HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "POST /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775/turns HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48430 - "GET /api/monitoring/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48420 - "GET /api/calculations/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48428 - "GET /api/calculations?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48446 - "POST /compose HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:48446 - "POST /compose HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "POST /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775/turns HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:48458 - "POST /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775/turns HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775/turns/5944f775-f48a-4827-a5a4-60ff73adee46 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "POST /surface/import HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775/turns/c29ad1db-bb32-4168-92e7-3b62afc5e532 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "POST /surface/import HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775/turns/5944f775-f48a-4827-a5a4-60ff73adee46 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "POST /surface/import HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35452 - "POST /surface/compile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35454 - "GET /api/calculations/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35458 - "GET /api/calculations?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35468 - "GET /api/monitoring/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775/turns/c29ad1db-bb32-4168-92e7-3b62afc5e532 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "POST /surface/import HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35476 - "POST /surface/import HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "POST /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions/f8f8c913-4035-443f-bd9e-b6724d4f1a7f HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35482 - "POST /compose HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "POST /api/sessions/f8f8c913-4035-443f-bd9e-b6724d4f1a7f/turns HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions/f8f8c913-4035-443f-bd9e-b6724d4f1a7f HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775/turns/7105b473-826a-4026-8b91-3cf60e801106 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "POST /surface/import HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35484 - "GET /api/calculations/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35496 - "GET /api/calculations?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35506 - "GET /api/monitoring/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions/f8f8c913-4035-443f-bd9e-b6724d4f1a7f HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions/f8f8c913-4035-443f-bd9e-b6724d4f1a7f/turns/47c45710-0430-4aa6-a418-947a0e7b8c16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "POST /surface/import HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35522 - "POST /surface/import HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "POST /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775/turns HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48458 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "POST /api/auth/logout HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:35548 - "GET /api/calculations?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35538 - "GET /api/calculations/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35550 - "GET /api/monitoring/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "POST /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48480 - "GET /api/sessions/baa7773f-26cd-4d65-a6ac-e412fe932428 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "POST /api/sessions/baa7773f-26cd-4d65-a6ac-e412fe932428/turns HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48480 - "GET /api/sessions/baa7773f-26cd-4d65-a6ac-e412fe932428 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35566 - "POST /surface/compile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "POST /api/sessions/baa7773f-26cd-4d65-a6ac-e412fe932428/turns HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48480 - "GET /api/sessions/baa7773f-26cd-4d65-a6ac-e412fe932428 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions/baa7773f-26cd-4d65-a6ac-e412fe932428 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35580 - "GET /api/calculations?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35570 - "GET /api/calculations/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35594 - "GET /api/monitoring/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions/baa7773f-26cd-4d65-a6ac-e412fe932428/turns/d7ad3e2b-5dba-4dd6-94a1-3a239923c440 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "POST /surface/import HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48480 - "GET /api/sessions/baa7773f-26cd-4d65-a6ac-e412fe932428 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35600 - "GET /api/calculations/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35612 - "GET /api/calculations?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35624 - "GET /api/monitoring/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "DELETE /api/sessions/baa7773f-26cd-4d65-a6ac-e412fe932428 HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:35626 - "GET /api/calculations/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35634 - "GET /api/calculations?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35646 - "GET /api/monitoring/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48470 - "POST /api/auth/logout HTTP/1.1" 204 No Content
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+TEST_METRICS {"requests": {"other": 12, "business": 24, "composition": 6, "personal": 61}, "peakThreads": 4, "compositionInFlight": 0, "loginMilliseconds": [32.8, 34.83]}
+INFO:     Application shutdown complete.
+INFO:     Finished server process [63008]

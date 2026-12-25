@@ -222,3 +222,10 @@ target_link_libraries(a2ui_test_component_market PRIVATE
     Qt5::Widgets
 )
 add_test(NAME frontend_component_market COMMAND a2ui_test_component_market)
+
+add_executable(a2ui_test_workspace_window frontend/test_workspace_window.cpp)
+target_compile_definitions(a2ui_test_workspace_window PRIVATE A2UI_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+target_link_libraries(a2ui_test_workspace_window PRIVATE a2ui_workspace_window Qt5::Test)
+add_test(NAME frontend_workspace_client COMMAND a2ui_test_workspace_window clientContextIsolation)
+add_test(NAME frontend_workspace_preview COMMAND a2ui_test_workspace_window favoritePreviewLateResponseKeepsLatestSelection)
+add_test(NAME frontend_workspace_login COMMAND a2ui_test_workspace_window loginFailureStaysInDialog)

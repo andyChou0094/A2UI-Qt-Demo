@@ -72,6 +72,34 @@ def _unsupported(metrics, policy, capabilities):
     )
 
 
+async def _cancel_on_disconnect(request, task):
+    while not await request.is_disconnected():
+        await asyncio.sleep(0.05)
+    if task is not None and not task.done():
+        task.cancel()
+
+
+def _composition_token(request):
+    token = request.headers.get("X-A2UI-Composition-Token", "")
+    if len(token) > 128 or any(character not in
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"
+            for character in token):
+        return ""
+    return token
+
+
+@router.post("/compose/{token}/cancel")
+async def cancel_compose(token: str, request: Request):
+    task = request.app.state.composition_tasks.get(token)
+    if task is None or task.done() or not task.cancel():
+        return {"cancelled": False}
+    try:
+        await task
+    except asyncio.CancelledError:
+        pass
+    return {"cancelled": True}
+
+
 @router.post("/compose")
 async def compose(payload: ComposeRequest, request: Request):
     metrics = CompositionMetrics()
@@ -91,13 +119,27 @@ async def compose(payload: ComposeRequest, request: Request):
         )
 
     state.composition_in_flight += 1
+    watcher = None
+    current = asyncio.current_task()
+    token = _composition_token(request)
+    if token:
+        state.composition_tasks[token] = current
     try:
+        watcher = asyncio.create_task(_cancel_on_disconnect(request, current))
         return await _compose(payload, request, metrics, observation)
     except asyncio.CancelledError:
         metrics.fail("llm")
         metrics.first_failure_code = "composition_cancelled"
         raise
     finally:
+        if watcher is not None:
+            watcher.cancel()
+            try:
+                await watcher
+            except asyncio.CancelledError:
+                pass
+        if token and state.composition_tasks.get(token) is current:
+            state.composition_tasks.pop(token, None)
         try:
             if observer is not None:
                 observer(payload, metrics, observation)

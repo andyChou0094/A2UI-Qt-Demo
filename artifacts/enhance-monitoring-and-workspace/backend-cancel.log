@@ -1,0 +1,64 @@
+INFO:     Started server process [151]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:33887 (Press CTRL+C to quit)
+INFO:     127.0.0.1:52956 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52980 - "GET /api/calculations?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52970 - "GET /api/calculations/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52996 - "GET /api/monitoring/snapshot HTTP/1.1" 200 OK
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/home/zzy/.cache/a2ui-qt-demo/python/py-3.10-req-b351489f685318bf5a08/lib/python3.14/site-packages/starlette/middleware/base.py", line 158, in call_next
+    message = await recv_stream.receive()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zzy/.cache/a2ui-qt-demo/python/py-3.10-req-b351489f685318bf5a08/lib/python3.14/site-packages/anyio/streams/memory.py", line 143, in receive
+    raise EndOfStream from None
+anyio.EndOfStream
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/zzy/.cache/a2ui-qt-demo/python/py-3.10-req-b351489f685318bf5a08/lib/python3.14/site-packages/uvicorn/protocols/http/h11_impl.py", line 416, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/zzy/.cache/a2ui-qt-demo/python/py-3.10-req-b351489f685318bf5a08/lib/python3.14/site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zzy/.cache/a2ui-qt-demo/python/py-3.10-req-b351489f685318bf5a08/lib/python3.14/site-packages/fastapi/applications.py", line 1163, in __call__
+    await super().__call__(scope, receive, send)
+  File "/home/zzy/.cache/a2ui-qt-demo/python/py-3.10-req-b351489f685318bf5a08/lib/python3.14/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/zzy/.cache/a2ui-qt-demo/python/py-3.10-req-b351489f685318bf5a08/lib/python3.14/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/home/zzy/.cache/a2ui-qt-demo/python/py-3.10-req-b351489f685318bf5a08/lib/python3.14/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/home/zzy/.cache/a2ui-qt-demo/python/py-3.10-req-b351489f685318bf5a08/lib/python3.14/site-packages/starlette/middleware/base.py", line 203, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zzy/桌面/A2UI-Qt-Demo/scripts/run_workspace_session_smoke.py", line 78, in lost_response
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zzy/.cache/a2ui-qt-demo/python/py-3.10-req-b351489f685318bf5a08/lib/python3.14/site-packages/starlette/middleware/base.py", line 179, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "/home/zzy/.cache/a2ui-qt-demo/python/py-3.10-req-b351489f685318bf5a08/lib/python3.14/site-packages/starlette/middleware/base.py", line 149, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "/home/zzy/.cache/a2ui-qt-demo/python/py-3.10-req-b351489f685318bf5a08/lib/python3.14/site-packages/starlette/middleware/base.py", line 203, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zzy/桌面/A2UI-Qt-Demo/backend/agent_service/app.py", line 67, in check_catalog
+    return await call_next(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zzy/.cache/a2ui-qt-demo/python/py-3.10-req-b351489f685318bf5a08/lib/python3.14/site-packages/starlette/middleware/base.py", line 180, in call_next
+    raise RuntimeError("No response returned.")
+RuntimeError: No response returned.
+INFO:     127.0.0.1:53012 - "POST /compose/ecaf1eed-5764-4185-a038-116dc13f6341/cancel HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53012 - "POST /compose HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+TEST_METRICS {"requests": {"other": 2, "business": 3, "composition": 2}, "peakThreads": 3, "compositionInFlight": 0, "loginMilliseconds": []}
+INFO:     Application shutdown complete.
+INFO:     Finished server process [151]

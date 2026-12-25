@@ -1,0 +1,61 @@
+INFO:     Started server process [63223]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:39935 (Press CTRL+C to quit)
+INFO:     127.0.0.1:55214 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55226 - "GET /api/calculations/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55230 - "GET /api/calculations?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55240 - "GET /api/monitoring/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55252 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55252 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55252 - "GET /api/sessions?q=%E6%97%A0%E5%8C%B9%E9%85%8D%E4%BC%9A%E8%AF%9D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55252 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55252 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55252 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775/turns/b491c11b-29c5-42bb-940e-acfeab98df5f HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55252 - "POST /surface/import HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55298 - "GET /api/monitoring/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55288 - "GET /api/calculations?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55272 - "GET /api/calculations/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55252 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55266 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55302 - "POST /surface/compile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55252 - "POST /api/auth/logout HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:55316 - "GET /api/calculations?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55314 - "GET /api/calculations/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55330 - "GET /api/monitoring/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55342 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55342 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55342 - "GET /api/sessions?q=%E6%97%A0%E5%8C%B9%E9%85%8D%E4%BC%9A%E8%AF%9D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55342 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55342 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55342 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775/turns/b491c11b-29c5-42bb-940e-acfeab98df5f HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55342 - "POST /surface/import HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55342 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55366 - "GET /api/calculations/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55372 - "GET /api/calculations?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55350 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55388 - "GET /api/monitoring/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55400 - "POST /surface/compile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55342 - "POST /api/auth/logout HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:55442 - "GET /api/calculations/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55450 - "GET /api/calculations?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55464 - "GET /api/monitoring/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55466 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55466 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55466 - "GET /api/sessions?q=%E6%97%A0%E5%8C%B9%E9%85%8D%E4%BC%9A%E8%AF%9D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55466 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55466 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55466 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775/turns/b491c11b-29c5-42bb-940e-acfeab98df5f HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55466 - "POST /surface/import HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55492 - "GET /api/calculations/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55478 - "GET /api/sessions/66bd9b26-4e70-4c06-8026-cf109da09775 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55508 - "GET /api/calculations?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55466 - "GET /api/sessions?q= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55516 - "GET /api/monitoring/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55528 - "POST /surface/compile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55466 - "POST /api/auth/logout HTTP/1.1" 204 No Content
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+TEST_METRICS {"requests": {"other": 7, "business": 21, "personal": 27}, "peakThreads": 6, "compositionInFlight": 0, "loginMilliseconds": [37.38, 31.4, 38.22]}
+INFO:     Application shutdown complete.
+INFO:     Finished server process [63223]

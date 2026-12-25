@@ -1,0 +1,6 @@
+................Executing <Task pending name='Task-87' coro=<CompositionConcurrencyTest.test_agent_lifecycle_for_all_module_profiles() running at /home/zzy/桌面/A2UI-Qt-Demo/backend/tests/integration/test_composition_concurrency.py:201> cb=[_run_until_complete_cb() at /home/zzy/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py:181] created at /home/zzy/.local/share/uv/python/cpython-3.14.2-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py:109> took 0.103 seconds
+......................................
+----------------------------------------------------------------------
+Ran 54 tests in 10.794s
+
+OK

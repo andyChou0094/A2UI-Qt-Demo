@@ -1,30 +1,22 @@
-# 原扩展 Change 创建与实施路线图
+# 历史路线回顾
 
-更新日期：2026-12-21
+原优先级清单已由实际交付记录取代。当前开发范围见[下一步工作清单](next-development-tasks.md)，未立项的想法见[后续扩展方向](evolution-and-scaling-plan.md)。
 
-## 原规划基础与使用方式
+## 关键决策与经验
 
-本文保留前一轮规划的历史优先级、边界和验收条件，供后续扩展参考。当前开发任务及实施顺序统一见[下一步工作清单](next-development-tasks.md)。[技术架构](technical-architecture.md)描述现有实现，[评测报告](verification-and-evaluation.md)保存量化证据，[后续扩展方向](evolution-and-scaling-plan.md)保留可扩展能力及实现思路。
+| 已归档变更 | 保留下来的设计经验 |
+|---|---|
+| [受控 Qt 编排](../openspec/changes/archive/2026-08-18-build-controlled-qt-composition-demo/) · [Ubuntu 运行](../openspec/changes/archive/2026-08-24-enable-ubuntu-runtime-and-polish-frontend/) | 先用固定布局验证原生控件能否复用，再接模型。固定工具链和运行资源有助于区分环境与布局问题 |
+| [能力拒绝](../openspec/changes/archive/2026-09-18-reject-unsupported-capabilities/) · [单次意图判定](../openspec/changes/archive/2026-12-18-add-llm-intent-classifier/) | “返回合法 JSON”无法证明用户意图得到满足。关闭的能力需要明确拒绝，避免用等价布局冒充成功 |
+| [语料扩展](../openspec/changes/archive/2026-12-21-expand-provider-intent-coverage/) · [输出可靠性](../openspec/changes/archive/2026-12-21-improve-provider-output-reliability/) | 单看总分会掩盖模型格式错误的修复。分开检查原计划、实际布局、意图类别和拒绝阶段 |
+| [业务模块接入](../openspec/changes/archive/2026-12-22-standardize-widget-integration/) · [组件市场和手动编辑](../openspec/changes/archive/2026-12-23-add-component-market/) | 工厂只创建新控件。模型与手动操作共用编译和提交过程，后续请求才能基于相同布局继续工作 |
+| [异步编排](../openspec/changes/archive/2026-12-23-async-composition-execution/) | 模型等待与业务查询消耗不同资源。对照实验需固定接纳量与模拟器配置，再分析业务轮询压力 |
+| [账号与工作会话](../openspec/changes/archive/2026-12-25-add-user-session-persistence/) | 分开处理页面提交与历史保存。重试沿用原请求 ID，浏览历史只创建预览卡片，跨会话恢复建立新实例 |
+| [监测增强、预览、收藏与编排控制](../openspec/changes/archive/2026-12-25-enhance-monitoring-and-workspace/) | 监测以共享选择和按点统计呈现；编排等待可终止并按请求标识取消服务端任务；登录失败在同窗口内提示并重试；收藏复用只读预览与统一提交 |
 
-能力门控、统一单次 LLM 调用及五类语料的首轮验收已归档。[`improve-provider-output-reliability`](../openspec/changes/archive/2026-12-21-improve-provider-output-reliability/) 已按用户确认验收通过并归档。明确/模糊的标注规则需要业务评审，数据集更新和真实重新评测暂缓。
+## 可复查的版本
 
-## 原规划的后续阶段
-
-| 建议优先级 | Change/主题 | MVP 目标与验收 |
-|---|---|---|
-| P1 | `standardize-composition-errors` 统一异常合同 | 对主要故障提供稳定阶段、原因和明确用户动作。失败保护，后续操作可恢复 |
-| P2.1 | `bound-compose-concurrency` 编排并发 | 请求隔离、有限在途及排队、过载反馈、取消和乱序保护。可复现容量与一致性验证 |
-| P2.2 | `coalesce-calculation-reads` 业务查询治理 | 可证明等价的只读请求共享结果，写入遵循原独立业务合同。组件销毁、慢响应与状态正确 |
-| P3（重要方向，暂缓数据集更新/真实复评） | `build-composition-evaluation-v2` 评测闭环 | 评审业务意图、布局精度及可接受结果，独立 oracle、故障/状态/容量样本与可复查报告。在新预算授权后真实复验 |
-| P4 | `improve-llm-long-tail` 时延体验 | 测量前台等待与 Provider 长尾，据故障和命中证据选择最小的有界降级方案 |
-| P5 | `certify-first-real-widgets` 真实组件接入 | 选择代表性业务组件，验证直接注册/薄 Adapter、状态行为、几何和依赖兼容 |
-| P6 | 按需求扩展组件选择、布局表达或集中部署 | 真实任务或规模指标证明现有能力不足后单独立项，提供业务验收、权限和回退机制 |
-
-优先完成异常边界和资源一致性治理。所有新能力在实施时配套必要的离线门禁。评测体系进一步扩展及真实预算安排以业务评审为前提，不必阻塞与其独立的功能和可靠性规划。P4–P6 的新增机制根据相应业务问题与测试证据逐项引入。
-
-## 共同验收边界
-
-- 维持 Catalog 权限、能力优先拒绝、稳定业务 ID、完整目标校验和异常不破坏页面等既有不变量。
-- 变更范围对应一个明确问题和业务可感知目标。保留最小回归与可信证据，并更新直接相关的主规格和文档。
-- 运行当前适用的 Backend、双 GCC/Qt、源码策略和 OpenSpec 门禁。真实模型调用须单独确认预算，保留独立版本、分母、失败样本和报告。数据集演进保留历史版本和旧评分。
-- 进入真实组件或集中部署前，通过目标场景的兼容、权限、资源及回退验证。具体实现由各 change 的设计与任务确定。
+- 组件模块化前的基线为 `255f1f0`，实现及审查为 `e6506ab`。可从[组件审查记录](widget-integration-review.md)定位生命周期问题。
+- 编排同步基线为 `2553a01`，异步实现与真实闭环为 `2401809`，容量阶梯复验为 `f18f8a9`。试验条件见[并发评测](evaluation-data/composition-concurrency/README.md)。
+- 监测增强、预览与编排控制的实现说明见[技术架构](technical-architecture.md#环境监测)，验收证据见[验证报告](verification-and-evaluation.md#监测增强工作台预览与个人收藏验收2026-12-25)和[实测记录](../artifacts/enhance-monitoring-and-workspace/)。
+- 测试日期和变更归档日期有时不同。按[评测报告](verification-and-evaluation.md)查证据，按[归档目录](../openspec/changes/archive/)查当时的设计和任务。

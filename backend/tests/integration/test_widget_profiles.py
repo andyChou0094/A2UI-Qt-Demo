@@ -1,6 +1,6 @@
 import tempfile
 import time
-import unittest
+import unittest.mock
 from pathlib import Path
 
 from backend.agent_service.component_catalog import SHARED, json_bytes, read_json
@@ -39,7 +39,7 @@ class WidgetProfilesTest(unittest.TestCase):
                 catalog = output["catalog/component-catalog.json"]
                 path.write_bytes(json_bytes(catalog))
                 db = Path(directory) / "calculations.sqlite3"
-                app = create_demo_app(db, catalog_path=path)
+                app = create_demo_app(db, catalog_path=path, workspace_database_path=Path(directory) / "workspace.sqlite3")
                 with TestClient(app) as client:
                     health = client.get("/health").json()
                     self.assertEqual(health["modules"], catalog["modules"])
@@ -56,11 +56,20 @@ class WidgetProfilesTest(unittest.TestCase):
                         snapshot = client.get("/api/monitoring/snapshot").json()
                         self.assertEqual(len(snapshot["points"]), 3)
                         self.assertEqual(client.post("/api/monitoring/alarms/missing/acknowledge").status_code, 404)
+                        self.assertEqual(snapshot["thresholds"]["humidity"], {"low": 40, "high": 75})
+                        service = app.state.monitoring_service
+                        with unittest.mock.patch.object(service, "_reading",
+                                side_effect=lambda point, metric: 30 if metric == "temperature" else 75):
+                            service.advance()
+                        snapshot = client.get("/api/monitoring/snapshot").json()
+                        self.assertEqual(len(snapshot["alarms"]), 6)
                         if snapshot["alarms"]:
                             url = "/api/monitoring/alarms/{}/acknowledge".format(snapshot["alarms"][0]["id"])
                             first = client.post(url).json()
                             second = client.post(url).json()
                             self.assertEqual(first["revision"], second["revision"])
+                            self.assertEqual(first["thresholds"], snapshot["thresholds"])
+                            self.assertEqual(first["alarms"][0], dict(snapshot["alarms"][0], acknowledged=True))
                     self.assertEqual(db.exists(), "calculation" in catalog["modules"])
                     if profile == "empty":
                         self.assertEqual(client.post("/surface/import", json=read_json(SHARED / "layout-presets/legacy.json")).status_code, 422)
@@ -70,7 +79,7 @@ class WidgetProfilesTest(unittest.TestCase):
             path = Path(directory) / "catalog.json"
             path.write_bytes(json_bytes(assets(read_json(SHARED / "catalog/profiles/monitoring.json"))
                                          ["catalog/component-catalog.json"]))
-            app = create_demo_app(catalog_path=path)
+            app = create_demo_app(catalog_path=path, workspace_database_path=Path(directory) / "workspace.sqlite3")
             with TestClient(app) as client:
                 initial = client.get("/api/monitoring/snapshot").json()["instanceId"]
             with TestClient(app) as client:
@@ -84,7 +93,7 @@ class WidgetProfilesTest(unittest.TestCase):
             path = Path(directory) / "catalog.json"
             path.write_bytes(json_bytes(assets(read_json(SHARED / "catalog/profiles/monitoring.json"))
                                          ["catalog/component-catalog.json"]))
-            app = create_demo_app(catalog_path=path)
+            app = create_demo_app(catalog_path=path, workspace_database_path=Path(directory) / "workspace.sqlite3")
             with TestClient(app) as client:
                 initial = client.get("/api/monitoring/snapshot").json()["revision"]
                 time.sleep(4.1)
@@ -102,7 +111,8 @@ class WidgetProfilesTest(unittest.TestCase):
             for sample in corpus["samples"]:
                 with self.subTest(id=sample["id"]):
                     adapter = FakeProvider(sample.get("root"), sample.get("blocked", False))
-                    app = create_demo_app(llm_adapter=adapter, catalog_path=path)
+                    app = create_demo_app(llm_adapter=adapter, catalog_path=path,
+                                          workspace_database_path=Path(directory) / "workspace.sqlite3")
                     with TestClient(app) as client:
                         current = read_json(SHARED / "layout-presets/empty.json")
                         response = client.post("/compose", json={"prompt": sample["prompt"], "currentSurface": current})

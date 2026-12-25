@@ -1,86 +1,48 @@
 # 下一步工作清单
 
-更新日期：2026-12-23（方案讨论稿）
+## 最近归档
 
-## 开发定位与建议顺序
+[环境监测增强与工作台体验优化](../openspec/changes/archive/2026-12-25-enhance-monitoring-and-workspace/proposal.md)已于 2026-12-25 归档，任务清单见[归档任务](../openspec/changes/archive/2026-12-25-enhance-monitoring-and-workspace/tasks.md)，要求已同步到主规格。验收结果见[验证与评测报告](verification-and-evaluation.md#监测增强工作台预览与个人收藏验收2026-12-25)，截图与原始输出在 [artifacts/enhance-monitoring-and-workspace](../artifacts/enhance-monitoring-and-workspace/)。当前能力和边界见[开发状态](development-status.md)。
 
-组件市场、自然语言编排和手动布局编辑已经形成可用工作台，异步化改造与本地并发模拟已完成。下一阶段让不同用户能够持续使用自己的工作台、浏览历史和复用满意的布局。当前能力及验收证据见[技术架构](technical-architecture.md)和[验证与评测报告](verification-and-evaluation.md)。
+## 复核入口
 
-| 建议顺序 | 业务方向 | 建议选型及交付目标 |
+如需复核本次交付，先读[设计决策](../openspec/changes/archive/2026-12-25-enhance-monitoring-and-workspace/design.md)，再按下面的路径核对实现和测试；当前行为以[主规格](../openspec/specs/)为准。
+
+| 顺序与范围 | 修改入口 | 先验证什么 |
 |---|---|---|
-| 已完成 | 异步化改造与并发模拟测试 | 见[并发模拟评测](evaluation-data/composition-concurrency/) |
-| 2 | 用户认证、会话管理及持久化 | 本地账号登录、SQLite 存储、会话历史、独立布局预览和手动保存 |
-| 3 | 布局收藏 | 按登录用户管理收藏，复用可信 SurfaceSpec 直接恢复布局 |
-| 4 | 对话短期记忆评估 | 通过多轮对照实验确定历史上下文是否值得接入模型及适用范围 |
+| 1. [模拟与告警规则](../openspec/specs/monitoring-demo-widgets/spec.md) | [模拟服务](../backend/business/monitoring/service.py) · [监测 API](../backend/business/monitoring/router.py) | [监测单元测试](../backend/tests/unit/test_monitoring.py) 覆盖四类边界、持续越限、恢复后重触发和满载淘汰；[接口测试](../backend/tests/integration/test_widget_profiles.py)验证阈值、恢复与确认响应 |
+| 2–3. 共享选择与五类组件 | [快照与选择](../frontend/features/monitoring/MonitoringService.cpp) · [列表与图表](../frontend/features/monitoring/MonitoringRegistration.cpp) | [Qt 监测测试](../tests/frontend/test_widget_modules.cpp)覆盖非法快照/重启/乱序响应、跨点定位、按点计数、筛选、列表阅读位置、单/多趋势、详情单独使用、确认中改选与失败重试 |
+| 4. [编辑与预览展示](../openspec/specs/host-ui-presentation/spec.md) | [把手](../frontend/app/HostShell.cpp) · [预览](../frontend/app/WorkspaceWindow.cpp) · [主题](../frontend/app/theme.qss) | [宿主测试](../tests/frontend/test_host_shell.cpp)、[市场测试](../tests/frontend/test_component_market.cpp)和[工作台测试](../tests/frontend/test_workspace_window.cpp)覆盖把手状态、只读预览卡片与来源切换；三档缩放截图见验收记录 |
+| 5. [布局收藏](../openspec/specs/layout-favorites/spec.md) | [个人数据仓库](../backend/workspace/repository.py) · [个人客户端](../frontend/app/PersonalDataClient.cpp) · [预览与提交](../frontend/app/WorkspaceWindow.cpp) | [仓库测试](../backend/tests/unit/test_workspace_repository.py)、[API 测试](../backend/tests/integration/test_workspace_api.py)和[工作台冒烟](../scripts/run_workspace_session_smoke.py)覆盖旧库升级、双账号隔离、源会话删除、重启复用、失效快照和无模型调用 |
+| 6. 联合验收 | [回归命令](verification-and-evaluation.md#复现入口) · [运行冒烟](ubuntu-runtime.md#维护与接口回环) | 双 GCC CTest、Backend 套件、六种启动配置截图和离线语料回归 |
+| 7. [登录反馈](../openspec/specs/user-authentication/spec.md) · [编排终止](../openspec/specs/agent-surface-composition/spec.md) | [认证窗口](../frontend/app/WorkspaceWindow.cpp) · [宿主终止](../frontend/app/HostShell.cpp) · [CompositionClient](../frontend/composition/CompositionClient.cpp) · [compose 路由](../backend/agent_service/router.py) | [工作台登录测试](../tests/frontend/test_workspace_window.cpp)、[客户端取消测试](../tests/frontend/test_composition_client.cpp)、[宿主取消测试](../tests/frontend/test_host_shell.cpp)、[并发取消测试](../backend/tests/integration/test_composition_concurrency.py)和工作台冒烟 |
 
-以上为待评审的业务方向和推荐选型。各项实施时独立立项，再根据测量结果及实际需求确定接口、数据结构、配置和具体开发任务。组件边缘缩放等其他布局扩展沿用[此前归档设计](../openspec/changes/archive/2026-12-23-add-component-market/design.md)中的可行性结论，暂缓安排。
+### 受控复核示例
 
-## 一、异步化改造与并发模拟测试
+[Qt 监测测试](../tests/frontend/test_widget_modules.cpp)中的 `monitoringSharedContextAndAlarmDetail` 用固定快照构造 B 区湿度从 82.6% 持续超限后回落至 68.3% 的序列：从 A 区选择该条已恢复但待确认的高湿告警后，监测点、概览、单趋势图和详情同步；列表切换范围或筛选时不会误选其他记录。`monitoringTrendWindowAndLatestEvent` 覆盖最新采样与选中事件重合及事件滑出趋势窗口。
 
-2026-12-23 已完成基于 FastAPI、`asyncio` 和异步 HTTP 的 MVP，保留 `POST /compose` 请求—响应合同以及 Qt 工作台统一布局提交与本地操作互斥。使用 S0 同步基线、A1 原生异步和 A0 有限准入三阶段对照验证，回滚点为 `2553a01`。完整选型与验收约束见[归档设计](../openspec/changes/archive/2026-12-23-async-composition-execution/design.md)，数据见[并发模拟评测](evaluation-data/composition-concurrency/)。
+### 复跑验证
 
-## 二、用户认证、会话管理及持久化
+使用[预检环境](ubuntu-runtime.md#复用预检环境)中的 `workspace_python` 和 `runtime_root`，在仓库根目录执行[复现入口](verification-and-evaluation.md#复现入口)中的 Backend、Qt CTest 和界面冒烟命令。修改 C++ 后需先[重新构建](getting-started.md#1-构建和预检)。
 
-### 业务痛点与 MVP 需求
+### 进度与校验
 
-当前工作台只持有本次运行的有效布局，缺少登录身份、个人会话记录和重启后的工作连续性。用户需要登录后查看自己的工作会话，能够新建、查询、删除会话，选择旧会话并继续之前的编排。
+以下命令只读取计划和校验规格。
 
-每个会话按时间显示轮次，每一轮包含用户输入及对应的布局。选择历史输入时，在右侧新增可关闭的独立布局预览窗口，主工作台保持原样并继续可用。继续旧会话时恢复该会话最后一次保存的有效布局。仅浏览历史无需改变当前工作台。
+```bash
+openspec list --json
+openspec validate --all --strict
+```
 
-手动调整布局后新增显式“保存布局”入口。点击保存时，以“用户手动布局”作为输入占位，将此时的完整有效布局加入当前会话历史。连续拖拽、添加、预设应用等未保存的手动变化只反映在当下工作台，离开会话时可提示保存或放弃。AI 编排成功并实际应用后自动记入对应输入与布局；失败时给出反馈，失败轮次是否持久记录待需求确认。
+监测阈值配置、告警等级、通知推送、真实设备接入、告警持久化以及收藏共享、标签和版本管理均未列入当前范围。
 
-### 解决方案选型
+## 后续评估
 
-- **用户认证。** 推荐在现有 FastAPI 中提供基本账号密码登录与退出，初期可预置少量测试账号验证隔离。密码采用成熟的哈希方案，服务端签发并校验登录凭证；会话查询、删除和收藏等操作在 Backend 校验当前登录用户与记录归属。账号注册、找回密码及角色权限根据后续需要再评估。参考 [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) 和 [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)。
-- **会话持久化。** 推荐复用项目已有 SQLite 技术栈，保存用户、所属会话及有序轮次。每个有效轮次直接保存完整 SurfaceSpec 快照与用户输入，支持独立恢复和预览，避免引入复杂的版本重放服务。运行中的布局仍由 WorkspaceController 统一维护。
-- **历史布局预览。** 推荐复用现有 Row/Column 几何语义，在独立预览容器中绘制对应组件位置与可辨识的只读组件卡片。当前真实业务 QWidget 在创建时可能启动网络轮询、定时器并共享业务选择状态。如果要求完整业务控件外观，可评估只读适配器或保存缩略图，预览首版以布局结构可辨识、关闭后无影响为目标。
+对话短期记忆尚未立项。若出现“刚才新增的那个组件”等指代错误，可对照当前输入与完整布局、追加近期输入、追加近期输入及实际布局变化摘要三种方式。比较任务满足率、错误拒绝、时延和上下文成本，同时验证手动编辑后的当前布局仍优先。其他候选方向见[后续扩展方向](evolution-and-scaling-plan.md)。
 
-| 用户动作 | 工作台及历史行为 |
-|---|---|
-| 新建会话 | 打开新的工作会话，历史初始为空 |
-| 继续旧会话 | 校验并恢复其最近已保存的布局，可继续输入和编排 |
-| 点击历史轮次 | 在右侧独立窗口预览当轮布局，可随时关闭 |
-| AI 编排成功 | 应用后自动保存该轮用户输入与有效布局 |
-| 手动编辑后点击保存 | 追加“用户手动布局”及当前有效 SurfaceSpec |
-| 删除会话 | 删除该用户选定的会话及其轮次，可通过会话列表继续其他工作 |
+<a id="一异步化改造与并发模拟测试"></a>
+<a id="二用户认证会话管理及持久化已实施"></a>
 
-### 业务验证方向
+## 已归档事项
 
-至少使用两个账号验证登录、会话列表、查询、继续、删除和重启后的数据恢复。切换登录用户时，其会话历史、预览和在途结果不能串入另一用户的工作台。验证多轮 AI 输入、未保存手动修改、显式手动保存及多次开关预览的行为。历史布局恢复和应用沿用现有 Catalog 校验及统一提交机制，业务组件内部运行数据和状态仍遵循各业务模块自身的合同；本阶段持久化范围聚焦用户的工作台布局与会话内容。
-
-## 三、布局收藏
-
-### 业务痛点与 MVP 需求
-
-会话历史适合回顾一个工作任务的过程，用户还需要跨会话快速复现满意的布局，避免再次输入指令、手动调整或查找旧会话中的特定轮次。
-
-登录用户可以对当前有效布局执行收藏，填写或采用默认名称；在个人收藏列表中查询、选择、应用和删除收藏。应用时直接恢复布局到当前工作台，无需再次调用 LLM。收藏可以与会话历史独立存在，删除会话后收藏仍可复用。用户也可在应用收藏后按需使用“保存布局”加入当前会话历史。
-
-### 解决方案选型与验证方向
-
-推荐在同一用户数据体系中持久化命名的完整 SurfaceSpec 快照。复用可信布局预设和 DSL 导入已有的校验、展示及应用机制，可共享历史预览入口。完整快照可直接使用，具有独立于原会话的数据生命周期；若后续模块或 Catalog 变化使布局包含禁用组件，应明确提示并保留当前页面。
-
-验证两个用户各自收藏、跨会话应用、重启恢复、会话删除后仍可使用收藏，以及收藏引用不可用组件时的失败保护。布局收藏以组件类型、位置、嵌套及受控属性复现为目标，业务数据、草稿等依赖组件自身的保存能力。
-
-## 四、对话短期记忆评估
-
-### 业务痛点和必要性
-
-当前模型输入已经包含用户指令、当前完整 SurfaceSpec、Catalog 与 Capability Policy。大部分连续布局调整可通过当前 DSL 独立推理，例如将现有计算器移动到右侧。对于“刚才新增的那个组件”“继续保持上次的宽度比例”这类历史指代，仅有当前 DSL 可能不足以准确解释意图。
-
-会话持久化能够提供历史输入与布局快照，但全部历史直接注入模型会占用上下文预算，重复相似 DSL，并可能使已过期的约束和组件身份干扰当前指令。CC（Claude Code）和 Codex 都提供上下文压缩能力；对本项目有价值的经验是区分用户可查看的完整历史与模型当前实际使用的上下文，并在必要时保留相关信息。参考 [Claude Code 上下文管理](https://code.claude.com/docs/en/how-claude-code-works) 与 [Codex 上下文压缩](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide)。
-
-### 候选方案与推荐评估方式
-
-| 方案 | 作用 | 取舍 |
-|---|---|---|
-| 当前完整 DSL + 当前输入 | 保留现有单轮编排方式 | 作为基础对照，状态准确、上下文规模稳定 |
-| 追加近期用户输入 | 补充历史指代及明确约束 | 轻量，但难以识别每轮输入实际产生的组件和变化 |
-| 近期输入 + 对应 DSL 变化摘要 | 补充实际新增、移除、移动及布局约束等历史 | **推荐优先验证**，从已有完整快照比较得到必要信息，减少重复完整 DSL；需要防止过期信息干扰 |
-| 全量历史 DSL 或模型自动摘要 | 支持更长、更复杂的对话历史 | 可作为后续候选对照，存在上下文膨胀、摘要信息损失和额外调用成本等问题 |
-
-建议保留当前完整 SurfaceSpec 和本轮输入作为核心上下文，选择当前会话近期相关的历史输入及已实际发生的布局变化作为补充，优先关注业务组件身份与实际结构、属性变化，避免把重新生成的布局容器 ID 等无语义差异当作历史事件。未保存的手动变化以当前 DSL 为准；历史预览不会产生布局变更。上下文的保留、筛选、淘汰及是否需要压缩，根据评测结果再做决策，优先维持当前单次模型调用与原有校验链路。
-
-### 验证后再决定是否实施
-
-先在会话管理完成的基础上建立多轮场景，比较无历史、近期输入、近期输入与布局变化摘要三种方案。例如区分两个同类组件的新增顺序、保持上一轮明确约束、用户修改旧意图和手动删除/恢复布局后继续编排。分别评价布局意图满足率、既有单轮请求与安全拒绝是否退化，以及 Token、时延与非法计划情况。若历史信息对实际任务无明显收益或引入干扰，继续采用当前单轮模型输入方式。
+旧清单中的[异步编排](../openspec/changes/archive/2026-12-23-async-composition-execution/)、[个人会话](../openspec/changes/archive/2026-12-25-add-user-session-persistence/)和[环境监测增强与工作台体验优化](../openspec/changes/archive/2026-12-25-enhance-monitoring-and-workspace/)已交付。对应决策与经验见[历史路线回顾](change-implementation-roadmap.md)。

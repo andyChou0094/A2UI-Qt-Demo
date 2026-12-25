@@ -320,6 +320,7 @@ def run(args):
                "internalMetrics": "unavailable" if args.stage == "S0" else "request-metrics.jsonl"})
     with tempfile.TemporaryDirectory() as directory, contextlib.ExitStack() as stack:
         env["A2UI_CALCULATION_DB_PATH"] = str(Path(directory) / "test.sqlite3")
+        env["A2UI_WORKSPACE_DB_PATH"] = str(Path(directory) / "workspace.sqlite3")
         processes = []
         for name, port, paths in (
             ("provider", provider_port, [output / "load.json", output / "provider.jsonl"]),

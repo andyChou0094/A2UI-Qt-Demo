@@ -1,0 +1,9 @@
+blocked 4 / 4 {'ok': 4} threads 3 provider 6 business p95 0.01736 lag p95 3.189496
+burst 8 / 8 {'ok': 4, 'composition_overloaded': 4} threads 3 provider 4 business p95 0.027042 lag p95 8.767209
+deadline 2 / 2 {'intent_uncertain': 2} threads 3 provider 3 business p95 0.014022 lag p95 7.461463
+faults 4 / 4 {'unsupported_capability': 1, 'intent_uncertain': 3} threads 3 provider 4 business p95 0.016046 lag p95 2.179407
+low 2 / 2 {'ok': 2} threads 3 provider 2 business p95 0.012952 lag p95 4.134749
+reverse 4 / 4 {'ok': 4} threads 3 provider 4 business p95 0.043077 lag p95 5.865332
+saturation 48 / 48 {'ok': 4, 'composition_overloaded': 44} threads 3 provider 4 business p95 0.014285 lag p95 7.896134
+single 1 / 1 {'ok': 1} threads 3 provider 1 business p95 0.033248 lag p95 3.221958
+slow 4 / 4 {'ok': 4} threads 3 provider 4 business p95 0.064994 lag p95 4.328389

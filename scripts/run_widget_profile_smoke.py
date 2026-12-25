@@ -39,6 +39,7 @@ def run_profile(profile, qt, runtime, output):
         environment = dict(os.environ, A2UI_CATALOG_PATH=str(catalog_path),
                            A2UI_DEFAULT_SURFACE_PATH=str(local / "default-surface.json"),
                            A2UI_CALCULATION_DB_PATH=str(local / "calculations.sqlite3"),
+                           A2UI_WORKSPACE_DB_PATH=str(local / "workspace.sqlite3"),
                            A2UI_PROVIDER_CONFIG=str(local / "missing.env"),
                            A2UI_LLM_API_KEY="", A2UI_LLM_ENDPOINT="", A2UI_LLM_MODEL="")
         with (local / "backend.log").open("w+") as log:

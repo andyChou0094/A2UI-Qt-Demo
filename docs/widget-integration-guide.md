@@ -1,18 +1,21 @@
 # QWidget 业务模块接入指南
 
-更新日期：2026-12-22
+只改变既有组件的显示或业务联动时，先检查对应业务模块和 Service。需要增加可独立编排的业务类型时，再按本文登记元数据、工厂和测试。
 
 ## 1. 模块结构及依赖
 
-Qt 业务模块放在 `frontend/features/<module>/`，各自提供静态 CMake target、QWidget 源码、Service 及注册入口。纯前端工具无需 Backend 模块；需要服务的模块在 `backend/business/<module>/` 提供 Router、业务模型、资源及生命周期。应用装配分别集中在 `frontend/app/main.cpp` 与 `backend/demo_app.py`。
-
-`a2ui_component_registry` 提供工厂注册和 Catalog 读取；`a2ui_composition` 与 `a2ui_app_shell` 仅链接通用库及 Qt。业务模块依赖 Registry，最终应用显式链接三个 feature target。Backend Agent 只依赖共享 Catalog 和编排合同。计算业务的原路径、SQLite 记录及 CRUD 保持兼容。
+| 入口 | 责任 |
+|---|---|
+| [main.cpp](../frontend/app/main.cpp) | 加载主题与有效 Catalog，创建 WorkspaceWindow |
+| [WorkspaceWindow::replaceWorkspace](../frontend/app/WorkspaceWindow.cpp) | 按启用模块为每个工作台创建 Service、注册工厂、检查 Registry 与 Catalog 一致，再建立 HostShell |
+| [应用构建目标](../frontend/app/CMakeLists.txt) | `a2ui_workspace_window` 链接三个 feature target。通用 Registry、编排与宿主目标不反向依赖具体业务组件 |
+| [Demo 后端](../backend/demo_app.py) | 按启用模块挂载计算、监测 Router 和生命周期。个人工作台接口独立挂载。纯前端工具无需业务 Router |
 
 ## 2. 接入步骤
 
 1. 定义模块及组件元数据，见 [模块目录](../shared/catalog/modules/)。声明稳定 `type`、`version`、中文 `displayName`、`module`、`description`、`multiple`、空的 `allowedDisplayFields` 和现有 `layoutHints`。
-2. 实现 QWidget 及可信工厂，创建业务模块 CMake target 并在 `frontend/CMakeLists.txt` 引用。应用入口显式链接该 target，并在模块启用时调用注册函数。必要时在 Backend 装配 Router 及生命周期。
-3. 在 [可信 profile](../shared/catalog/profiles/) 中启用模块，选择包含已授权类型的默认预设。用 `python3 scripts/generate_widget_assets.py` 更新默认 Catalog、Schema 与预设生成物；其他 profile 使用 `--profile <name> --output <独立目录>`。执行 `--check` 验证默认产物。
+2. 实现 QWidget 及可信工厂，创建业务模块 CMake target 并在 `frontend/CMakeLists.txt` 引用。在 `a2ui_workspace_window` 链接该 target，并在 `replaceWorkspace` 中按模块名注册。必要时在 Backend 装配 Router 及生命周期。
+3. 在 [可信 profile](../shared/catalog/profiles/) 中启用模块，选择包含已授权类型的默认预设。用[预检环境](ubuntu-runtime.md#复用预检环境)执行 `"$workspace_python" scripts/generate_widget_assets.py` 更新默认 Catalog、Schema 与预设生成物。其他 profile 使用 `--profile <name> --output <独立目录>`。执行 `--check` 验证默认产物。
 4. 测试实际创建、禁用、实例限制、重排、暂存失败、移除和业务交互。Backend/Qt 共享有效 Catalog，启动阶段比较 Registry 类型、Catalog 摘要和启用模块。
 
 已实现的监测模块涉及 `frontend/features/monitoring/`、`backend/business/monitoring/`、该模块的元数据、profile 和预设，以及两个应用装配入口与 CMake 链接项。通用 Renderer、LayoutPlan 和 SurfaceSpec 结构未为监测增加业务类型分支。
@@ -28,14 +31,14 @@ Qt 业务模块放在 `frontend/features/<module>/`，各自提供静态 CMake t
 | 已经有 `QWidget(parent)`、内部布局和独立业务信号 | 直接注册。保留实现、`.ui` 文件、事件处理和业务方法 |
 | 页面继承 `QMainWindow` 或使用独立操作区域 | 优先抽取其 centralWidget 相关内容为可嵌入 QWidget，由原窗口和工作台分别实例化 |
 | 旧窗口可安全设为普通子 QWidget | 薄 Adapter 创建新的遗留控件实例，设置 parent 和 `Qt::Widget`，使用 Adapter 内部布局托管 |
-| 依赖 `QDialog::exec()`、顶层窗口标志、固定屏幕坐标 | 将需要嵌入的内容提取为 QWidget；需要弹窗的业务操作仍由可信点击信号控制 |
+| 依赖 `QDialog::exec()`、顶层窗口标志、固定屏幕坐标 | 将需要嵌入的内容提取为 QWidget。需要弹窗的业务操作仍由可信点击信号控制 |
 | 使用全局单例绑定当前页面，或持有其他组件指针 | 将输入与编辑状态留在实例中，共享业务数据与选择移动至模块 Service/Context |
 | 构造时提交数据库、启动外部任务或开启资源 | 将写入移到用户显式业务操作，读取以 QObject 生命周期管理，允许暂存创建失败后清理 |
 | 假定尺寸固定或调用绝对坐标布局 | 使用 Qt Layout 和正确的 `sizeHint/minimumSizeHint/QSizePolicy`，重排时接受新的 parent 与实际分配尺寸 |
 
 ### 3.2 可直接嵌入的新组件
 
-以一个检查记录输入区为例。现有业务代码已经是可嵌入 QWidget 时，注册入口只需创建一个新实例并注入可信 Service。
+以一个检查记录输入区为例。现有业务代码已经是可嵌入 QWidget 时，注册入口创建独立实例。以下为简化示例，测试类型没有加入默认 Catalog。
 
 ```cpp
 // inspection/InspectionInput.h
@@ -85,7 +88,7 @@ registry.registerAdapterFactory(QStringLiteral("LegacyInspectionPanel"),
 
 如果遗留控件必须创建顶层 native window、经构造函数调用 `show()`、启动模态循环或要求全局单例，不能直接使用上述薄 Adapter，需要先改造其内容和资源生命周期。Adapter 不接管已有活跃窗口，不读取或重建遗留控件内部树。
 
-Registry 执行工厂前核对 GUI 线程，要求新建、非顶层、指定 parent 所有权的 QWidget，拒绝借用既有对象及重复类型。组件需支持 reparent 和安全销毁。组件若意外自行销毁，Renderer 的受保护指针避免下一次重排访问悬空对象，并可重新创建该类型；接入时仍应取消遗留窗体的关闭自删行为。组件允许自定义内部主题与尺寸，涉及复杂 native 控件时要继续执行实际业务认证。
+Registry 执行工厂前核对 GUI 线程，要求新建、非顶层、指定 parent 所有权的 QWidget，拒绝借用既有对象及重复类型。组件需支持 reparent 和安全销毁。组件若意外自行销毁，Renderer 的受保护指针避免下一次重排访问悬空对象，并可重新创建该类型。接入时仍应取消遗留窗体的关闭自删行为。组件允许自定义内部主题与尺寸，涉及复杂 native 控件时要继续执行实际业务认证。
 
 ### 3.4 从业务组件到协议能力
 
@@ -104,9 +107,9 @@ Registry 执行工厂前核对 GUI 线程，要求新建、非顶层、指定 pa
 }
 ```
 
-如果实际部署该模块，新增 `frontend/features/inspection_example/CMakeLists.txt`，声明静态 `a2ui_feature_inspection_example`，链接 Qt 与 Registry。在 `frontend/CMakeLists.txt` 增加子目录，并在 `frontend/app/CMakeLists.txt` 链接应用；Qt 主入口的模块装配表增加同名注册函数。需要 Backend 的组件增加业务 Router 和生命周期，在 `backend/demo_app.py` 的模块装配表登记。最后在可信 profile 启用模块，执行生成命令，提供相应可选预设。无需在 Compiler 或 Qt Renderer 增加检查记录相关逻辑。
+如果实际部署该模块，新增 `frontend/features/inspection_example/CMakeLists.txt`，声明静态 `a2ui_feature_inspection_example`，链接 Qt 与 Registry。在 `frontend/CMakeLists.txt` 增加子目录，并在 `frontend/app/CMakeLists.txt` 将其链接到 `a2ui_workspace_window`。在工作台创建时调用它的注册函数。需要 Backend 的组件增加业务 Router 和生命周期，在 `backend/demo_app.py` 的模块装配表登记。最后在可信 profile 启用模块，执行生成命令，提供相应可选预设。无需在 Compiler 或 Qt Renderer 增加检查记录相关逻辑。
 
-用户或模型通过 LayoutPlan 引用类型，Compiler 分配最终 ID；对应 SurfaceSpec 例如：
+用户或模型通过 LayoutPlan 引用类型，Compiler 分配最终 ID。下例展示编译后的 SurfaceSpec。
 
 ```json
 {
@@ -121,42 +124,32 @@ Registry 执行工厂前核对 GUI 线程，要求新建、非顶层、指定 pa
 }
 ```
 
-重排时复用相同 `id/type` 键对应的两个实际 QWidget，已经输入的说明会随实例保留。用户删除组件时，组件及其子控件销毁；单实例组件重复出现则整份目标被拒绝。业务方法、API URL、通用事件及 Qt 信号都保留在可信代码。
+重排时复用相同 `id/type` 键对应的两个实际 QWidget，已经输入的说明会随实例保留。用户删除组件时，组件及其子控件销毁。单实例组件重复出现则整份目标被拒绝。业务方法、API URL、通用事件及 Qt 信号都保留在可信代码。
 
 ### 3.5 独立接入认证
 
-项目提供测试专用的检查记录元数据和两个组件，一种直接工厂，一种遗留 Adapter。Backend 测试把该模块装入隔离的元数据目录，生成有效 Catalog 并验证新类型、长类型 ID、实例限制和确定性编译；Qt 测试直接加载示例元数据对应的临时 Catalog，注册全新工厂，实际创建、重排、保留草稿、拒绝非法多实例并销毁。生产 Catalog 无需加入此示例。
+项目提供测试专用的检查记录元数据和两个组件，一种直接工厂，一种遗留 Adapter。Backend 测试把该模块装入隔离的元数据目录，生成有效 Catalog 并验证新类型、长类型 ID、实例限制和确定性编译。Qt 测试直接加载示例元数据对应的临时 Catalog，注册全新工厂，实际创建、重排、保留草稿、拒绝非法多实例并销毁。默认 Catalog 无需加入此示例。命令中的 `workspace_python` 见[复用预检环境](ubuntu-runtime.md#复用预检环境)。
 
 ```bash
-python3 -m unittest discover -s backend/tests/unit -p test_widget_assets.py
+"$workspace_python" -m unittest discover -s backend/tests/unit -p test_widget_assets.py
 
-docker run --rm -e QT_QPA_PLATFORM=offscreen -v "$PWD:/workspace"   a2ui-qt-toolchain:gcc-9.3.0   /workspace/build-gcc-9.3.0/tests/a2ui_test_widget_modules   independentNewTypeAndLegacyAdapterRequireOnlyMetadataAndFactories
+docker run --rm -e QT_QPA_PLATFORM=offscreen -v "$PWD:/workspace:ro" \
+  a2ui-qt-toolchain:gcc-9.3.0 /workspace/build-gcc-9.3.0/tests/a2ui_test_widget_modules \
+  independentNewTypeAndLegacyAdapterRequireOnlyMetadataAndFactories
 ```
 
-实际代码见 [Qt 接入测试](../tests/frontend/test_widget_modules.cpp) 和 [Backend 扩展测试](../backend/tests/unit/test_widget_assets.py)。该示例证明新增组件类型不要求修改通用布局协议和核心算法；真实设备、线程、服务和 native 控件的兼容仍以实际接入认证为准。
+实际代码见 [Qt 接入测试](../tests/frontend/test_widget_modules.cpp) 和 [Backend 扩展测试](../backend/tests/unit/test_widget_assets.py)。该示例证明新增组件类型不要求修改通用布局协议和核心算法。真实设备、线程、服务和 native 控件的兼容仍以实际接入认证为准。
 
 ## 4. 业务状态与异步请求
 
-- 组件局部状态由该 QWidget 实例拥有，计算输入、笔记、趋势指标等在相同 ID 和类型重排时保留。
-- 计算模块通过共享 `CalculationService` 发起固定 API 调用，Calculator 写入状态按请求 ID 更新。History 写入完成按请求 ID 与记录 ID 归属，同一业务记录不并发提交冲突写操作；列表按稳定记录 ID 保留草稿与选择，记录不可用时禁用保存和删除。相同 URL 的在途读取由共享 Service 合并。
-- 监测模块通过 `MonitoringContext` 保存点和告警选择，`MonitoringService` 维护有效快照、单在途查询和告警确认。监测消费者销毁后停止无用轮询；确认成功后的旧快照不能覆盖新 revision；监测进程重启通过 `instanceId` 识别新数据源，确认请求携带来源实例标识，防止对重新使用的告警 ID 误操作。
-- QObject 信号连接以组件为上下文。模块 Service 的生命周期覆盖其所有工作台组件；应用关闭时先销毁工作台，再释放模块 Service。Backend 使用模块生命周期逆序关闭模拟任务及 SQLite Repository。
-- 业务写入只响应可信组件里的显式操作。编排合同继续限制布局与组件增删，业务 Action、API 参数、信号槽和任意代码保持受控关闭。
+- **实例状态**。计算输入、笔记和趋势指标跟随 QWidget。重排同一工作台中的相同 ID 和类型时保留，移除实例后不能依靠快照恢复。
+- **模块共享状态**。同一工作台需要共享选择、查询或写入结果时，向工厂注入该工作台的 Service。用业务 ID 和请求 ID 识别回包，避免直接访问另一张卡片。参见[现有业务数据归属](technical-architecture.md#业务组件与数据归属)。
+- **生命周期**。以消费组件作为 QObject 连接上下文，释放最后一个消费者时停止无用轮询。暂存失败、切换会话和退出时都要释放消费者。构造函数不得自动提交业务写入。
+- **预览**。历史预览只注册只读卡片，不能因查看旧布局启动计时、轮询或业务写入。验证“继续会话”时另检查新实例没有继承旧工作台的局部状态。
 
 ### 4.1 异步编排的协议衔接
 
-`/compose` 通过 Backend 原生异步 HTTP 完成单次 LLM 调用，Qt 通过网络异步等待完整 Surface。业务组件的定时读取与自身 Service 独立于编排。市场点击添加与手动编辑通过 SurfaceCompileClient 进入确定性编译链路，预设经文档校验。WorkspaceController 为布局请求保存 `Request{identity, revision}`，其中 identity 为本地请求身份，revision 为发起时的有效布局版本。收到候选后仅在身份仍有效且 revision 未变化时提交；Qt GUI 线程内实际应用成功后更新有效布局。
-
-```text
-异步 /compose  ─┐
-确定性编译      ─┼─ 候选 Surface + 请求身份/基准版本
-文档客户端      ─┘             ↓
-                      WorkspaceController.submit
-                                 ↓
-                         Validator → Renderer
-```
-
-过载、超时、晚到或非法候选均沿用最后有效布局保护机制。LayoutPlan/SurfaceSpec 承载声明式布局。传输与并发准入机制见[技术架构](technical-architecture.md#capability-policy-与统一意图元数据)。
+业务读写无需经过模型。布局请求等待期间组件仍应可操作，业务结果不能直接覆盖宿主的有效 Surface。异步布局回包通过请求身份和基准版本检查后，在 GUI 线程统一提交。参见[工作台提交与文档](technical-architecture.md#工作台提交与文档)。
 
 ## 5. 接入认证矩阵
 
@@ -168,6 +161,7 @@ docker run --rm -e QT_QPA_PLATFORM=offscreen -v "$PWD:/workspace"   a2ui-qt-tool
 | 独立计算组件 / 并发持久化 | 本地结果、请求归属、备注和删除、轮询 | `frontend_demo_widgets`、`frontend_calculation_service` |
 | 监测组件 | 选择联动、趋势、确认、旧快照、停止轮询 | `frontend_widget_modules`、`test_widget_profiles.py` |
 | 统一布局提交 | 版本、过期请求、失败、预设 | `frontend_widget_modules`、`frontend_host_shell` |
+| 工作台切换与预览 | 独立实例、迟到响应隔离、预览无业务副作用 | `frontend_workspace_client`、[会话联合测试](ubuntu-runtime.md#界面与会话冒烟) |
 | 配置与渲染 | 零模块、单模块、混合、缩放与可达性 | `scripts/run_widget_profile_smoke.py` |
 
 当前认证范围为这十类 Demo 组件和受控 Qt 5.12.8/C++14。真实遗留业务组件的 ABI、native 子窗口、尺寸策略、生产权限及异步调用需要按实际接入对象复核。

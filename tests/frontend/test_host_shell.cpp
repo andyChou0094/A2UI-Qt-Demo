@@ -4,7 +4,9 @@
 #include "WidgetRegistry.h"
 #include "ControlledHttpServer.h"
 
+#include <QApplication>
 #include <QCoreApplication>
+#include <QHBoxLayout>
 #include <QHostAddress>
 #include <QLabel>
 #include <QLineEdit>
@@ -17,6 +19,7 @@
 #include <QTcpSocket>
 #include <QUrl>
 #include <QVariant>
+#include <QVBoxLayout>
 #include <QtTest>
 
 namespace {
@@ -65,6 +68,13 @@ void hostReplySequence(QTcpServer *server,
             socket->disconnectFromHost();
         });
     });
+}
+
+int lastRequestIndex(ControlledHttpServer &server, const QByteArray &prefix)
+{
+    for (int index = server.requests.size() - 1; index >= 0; --index)
+        if (server.requests.at(index).bytes.startsWith(prefix)) return index;
+    return -1;
 }
 
 } // namespace
@@ -225,10 +235,30 @@ private slots:
         QVERIFY(!shell.statusPanel()->toPlainText().isEmpty());
         QVERIFY(shell.statusPanel()->toPlainText().contains(QStringLiteral("invalid_surface")));
         QVERIFY(shell.statusPanel()->toPlainText().contains(QStringLiteral("原始诊断")));
+        QCOMPARE(shell.statusPanel()->blockCount(), 2);
+        const auto bands = shell.statusPanel()->extraSelections();
+        QCOMPARE(bands.size(), 2);
+        QVERIFY(bands.first().format.background() != bands.last().format.background());
+        QVERIFY(shell.statusPanel()->toPlainText().startsWith("  #02"));
         shell.diagnosticsToggle()->click();
         QVERIFY(!shell.statusPanel()->isHidden());
         shell.diagnosticsToggle()->click();
         QVERIFY(shell.statusPanel()->isHidden());
+    }
+
+    void diagnosticHistoryEvictsWholeEntries()
+    {
+        a2ui::WidgetRegistry registry;
+        a2ui::HostShell shell(registry);
+        for (int i = 0; i < 82; ++i)
+            QVERIFY(!shell.applySurface(QByteArrayLiteral("{")).applied);
+        QCOMPARE(shell.statusPanel()->blockCount(), 80);
+        QCOMPARE(shell.statusPanel()->extraSelections().size(), 80);
+        const QString log = shell.statusPanel()->toPlainText();
+        QVERIFY(log.startsWith("  #82"));
+        QVERIFY(log.contains("  #03"));
+        QVERIFY(!log.contains("  #02"));
+        QCOMPARE(log.count(QStringLiteral("原始诊断")), 80);
     }
 
     void staticThemeAndChineseFontFallbackAreHostControlled()
@@ -435,6 +465,131 @@ private slots:
         QVERIFY(shell.statusSummary()->text().contains(QStringLiteral("Row/Column")));
         QVERIFY(shell.composeButton()->isEnabled());
         qApp->setProperty("a2ui.compositionApiBaseUrl", previousUrl);
+    }
+
+    void compositionCanBeCancelledAndRetried()
+    {
+        ControlledHttpServer server;
+        QVERIFY(server.listen());
+        const QVariant previousUrl = qApp->property("a2ui.compositionApiBaseUrl");
+        const QVariant previousTimeout = qApp->property("a2ui.compositionApiTimeoutMs");
+        qApp->setProperty("a2ui.compositionApiBaseUrl", server.baseUrl());
+        qApp->setProperty("a2ui.compositionApiTimeoutMs", 5000);
+        a2ui::WidgetRegistry registry;
+        QVERIFY(registry.registerFactory(QStringLiteral("Clock"), [](QWidget *parent) {
+            return new QWidget(parent);
+        }));
+        a2ui::HostShell shell(registry);
+        const QByteArray initial = QByteArrayLiteral(
+            "{\"version\":\"0.1\",\"surfaceId\":\"main\",\"root\":\"clock-main\",\"nodes\":["
+            "{\"id\":\"clock-main\",\"type\":\"Clock\"}]}");
+        QVERIFY(shell.applySurface(initial).applied);
+        shell.resize(900, 700);
+        shell.show();
+        QCoreApplication::processEvents();
+        QVERIFY(shell.cancelComposeButton());
+        QVERIFY(!shell.cancelComposeButton()->isVisible());
+        QVERIFY(shell.cancelComposeButton()->isEnabled() == false);
+        shell.promptInput()->setText(QStringLiteral("慢慢编排"));
+        shell.composeButton()->click();
+        QTRY_COMPARE(server.count("POST /compose "), 1);
+        QTRY_VERIFY(shell.cancelComposeButton()->isVisible());
+        QVERIFY(shell.cancelComposeButton()->isEnabled());
+        QVERIFY(!shell.composeButton()->isEnabled());
+        QVERIFY(!shell.importButton()->isEnabled());
+        QVERIFY(!shell.exportButton()->isEnabled());
+        const QByteArray before = shell.currentSurfaceJson();
+        QWidget *active = shell.surfaceHost()->findChild<QWidget *>(QString(), Qt::FindDirectChildrenOnly);
+        QVERIFY(active);
+        shell.cancelComposeButton()->click();
+        QTRY_VERIFY(!shell.isBusy());
+        QTRY_VERIFY(server.count("POST /compose/") >= 1);
+        QCOMPARE(shell.progressLabel()->text(), QStringLiteral("已终止编排"));
+        QVERIFY(!shell.cancelComposeButton()->isVisible());
+        QVERIFY(shell.composeButton()->isEnabled());
+        QVERIFY(shell.importButton()->isEnabled());
+        QVERIFY(shell.exportButton()->isEnabled());
+        QCOMPARE(shell.currentSurfaceJson(), before);
+        QCOMPARE(shell.surfaceHost()->findChild<QWidget *>(QString(), Qt::FindDirectChildrenOnly), active);
+        QVERIFY(shell.statusPanel()->toPlainText().contains(QStringLiteral("composition_cancelled")));
+        server.reply(server.index("POST /compose "),
+            QByteArrayLiteral("{\"surface\":{\"version\":\"0.1\",\"surfaceId\":\"main\",\"root\":\"r\",\"nodes\":[{\"id\":\"r\",\"type\":\"Row\",\"children\":[\"clock-main\"]},{\"id\":\"clock-main\",\"type\":\"Clock\"}]}}"));
+        QTest::qWait(100);
+        QCOMPARE(shell.progressLabel()->text(), QStringLiteral("已终止编排"));
+        QCOMPARE(shell.currentSurfaceJson(), before);
+
+        shell.promptInput()->setText(QStringLiteral("重新编排"));
+        shell.composeButton()->click();
+        QTRY_COMPARE(server.count("POST /compose "), 2);
+        QTRY_VERIFY(shell.cancelComposeButton()->isVisible());
+        QVERIFY(server.reply(lastRequestIndex(server, "POST /compose "),
+            QByteArrayLiteral("{\"surface\":{\"version\":\"0.1\",\"surfaceId\":\"main\",\"root\":\"r\",\"nodes\":[{\"id\":\"r\",\"type\":\"Row\",\"children\":[\"clock-main\"]},{\"id\":\"clock-main\",\"type\":\"Clock\"}]}}")));
+        QTRY_COMPARE(shell.progressLabel()->text(), QStringLiteral("编排成功"));
+        QVERIFY(!shell.isBusy());
+        QVERIFY(!shell.cancelComposeButton()->isVisible());
+        QVERIFY(shell.currentSurfaceJson().contains("Row"));
+        qApp->setProperty("a2ui.compositionApiBaseUrl", previousUrl);
+        qApp->setProperty("a2ui.compositionApiTimeoutMs", previousTimeout);
+    }
+
+    void layoutEditHandlesStayLightAndReserveTitleSpace()
+    {
+        const a2ui::ThemeResult theme = a2ui::applyHostTheme(qApp);
+        QVERIFY(theme.loaded);
+        a2ui::WidgetRegistry registry;
+        QVERIFY(registry.registerFactory(QStringLiteral("Clock"), [](QWidget *parent) {
+            QWidget *card = new QWidget(parent);
+            card->setObjectName(QStringLiteral("businessCard"));
+            auto *layout = new QVBoxLayout(card);
+            auto *header = new QHBoxLayout;
+            auto *title = new QLabel(QStringLiteral("当前时间"), card);
+            title->setObjectName(QStringLiteral("businessCardTitle"));
+            header->addWidget(title, 1);
+            layout->addLayout(header);
+            return card;
+        }));
+        a2ui::HostShell shell(registry);
+        const QByteArray surface = QByteArrayLiteral(
+            "{\"version\":\"0.1\",\"surfaceId\":\"main\",\"root\":\"clock-main\",\"nodes\":["
+            "{\"id\":\"clock-main\",\"type\":\"Clock\"}]}");
+        QVERIFY(shell.applySurface(surface).applied);
+        shell.resize(900, 700);
+        shell.show();
+        shell.setLayoutEditing(true);
+        QTRY_VERIFY(shell.isLayoutEditing());
+        QCoreApplication::processEvents();
+        const QList<QWidget *> handles = shell.surfaceHost()->findChildren<QWidget *>(
+            QStringLiteral("layoutEditHandle"));
+        QCOMPARE(handles.size(), 1);
+        QWidget *handle = handles.first();
+        QPushButton *drag = handle->findChild<QPushButton *>(QStringLiteral("layoutDragHandle"));
+        QPushButton *remove = handle->findChild<QPushButton *>(QStringLiteral("layoutDeleteHandle"));
+        QVERIFY(drag && remove);
+        QVERIFY(!drag->icon().isNull());
+        QVERIFY(!remove->icon().isNull());
+        QVERIFY(drag->focusPolicy() != Qt::NoFocus);
+        QVERIFY(remove->focusPolicy() != Qt::NoFocus);
+        QVERIFY(!drag->accessibleName().isEmpty());
+        QVERIFY(!remove->accessibleName().isEmpty());
+        QVERIFY(drag->text() == QStringLiteral("拖动"));
+        QVERIFY(remove->text() == QStringLiteral("移除"));
+        QLabel *title = shell.surfaceHost()->findChild<QLabel *>(QStringLiteral("businessCardTitle"));
+        QVERIFY(title);
+        const QRect titleRect(title->mapTo(shell.surfaceHost(), QPoint()), title->size());
+        QVERIFY(!titleRect.intersects(handle->geometry()));
+        const QString styles = qApp->styleSheet();
+        QVERIFY(styles.contains(QStringLiteral("QWidget#layoutEditHandle")));
+        QVERIFY(styles.contains(QStringLiteral("QWidget#layoutEditHandle QPushButton:hover")));
+        QVERIFY(styles.contains(QStringLiteral("QWidget#layoutEditHandle QPushButton:pressed")));
+        QVERIFY(styles.contains(QStringLiteral("QWidget#layoutEditHandle QPushButton:focus")));
+        QVERIFY(styles.contains(QStringLiteral("QWidget#layoutEditHandle QPushButton:disabled")));
+        QVERIFY(styles.contains(QStringLiteral("#F7FAFB")));
+        QApplication::setActiveWindow(&shell);
+        remove->setFocus(Qt::TabFocusReason);
+        QTRY_VERIFY(remove->hasFocus());
+        shell.setLayoutEditing(false);
+        QTRY_VERIFY(!shell.isLayoutEditing());
+        QVERIFY(shell.surfaceHost()->findChildren<QWidget *>(QStringLiteral("layoutEditHandle")).isEmpty());
     }
 
     void controllerFitsNineHundredBySevenHundredAndSurfaceRemainsScrollable()

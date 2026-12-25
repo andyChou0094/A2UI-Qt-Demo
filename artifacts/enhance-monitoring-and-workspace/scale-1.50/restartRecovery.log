@@ -1,0 +1,16 @@
+Warning: Ignoring XDG_SESSION_TYPE=wayland on Gnome. Use QT_QPA_PLATFORM=wayland to run on Wayland anyway.
+QStandardPaths: could not set correct permissions on runtime directory /run/user/1000: 只读文件系统
+QStandardPaths: could not set correct permissions on runtime directory /run/user/1000: 只读文件系统
+********* Start testing of WorkspaceWindowTest *********
+Config: Using QtTest library 5.12.8, Qt 5.12.8 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 5.3.1 20160406 (Red Hat 5.3.1-6))
+PASS   : WorkspaceWindowTest::initTestCase()
+QWARN  : WorkspaceWindowTest::restartRecovery() This plugin does not support propagateSizeHints()
+QWARN  : WorkspaceWindowTest::restartRecovery() This plugin does not support propagateSizeHints()
+QWARN  : WorkspaceWindowTest::restartRecovery() This plugin does not support propagateSizeHints()
+QWARN  : WorkspaceWindowTest::restartRecovery() This plugin does not support propagateSizeHints()
+QWARN  : WorkspaceWindowTest::restartRecovery() This plugin does not support propagateSizeHints()
+QWARN  : WorkspaceWindowTest::restartRecovery() This plugin does not support propagateSizeHints()
+PASS   : WorkspaceWindowTest::restartRecovery()
+PASS   : WorkspaceWindowTest::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 752ms
+********* Finished testing of WorkspaceWindowTest *********

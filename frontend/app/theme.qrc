@@ -1,6 +1,7 @@
 <RCC>
   <qresource prefix="/a2ui">
     <file>theme.qss</file>
+    <file>chevron.xpm</file>
     <file alias="default-surface.json">../../shared/default-surface.json</file>
     <file alias="presets/legacy.json">../../shared/layout-presets/legacy.json</file>
     <file alias="presets/calculation.json">../../shared/layout-presets/calculation.json</file>

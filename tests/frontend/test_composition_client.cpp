@@ -197,6 +197,79 @@ private slots:
         QCOMPARE(renderer.activeSurface(), original.data());
     }
 
+    void cancelStopsWaitingAndAllowsRetry()
+    {
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        QList<QPointer<QTcpSocket>> sockets;
+        QList<QByteArray> requests;
+        connect(&server, &QTcpServer::newConnection, &server, [&sockets, &requests, &server]() {
+            QTcpSocket *socket = server.nextPendingConnection();
+            const int index = sockets.size();
+            sockets.append(socket);
+            requests.append(QByteArray());
+            connect(socket, &QTcpSocket::readyRead, socket, [&requests, socket, index]() {
+                if (index < requests.size()) requests[index] += socket->readAll();
+            });
+        });
+        QWidget host;
+        a2ui::WidgetRegistry registry = createRegistry();
+        a2ui::SurfaceRenderer renderer(&host, &registry);
+        QVERIFY(renderer.apply(kCurrentSurface).applied);
+        a2ui::CompositionClient client(
+            a2ui::CompositionClientConfig(
+                QUrl(QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort())), 2000),
+            &renderer);
+        QSignalSpy applied(&client, SIGNAL(compositionApplied(QByteArray)));
+        QSignalSpy failed(&client, SIGNAL(compositionFailed(QString,QString)));
+        QSignalSpy cancelled(&client, SIGNAL(compositionCancelled()));
+        QVERIFY(client.compose(QStringLiteral("慢慢编排"), kCurrentSurface));
+        QVERIFY(client.isComposing());
+        QTRY_VERIFY(sockets.size() >= 1);
+        QTRY_VERIFY(requests.value(0).startsWith("POST /compose "));
+        QVERIFY(client.cancel());
+        QVERIFY(!client.isComposing());
+        QCOMPARE(cancelled.count(), 1);
+        QCOMPARE(applied.count(), 0);
+        QCOMPARE(failed.count(), 0);
+        QVERIFY(!client.cancel());
+        QTRY_VERIFY(([&requests]() {
+            for (const QByteArray &request : requests)
+                if (request.startsWith("POST /compose/") && request.contains("/cancel"))
+                    return true;
+            return false;
+        })());
+        QTest::qWait(100);
+        QCOMPARE(applied.count(), 0);
+        QCOMPARE(failed.count(), 0);
+
+        const QByteArray body = QByteArrayLiteral(
+            "{\"surface\":{\"version\":\"0.1\",\"surfaceId\":\"main\",\"root\":\"root\",\"nodes\":["
+            "{\"id\":\"root\",\"type\":\"Row\",\"children\":[\"clock-main\",\"calculator-new\"]},"
+            "{\"id\":\"clock-main\",\"type\":\"Clock\"},"
+            "{\"id\":\"calculator-new\",\"type\":\"Calculator\"}]}}");
+        QVERIFY(client.compose(QStringLiteral("重新编排"), kCurrentSurface));
+        const auto composeIndex = [&requests]() {
+            int found = 0;
+            for (int index = 0; index < requests.size(); ++index)
+                if (requests.at(index).startsWith("POST /compose ")) {
+                    if (found == 1) return index;
+                    ++found;
+                }
+            return -1;
+        };
+        QTRY_VERIFY(composeIndex() >= 0);
+        const int secondCompose = composeIndex();
+        QTRY_VERIFY(secondCompose < sockets.size());
+        QPointer<QTcpSocket> second = sockets.value(secondCompose);
+        QVERIFY(second);
+        second->write(httpResponse(200, body));
+        second->disconnectFromHost();
+        QVERIFY(applied.wait(1000));
+        QCOMPARE(failed.count(), 0);
+        QVERIFY(renderer.activeSurface() != 0);
+    }
+
     void appliesRealProviderCompositionWhenExplicitlyEnabled()
     {
         const QByteArray baseUrl = qgetenv("A2UI_REAL_COMPOSITION_BASE_URL");

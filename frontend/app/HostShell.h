@@ -12,6 +12,7 @@
 #include <QPointF>
 #include <QRectF>
 #include <QWidget>
+#include <functional>
 
 class QLabel;
 class QLineEdit;
@@ -20,6 +21,7 @@ class QPushButton;
 class QScrollArea;
 class QSplitter;
 class QTimer;
+class QVBoxLayout;
 
 namespace a2ui {
 
@@ -45,6 +47,8 @@ public:
 
     QLineEdit *promptInput() const;
     QPushButton *composeButton() const;
+    QPushButton *cancelComposeButton() const;
+    void cancelComposition();
     QLabel *progressLabel() const;
     QLabel *statusSummary() const;
     QPushButton *diagnosticsToggle() const;
@@ -75,6 +79,21 @@ public:
     QPushButton *layoutEditButton() const;
     ComponentMarketPanel *componentMarketPanel() const;
 
+    bool isDragging() const { return componentDragActive_; }
+    bool isBusy() const { return operationPending_ || externalBusy_; }
+    void setExternalBusy(bool busy);
+    void setPersonalPanel(QWidget *panel);
+    void setCompositionGate(const std::function<void(const QString &)> &gate) { compositionGate_ = gate; }
+    void composePrompt(const QString &prompt);
+    bool applyHistory(const QByteArray &surface);
+    bool applyFavorite(const QByteArray &surface);
+    SurfaceApplyResult restoreSessionSurface(const QByteArray &surface);
+
+signals:
+    void layoutChanged();
+    void operationChanged();
+    void compositionCommitted(const QString &prompt);
+
 private:
     void setupMarketPanel();
     void setupLayoutEditing();
@@ -96,8 +115,10 @@ private:
     QMap<QString, QRectF> currentNodeRects() const;
     int typeCount(const QString &type) const;
     void setConsoleState(const QString &kind, const QString &text);
+    void updateDiagnosticTitle();
     void appendDiagnostic(const QString &summary, const QString &code,
-                          const QString &rawDiagnostic, bool updateSummary = true);
+                          const QString &rawDiagnostic, bool updateSummary = true,
+                          const QString &operation = QString());
     SurfaceApplyResult applySurfaceWithSource(const QByteArray &surfaceJson,
                                               const QString &source,
                                               const QString &successText);
@@ -110,6 +131,7 @@ private:
     QPushButton *diagnosticsToggle_;
     QLineEdit *promptInput_;
     QPushButton *composeButton_;
+    QPushButton *cancelComposeButton_;
     QPushButton *importButton_;
     QPushButton *exportButton_;
     QPushButton *restoreDefaultButton_;
@@ -142,6 +164,11 @@ private:
     quint64 dragBaselineRevision_ = 0;
     quint64 documentRevision_ = 0;
     bool operationPending_ = false;
+    bool externalBusy_ = false;
+    std::function<void(const QString &)> compositionGate_;
+    QString pendingPrompt_;
+    QVBoxLayout *personalSlot_ = nullptr;
+    int diagnosticNumber_ = 0;
     bool layoutEditing_ = false;
     bool componentDragActive_ = false;
 };

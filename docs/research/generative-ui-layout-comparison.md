@@ -32,4 +32,4 @@ MCP Apps 通过 sandboxed iframe、CSP、权限声明和主宿通信交付完整
 
 项目吸收 Catalog/Registry、受控语义布局、稳定 ID 和提交前校验机制，采用受限 LayoutPlan 编译成单一完整 SurfaceSpec。Row/Column、枚举间距、对齐、分布和相对权重满足初始业务工作台组织。业务 QWidget 的尺寸策略、内部布局和样式由组件继续掌控。额外以 `(id,type)` 复用和暂存提交提供对象身份保证。
 
-拖动分隔条、二维网格、响应式换行、增量更新等能力由实际业务用例和验证结果决定增量扩展。项目当前约束及后续方向见[架构决策](../adr/)、[后续扩展方案](../evolution-and-scaling-plan.md)。
+工作台已支持拖动业务组件进行结构编辑。宿主分隔条由 Qt 管理，布局协议仍未开放自由缩放、二维网格、响应式换行或增量更新。项目当前约束及后续方向见[架构决策](../adr/)、[后续扩展方案](../evolution-and-scaling-plan.md)。

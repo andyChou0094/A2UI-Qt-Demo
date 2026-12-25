@@ -414,7 +414,7 @@ class SurfaceCompileApiTest(unittest.TestCase):
             database = root / "calculations.sqlite3"
             adapter = ExplodingAdapter()
             application = create_demo_app(
-                database, adapter, catalog_path=catalog_path
+                database, adapter, catalog_path=catalog_path, workspace_database_path=root / "workspace.sqlite3"
             )
             current = load_surface("empty-surface.json")
             plan = layout_plan_from_surface(current)

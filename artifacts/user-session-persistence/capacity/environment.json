@@ -1,0 +1,31 @@
+{
+  "stage": "A0",
+  "loadVersion": "composition-http-v1",
+  "loadSha256": "a4fd80578be55bf14adb324660a5ad42b992f53e4cabd73c68bd5d2a7ac01858",
+  "python": "3.14.2 (main, Dec 17 2025, 21:08:09) [Clang 21.1.4 ]",
+  "host": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "cpuCount": 4,
+  "configuration": {
+    "A2UI_LLM_ENDPOINT": "http://127.0.0.1:57559/chat/completions",
+    "A2UI_LLM_MODEL": "local-simulated",
+    "A2UI_LLM_TIMEOUT_SECONDS": "3",
+    "A2UI_COMPOSITION_TIMEOUT_MS": "25000",
+    "A2UI_COMPOSITION_MAX_IN_FLIGHT": "4"
+  },
+  "rounds": 1,
+  "providerBacklog": 5,
+  "command": [
+    "/tmp/a2ui-session-venv/bin/python",
+    "scripts/run_composition_concurrency.py",
+    "--stage",
+    "A0",
+    "--capacity",
+    "4",
+    "--rounds",
+    "1",
+    "--output",
+    "/tmp/a2ui-session-capacity"
+  ],
+  "realProviderRequests": 0,
+  "internalMetrics": "request-metrics.jsonl"
+}

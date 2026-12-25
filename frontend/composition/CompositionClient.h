@@ -2,6 +2,7 @@
 #define A2UI_COMPOSITION_CLIENT_H
 
 #include <QByteArray>
+#include <QPointer>
 #include "WorkspaceController.h"
 #include <memory>
 #include <QObject>
@@ -39,6 +40,8 @@ public:
     bool isConfigured() const;
     QString configurationError() const;
     bool compose(const QString &prompt, const QByteArray &currentSurfaceJson);
+    bool cancel();
+    bool isComposing() const;
 
     void reportCandidateResult(const QByteArray &surface, const QString &notice,
                                const SurfaceApplyResult &result, qint64 elapsed);
@@ -50,6 +53,7 @@ signals:
     void surfaceApplyFinished(bool applied, qint64 elapsedMilliseconds);
     void compositionNotice(const QString &code);
     void compositionFailed(const QString &code, const QString &message);
+    void compositionCancelled();
 
 private:
     QUrl endpoint() const;
@@ -60,7 +64,10 @@ private:
     std::unique_ptr<WorkspaceController> ownedWorkspace_;
     WorkspaceController *workspace_;
     QNetworkAccessManager *network_;
+    QPointer<QNetworkReply> pendingReply_;
+    QString requestToken_;
     QString configurationError_;
+    bool composing_ = false;
 };
 
 } // namespace a2ui

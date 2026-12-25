@@ -19,6 +19,18 @@ bool validObservation(const QJsonObject &sample)
         && QDateTime::fromString(sample.value("observedAt").toString(), Qt::ISODate).isValid();
 }
 
+QDateTime timestamp(const QJsonValue &value)
+{
+    return QDateTime::fromString(value.toString(), Qt::ISODate);
+}
+
+QString outside(const QJsonObject &limits, double value)
+{
+    if (value >= limits.value("high").toDouble()) return "high";
+    if (value <= limits.value("low").toDouble()) return "low";
+    return {};
+}
+
 bool validSnapshot(const QJsonObject &snapshot)
 {
     const auto revision = snapshot.value("revision");
@@ -30,28 +42,77 @@ bool validSnapshot(const QJsonObject &snapshot)
         || !snapshot.value("points").isArray() || !snapshot.value("alarms").isArray()) {
         return false;
     }
+    const auto thresholds = snapshot.value("thresholds").toObject();
+    const auto observed = timestamp(snapshot.value("observedAt"));
+    for (const QString &metric : {QStringLiteral("temperature"), QStringLiteral("humidity")}) {
+        const auto limits = thresholds.value(metric).toObject();
+        const double low = limits.value("low").toDouble(qQNaN());
+        const double high = limits.value("high").toDouble(qQNaN());
+        if (!qIsFinite(low) || !qIsFinite(high) || low >= high
+            || (metric == "humidity" && (low < 0 || high > 100))) return false;
+    }
     const auto points = snapshot.value("points").toArray();
     const auto alarms = snapshot.value("alarms").toArray();
     if (points.isEmpty() || points.size() > 3 || alarms.size() > 50) return false;
-    QSet<QString> pointIds;
+    QHash<QString, QJsonObject> pointIds;
+    QHash<QString, QHash<qint64, QJsonObject>> samplesByPoint;
     for (const QJsonValue &value : points) {
         const auto point = value.toObject();
         const QString id = point.value("id").toString();
         if (id.isEmpty() || pointIds.contains(id) || point.value("name").toString().isEmpty()
             || !validObservation(point) || !point.value("trend").isArray()) return false;
-        pointIds.insert(id);
+        pointIds.insert(id, point);
         const auto trend = point.value("trend").toArray();
-        if (trend.size() > 60) return false;
-        for (const auto &sample : trend) if (!validObservation(sample.toObject())) return false;
+        if (trend.isEmpty() || trend.size() > 60 || timestamp(point.value("observedAt")) != observed) return false;
+        QDateTime previous;
+        QHash<qint64, QJsonObject> samples;
+        for (const auto &sampleValue : trend) {
+            const auto sample = sampleValue.toObject();
+            const auto time = timestamp(sample.value("observedAt"));
+            if (!validObservation(sample) || (previous.isValid() && time <= previous)) return false;
+            previous = time;
+            samples.insert(time.toMSecsSinceEpoch(), sample);
+        }
+        const auto last = trend.last().toObject();
+        if (previous != observed || last.value("temperature") != point.value("temperature")
+            || last.value("humidity") != point.value("humidity")) return false;
+        samplesByPoint.insert(id, samples);
     }
     QSet<QString> alarmIds;
+    QSet<QString> activeKeys;
+    QDateTime latest = observed;
     for (const auto &value : alarms) {
         const auto alarm = value.toObject();
         const QString id = alarm.value("id").toString();
-        if (id.isEmpty() || alarmIds.contains(id) || !pointIds.contains(alarm.value("pointId").toString())
-            || !alarm.value("acknowledged").isBool() || !alarm.value("temperature").isDouble()
-            || !qIsFinite(alarm.value("temperature").toDouble())
-            || !QDateTime::fromString(alarm.value("observedAt").toString(), Qt::ISODate).isValid()) return false;
+        const QString pointId = alarm.value("pointId").toString();
+        const QString metric = alarm.value("metric").toString();
+        const auto limits = thresholds.value(metric).toObject();
+        const QString direction = alarm.value("direction").toString();
+        const auto point = pointIds.value(pointId);
+        const auto trigger = timestamp(alarm.value("observedAt"));
+        const auto recovered = alarm.value("recoveredAt");
+        if (id.isEmpty() || alarmIds.contains(id) || point.isEmpty()
+            || !alarm.value("acknowledged").isBool() || !validObservation(alarm)
+            || (metric != "temperature" && metric != "humidity")
+            || (direction != "low" && direction != "high")
+            || outside(limits, alarm.value(metric).toDouble()) != direction
+            || limits.value(direction) != alarm.value("threshold") || trigger > latest) return false;
+        const auto samples = samplesByPoint.value(pointId);
+        if (samples.contains(trigger.toMSecsSinceEpoch())) {
+            const auto sample = samples.value(trigger.toMSecsSinceEpoch());
+            if (sample.value("temperature") != alarm.value("temperature")
+                || sample.value("humidity") != alarm.value("humidity")) return false;
+        }
+        if (recovered.isNull()) {
+            if (outside(limits, point.value(metric).toDouble()) != direction) return false;
+            const QString key = pointId + QLatin1Char('|') + metric + QLatin1Char('|') + direction;
+            if (activeKeys.contains(key)) return false;
+            activeKeys.insert(key);
+        } else {
+            const auto end = timestamp(recovered);
+            if (!end.isValid() || end <= trigger || end > observed) return false;
+        }
+        latest = trigger;
         alarmIds.insert(id);
     }
     return true;
@@ -60,40 +121,137 @@ bool validSnapshot(const QJsonObject &snapshot)
 
 namespace a2ui {
 
+int MonitoringContext::pendingCount(const QString &point) const
+{
+    int count = 0;
+    for (const auto &row : snapshot_.value("alarms").toArray())
+        if (row.toObject().value("pointId") == point && !row.toObject().value("acknowledged").toBool()) ++count;
+    return count;
+}
+
+QString MonitoringContext::direction(const QJsonObject &point, const QString &metric) const
+{
+    if (point.isEmpty() || !point.value(metric).isDouble()) return {};
+    return outside(snapshot_.value("thresholds").toObject().value(metric).toObject(), point.value(metric).toDouble());
+}
+
+void MonitoringContext::choose(const QJsonObject &alarm)
+{
+    const QString id = alarm.value("pointId").toString();
+    if (!id.isEmpty()) point_ = id;
+    alarm_ = alarm.value("id").toString();
+    metric_ = alarm.value("metric").toString();
+    evicted_ = false;
+}
+
+void MonitoringContext::chooseDefault(bool allPoints)
+{
+    QJsonObject best;
+    for (const auto &value : snapshot_.value("alarms").toArray()) {
+        const auto row = value.toObject();
+        if (!allPoints && row.value("pointId") != point_) continue;
+        if (best.isEmpty()) best = row;
+        if (!row.value("acknowledged").toBool()) {
+            best = row;
+            break;
+        }
+    }
+    choose(best);
+}
+
 void MonitoringContext::selectPoint(const QString &id)
 {
-    if (point_ != id) {
-        point_ = id;
+    for (const auto &value : snapshot_.value("points").toArray()) {
+        if (value.toObject().value("id") != id) continue;
+        explicitPoint_ = true;
+        if (point_ != id || alarm_.isEmpty()) {
+            point_ = id;
+            chooseDefault(false);
+        }
+        emit activated();
         emit selectionChanged();
-    }
-}
-void MonitoringContext::selectAlarm(const QString &id)
-{
-    if (alarm_ != id) {
-        alarm_ = id;
-        emit selectionChanged();
+        return;
     }
 }
 
-void MonitoringContext::reconcile(const QJsonObject &snapshot)
+void MonitoringContext::selectAlarm(const QString &id)
 {
-    const QJsonArray points = snapshot.value("points").toArray();
-    bool valid = false;
-    for (const QJsonValue &value : points)
-        valid |= value.toObject().value("id").toString() == point_;
-    if (!valid) selectPoint(points.isEmpty() ? QString() : points.first().toObject().value("id").toString());
-    const QJsonArray alarms = snapshot.value("alarms").toArray();
-    QString recent;
-    QString unconfirmed;
-    valid = false;
-    for (const QJsonValue &value : alarms) {
-        const QJsonObject alarm = value.toObject();
-        const QString id = alarm.value("id").toString();
-        if (recent.isEmpty()) recent = id;
-        if (unconfirmed.isEmpty() && !alarm.value("acknowledged").toBool()) unconfirmed = id;
-        valid |= id == alarm_;
+    for (const auto &value : snapshot_.value("alarms").toArray()) {
+        if (value.toObject().value("id") != id) continue;
+        explicitPoint_ = true;
+        choose(value.toObject());
+        emit activated();
+        emit selectionChanged();
+        return;
     }
-    if (!valid) selectAlarm(unconfirmed.isEmpty() ? recent : unconfirmed);
+}
+
+void MonitoringContext::locateMetric(const QString &pointId, const QString &metric)
+{
+    for (const auto &value : snapshot_.value("points").toArray()) {
+        const auto point = value.toObject();
+        if (point.value("id") != pointId) continue;
+        const QString side = direction(point, metric);
+        if (side.isEmpty()) return;
+        explicitPoint_ = true;
+        point_ = pointId;
+        for (const auto &item : snapshot_.value("alarms").toArray()) {
+            const auto row = item.toObject();
+            if (row.value("pointId") == pointId && row.value("metric") == metric
+                && row.value("direction") == side && row.value("recoveredAt").isNull()) {
+                choose(row);
+                emit activated();
+                emit selectionChanged();
+                return;
+            }
+        }
+        alarm_.clear();
+        metric_ = metric;
+        evicted_ = true;
+        emit activated();
+        emit selectionChanged();
+        return;
+    }
+}
+
+void MonitoringContext::selectMetric(const QString &metric)
+{
+    locateMetric(point_, metric);
+}
+
+void MonitoringContext::selectMetric(const QString &pointId, const QString &metric)
+{
+    locateMetric(pointId, metric);
+}
+
+void MonitoringContext::reconcile(const QJsonObject &snapshot, bool detailOnly)
+{
+    if (snapshot_.value("instanceId") != snapshot.value("instanceId")) {
+        explicitPoint_ = false;
+        point_.clear();
+        alarm_.clear();
+        metric_.clear();
+        evicted_ = false;
+    }
+    snapshot_ = snapshot;
+    const auto points = snapshot.value("points").toArray();
+    bool valid = false;
+    for (const auto &value : points) valid |= value.toObject().value("id") == point_;
+    if (!valid) {
+        point_ = points.isEmpty() ? QString() : points.first().toObject().value("id").toString();
+        choose({});
+    }
+    if (!alarm_.isEmpty()) {
+        for (const auto &row : snapshot.value("alarms").toArray()) {
+            if (row.toObject().value("id") != alarm_) continue;
+            metric_ = row.toObject().value("metric").toString(metric_);
+            return;
+        }
+        choose({});
+        evicted_ = true;
+    } else if (!evicted_) {
+        chooseDefault(detailOnly && !explicitPoint_);
+    }
 }
 
 MonitoringService::MonitoringService(const QUrl &url, QObject *parent)
@@ -105,14 +263,40 @@ MonitoringService::MonitoringService(const QUrl &url, QObject *parent)
 {
     timer_->setInterval(2000);
     connect(timer_, &QTimer::timeout, this, &MonitoringService::refresh);
+    connect(&context_, &MonitoringContext::activated, this, &MonitoringService::followSelection);
 }
 
-void MonitoringService::subscribe(QObject *consumer)
+void MonitoringService::followSelection()
+{
+    if (trends_.size() != 1) return;
+    const QString target = context_.metric();
+    if (target.isEmpty()) return;
+    QObject *consumer = trends_.keys().first();
+    if (trends_.value(consumer) == target) return;
+    trends_.insert(consumer, target);
+    emit changed();
+}
+
+void MonitoringService::setTrendMetric(QObject *consumer, const QString &metric)
+{
+    if (!trends_.contains(consumer) || trends_.value(consumer) == metric) return;
+    if (metric != QStringLiteral("temperature") && metric != QStringLiteral("humidity")) return;
+    trends_.insert(consumer, metric);
+    emit changed();
+}
+
+void MonitoringService::subscribe(QObject *consumer, const QString &type)
 {
     if (!consumer || consumers_.contains(consumer)) return;
-    consumers_.insert(consumer);
+    consumers_.insert(consumer, type);
+    if (type == QStringLiteral("EnvironmentTrend")) {
+        const QString initial = trends_.isEmpty() && !context_.metric().isEmpty()
+            ? context_.metric() : QStringLiteral("temperature");
+        trends_.insert(consumer, initial);
+    }
     connect(consumer, &QObject::destroyed, this, [this, consumer]() {
         consumers_.remove(consumer);
+        if (trends_.remove(consumer)) QTimer::singleShot(0, this, &MonitoringService::changed);
         if (consumers_.isEmpty()) {
             timer_->stop();
             if (query_) {
@@ -130,6 +314,7 @@ void MonitoringService::subscribe(QObject *consumer)
         timer_->start();
         QTimer::singleShot(0, this, &MonitoringService::refresh);
     }
+    if (type == QStringLiteral("EnvironmentTrend")) emit changed();
 }
 
 void MonitoringService::refresh()
@@ -167,11 +352,12 @@ void MonitoringService::send(const QString &path, const QString &alarmId)
     QTimer::singleShot(3000, reply, [reply]() { if (!reply->isFinished()) reply->abort(); });
     connect(reply, &QNetworkReply::finished, this, [this, reply, alarmId, requestedInstance]() {
         if (alarmId.isEmpty()) query_.clear();
-        else pending_.remove(alarmId);
+
         const QJsonObject next = QJsonDocument::fromJson(reply->readAll()).object();
         const QString currentInstance = snapshot_.value("instanceId").toString();
         const QString responseInstance = next.value("instanceId").toString();
-        const bool obsolete = requestedInstance != currentInstance && responseInstance != currentInstance;
+        const bool obsolete = requestedInstance != currentInstance;
+        if (!obsolete && !alarmId.isEmpty()) pending_.remove(alarmId);
         bool confirmed = alarmId.isEmpty();
         if (!confirmed) {
             for (const auto &value : next.value("alarms").toArray()) {
@@ -185,13 +371,13 @@ void MonitoringService::send(const QString &path, const QString &alarmId)
         if (!obsolete && reply->error() == QNetworkReply::NoError && validSnapshot(next)
             && confirmed && (alarmId.isEmpty() || responseInstance == requestedInstance)) {
             const bool restarted = responseInstance != currentInstance;
-            if (restarted || next.value("revision").toDouble() >= snapshot_.value("revision").toDouble()) {
+            if (restarted || next.value("revision").toDouble() > snapshot_.value("revision").toDouble() || next == snapshot_) {
                 snapshot_ = next;
                 const QString rawTime = next.value("observedAt").toString();
                 const QDateTime observed = QDateTime::fromString(rawTime, Qt::ISODate);
                 status_ = QStringLiteral("模拟数据 · %1").arg(observed.toLocalTime().toString("MM-dd HH:mm:ss"));
-                if (restarted) context_.selectAlarm(QString());
-                context_.reconcile(snapshot_);
+                if (restarted) pending_.clear();
+                context_.reconcile(snapshot_, consumers_.size() == 1 && consumers_.values().first() == "AlarmDetail");
             }
         } else if (!obsolete && !consumers_.isEmpty()) {
             status_ = alarmId.isEmpty() ? QStringLiteral("监测查询失败 · 数据可能过期")

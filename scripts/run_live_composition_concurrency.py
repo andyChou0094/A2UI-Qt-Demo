@@ -124,7 +124,8 @@ def child(port, directory, offline):
 
     os.environ["A2UI_COMPOSITION_MAX_IN_FLIGHT"] = str(CAPACITY)
     app = create_demo_app(directory / "business.sqlite3", BudgetedAdapter(),
-                          catalog_path=directory / "catalog.json", composition_observer=observe)
+                          catalog_path=directory / "catalog.json", composition_observer=observe,
+                          workspace_database_path=directory / "workspace.sqlite3")
 
     # Capture only evaluation requests through the actual ASGI transport.
     async def capture(scope, receive, send):

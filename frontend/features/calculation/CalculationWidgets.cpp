@@ -1,5 +1,6 @@
 #include "CalculationWidgets.h"
 #include "DemoCard.h"
+#include "PlaceholderList.h"
 
 #include "CalculationService.h"
 
@@ -33,6 +34,10 @@ Calculator::Calculator(CalculationService *service, QWidget *parent)
     initializeCard(this, outer, QStringLiteral("Calculator"), QStringLiteral("计算器"));
     input_->setObjectName(QStringLiteral("calculatorInput"));
     input_->setReadOnly(true);
+    input_->setAccessibleName(QStringLiteral("算式与结果"));
+    input_->setAlignment(Qt::AlignRight);
+    input_->setPlaceholderText(QStringLiteral("0"));
+    status_->setObjectName(QStringLiteral("cardStatus"));
     status_->setText(QStringLiteral("就绪"));
     outer->addWidget(input_);
 
@@ -42,16 +47,22 @@ Calculator::Calculator(CalculationService *service, QWidget *parent)
         << QStringLiteral("4") << QStringLiteral("5") << QStringLiteral("6") << QStringLiteral("×")
         << QStringLiteral("1") << QStringLiteral("2") << QStringLiteral("3") << QStringLiteral("-")
         << QStringLiteral("C") << QStringLiteral("0") << QStringLiteral("=") << QStringLiteral("+");
+    buttons->setSpacing(6);
+    for (int column = 0; column < 4; ++column) buttons->setColumnStretch(column, 1);
     for (int index = 0; index < labels.size(); ++index) {
         const QString label = labels.at(index);
         QPushButton *button = new QPushButton(label, this);
+        button->setObjectName(QStringLiteral("key"));
+        button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+        if (index % 4 == 3) button->setProperty("operatorKey", true);
+        if (label == QStringLiteral("C")) button->setProperty("danger", true);
         if (label == QStringLiteral("=")) button->setProperty("primary", true);
         buttons->addWidget(button, index / 4, index % 4);
         connect(button, &QPushButton::clicked, this, [this, label]() {
             pressButton(label);
         });
     }
-    outer->addLayout(buttons);
+    outer->addLayout(buttons, 1);
     outer->addWidget(status_);
 
     if (service_) {
@@ -164,7 +175,7 @@ CalculationHistory::CalculationHistory(QWidget *parent)
 }
 
 CalculationHistory::CalculationHistory(CalculationService *service, QWidget *parent)
-    : QWidget(parent), service_(service), records_(new QListWidget(this)),
+    : QWidget(parent), service_(service), records_(new PlaceholderList(QStringLiteral("暂无计算记录"), this)),
       note_(new QLineEdit(this)), status_(new QLabel(this)),
       saveNote_(new QPushButton(QStringLiteral("保存备注"), this)),
       deleteRecord_(new QPushButton(QStringLiteral("删除"), this)), pollTimer_(new QTimer(this))
@@ -176,10 +187,18 @@ CalculationHistory::CalculationHistory(CalculationService *service, QWidget *par
     saveNote_->setEnabled(false);
     deleteRecord_->setEnabled(false);
     note_->setEnabled(false);
-    QGridLayout *actions = new QGridLayout;
-    actions->addWidget(refreshButton, 0, 0);
-    actions->addWidget(saveNote_, 0, 1);
-    actions->addWidget(deleteRecord_, 1, 0, 1, 2);
+    records_->setAccessibleName(QStringLiteral("计算记录"));
+    records_->setMinimumHeight(88);
+    note_->setAccessibleName(QStringLiteral("记录备注"));
+    deleteRecord_->setProperty("danger", true);
+    status_->setObjectName(QStringLiteral("cardStatus"));
+    status_->setWordWrap(true);
+    auto *actions = new QHBoxLayout;
+    actions->setSpacing(6);
+    actions->addWidget(refreshButton);
+    actions->addWidget(deleteRecord_);
+    actions->addStretch();
+    actions->addWidget(saveNote_);
     layout->addWidget(records_);
     layout->addWidget(note_);
     layout->addLayout(actions);
@@ -352,10 +371,23 @@ CalculationStats::CalculationStats(CalculationService *service, QWidget *parent)
 {
     QVBoxLayout *layout = new QVBoxLayout(this);
     initializeCard(this, layout, QStringLiteral("CalculationStats"), QStringLiteral("计算摘要"));
-    layout->addWidget(countLabel_);
+    auto *count = new QHBoxLayout;
+    countLabel_->setObjectName(QStringLiteral("recordCount"));
+    count->addWidget(countLabel_);
+    auto *unit = new QLabel(QStringLiteral("条计算记录"), this);
+    unit->setObjectName(QStringLiteral("caption"));
+    count->addWidget(unit, 1);
+    layout->addLayout(count);
+    auto *caption = new QLabel(QStringLiteral("最近一次计算"), this);
+    caption->setObjectName(QStringLiteral("caption"));
+    layout->addWidget(caption);
+    latestLabel_->setObjectName(QStringLiteral("latestCalculation"));
+    latestLabel_->setWordWrap(true);
+    latestLabel_->setTextFormat(Qt::PlainText);
     layout->addWidget(latestLabel_);
-    layout->addWidget(statusLabel_);
     layout->addStretch(1);
+    statusLabel_->setObjectName(QStringLiteral("cardStatus"));
+    layout->addWidget(statusLabel_);
     setSummary(0, QString());
     statusLabel_->setText(service_ ? QStringLiteral("等待同步") : QStringLiteral("未连接业务服务"));
     if (service_) {
@@ -383,7 +415,7 @@ void CalculationStats::setSummary(int count, const QString &latest)
 {
     countValue_ = count;
     latestValue_ = latest;
-    countLabel_->setText(QStringLiteral("记录数：%1").arg(count));
+    countLabel_->setText(QString::number(count));
     latestLabel_->setText(latest.isEmpty() ? QStringLiteral("暂无记录") : latest);
 }
 

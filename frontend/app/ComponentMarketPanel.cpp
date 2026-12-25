@@ -75,6 +75,8 @@ ComponentMarketPanel::ComponentMarketPanel(const ComponentCatalog &catalog,
     searchInput_->setObjectName(QStringLiteral("marketSearchInput"));
     searchInput_->setPlaceholderText(QStringLiteral("搜索组件名称、类型或用途"));
     searchInput_->setClearButtonEnabled(true);
+    searchInput_->setAccessibleName(QStringLiteral("搜索组件"));
+    moduleFilter_->setAccessibleName(QStringLiteral("筛选模块"));
     moduleFilter_->setObjectName(QStringLiteral("marketModuleFilter"));
     moduleFilter_->addItem(QStringLiteral("全部模块"), QString());
     for (const QString &module : catalog_.modules) {
@@ -311,8 +313,8 @@ void ComponentMarketPanel::rebuildContent()
             card->setObjectName(QStringLiteral("marketComponentCard"));
             card->setProperty("componentType", component->type);
             QVBoxLayout *cardLayout = new QVBoxLayout(card);
-            cardLayout->setContentsMargins(10, 8, 10, 8);
-            cardLayout->setSpacing(4);
+            cardLayout->setContentsMargins(12, 10, 12, 10);
+            cardLayout->setSpacing(6);
 
             QHBoxLayout *header = new QHBoxLayout;
             QLabel *name = new QLabel(component->displayName, card);
@@ -333,6 +335,7 @@ void ComponentMarketPanel::rebuildContent()
             cardLayout->addLayout(header);
 
             QLabel *identity = new QLabel(QStringLiteral("%1 · v%2").arg(component->type, component->version), card);
+            identity->setWordWrap(true);
             identity->setObjectName(QStringLiteral("marketComponentType"));
             cardLayout->addWidget(identity);
 
@@ -403,12 +406,13 @@ void ComponentMarketPanel::rebuildPresets()
         card->setObjectName(QStringLiteral("marketPresetCard"));
         card->setProperty("presetId", preset.id);
         QVBoxLayout *cardLayout = new QVBoxLayout(card);
-        cardLayout->setContentsMargins(10, 8, 10, 8);
-        cardLayout->setSpacing(4);
+        cardLayout->setContentsMargins(12, 10, 12, 10);
+        cardLayout->setSpacing(6);
         QHBoxLayout *header = new QHBoxLayout;
         QLabel *name = new QLabel(preset.name, card);
         name->setObjectName(QStringLiteral("marketPresetName"));
         QLabel *state = new QLabel(card);
+        state->setWordWrap(true);
         state->setObjectName(QStringLiteral("marketPresetState"));
         state->setText(preset.available ? QStringLiteral("可应用")
                                         : (preset.diagnostic.isEmpty() ? QStringLiteral("不可用")

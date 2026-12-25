@@ -45,6 +45,7 @@ def create_agent_app(llm_adapter=None, surface_compiler=None, capability_policy_
     )
     application.state.composition_capacity = capacity
     application.state.composition_in_flight = 0
+    application.state.composition_tasks = {}
     application.state.llm_adapter = adapter
     application.state.composition_observer = composition_observer
     catalog, digest = (load_catalog_snapshot(catalog_path) if effective_catalog is None

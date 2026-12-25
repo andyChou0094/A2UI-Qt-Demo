@@ -111,6 +111,11 @@ composition_capacity="${A2UI_COMPOSITION_MAX_IN_FLIGHT-4}"
 xdg_cache="${XDG_CACHE_HOME:-${HOME}/.cache}/a2ui-qt-demo"
 xdg_data="${XDG_DATA_HOME:-${HOME}/.local/share}/a2ui-qt-demo"
 xdg_state="${XDG_STATE_HOME:-${HOME}/.local/state}/a2ui-qt-demo"
+export A2UI_WORKSPACE_DB_PATH="${A2UI_WORKSPACE_DB_PATH:-${xdg_data}/workspace.sqlite3}"
+export A2UI_WORKSPACE_TOKEN_TTL_SECONDS="${A2UI_WORKSPACE_TOKEN_TTL_SECONDS:-28800}"
+[[ "$A2UI_WORKSPACE_TOKEN_TTL_SECONDS" =~ ^[0-9]+$ ]] \
+    && ((10#$A2UI_WORKSPACE_TOKEN_TTL_SECONDS > 0 && 10#$A2UI_WORKSPACE_TOKEN_TTL_SECONDS <= 31536000)) \
+    || die "A2UI_WORKSPACE_TOKEN_TTL_SECONDS 必须为 1 至 31536000 的整数"
 for target in "$xdg_cache" "$xdg_data" "$xdg_state"; do
     [[ "$target" != "${REPO_ROOT}" && "$target" != "${REPO_ROOT}/"* ]] \
         || die "XDG 运行目录不得位于源码树：${target}"
@@ -247,8 +252,8 @@ prepare_linux_venv() {
         venv_python="${linux_venv}/bin/python"
     fi
     if [[ "${A2UI_PROBE_PYTHON:-}" != ok ]]; then
-        "$venv_python" -c 'import fastapi, httpx2, uvicorn' >/dev/null \
-            || die "独立 Linux Python 环境缺少 FastAPI/httpx2/uvicorn"
+        "$venv_python" -c 'import fastapi, httpx2, uvicorn, argon2' >/dev/null \
+            || die "独立 Linux Python 环境缺少 FastAPI/httpx2/uvicorn/argon2"
     fi
     after="$(venv_snapshot)"
     [[ "$before" == "$after" ]] || die "仓库 Windows .venv 在准备期间发生变化，已停止启动"

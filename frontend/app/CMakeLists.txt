@@ -3,6 +3,8 @@ add_library(a2ui_app_shell STATIC
     HostShell.h
     ComponentMarketPanel.cpp
     ComponentMarketPanel.h
+    PersonalDataClient.cpp
+    PersonalDataClient.h
     Theme.cpp
     Theme.h
     theme.qrc
@@ -17,11 +19,12 @@ target_link_libraries(a2ui_app_shell
         Qt5::Network
 )
 
-add_executable(a2ui_qt_demo
-    main.cpp
-)
+add_library(a2ui_workspace_window STATIC WorkspaceWindow.cpp WorkspaceWindow.h)
+target_link_libraries(a2ui_workspace_window PUBLIC a2ui_app_shell a2ui_feature_calculation
+    a2ui_feature_local_tools a2ui_feature_monitoring)
 
-target_link_libraries(a2ui_qt_demo PRIVATE a2ui_app_shell a2ui_feature_calculation a2ui_feature_local_tools a2ui_feature_monitoring)
+add_executable(a2ui_qt_demo main.cpp)
+target_link_libraries(a2ui_qt_demo PRIVATE a2ui_workspace_window)
 
 set_target_properties(a2ui_qt_demo PROPERTIES
     CXX_STANDARD 14
